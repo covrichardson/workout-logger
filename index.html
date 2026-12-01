@@ -271,6 +271,17 @@
                             <div id="kpi-prs" class="font-mono font-extrabold text-sm text-amber-400 mt-0.5">0</div>
                         </div>
                     </div>
+
+                    <!-- Feature 3: Collapsible Session Notes -->
+                    <div class="pt-0.5">
+                        <button type="button" onclick="toggleActiveSessionNotes()" class="flex items-center justify-between w-full px-2.5 py-1.5 rounded-xl bg-slatecard/60 hover:bg-slate-800 border border-slateborder/80 text-xs font-bold text-slate-300 transition">
+                            <span>Session Notes</span>
+                            <span id="active-session-notes-status" class="text-[10px] font-mono text-slate-400">+ Add note</span>
+                        </button>
+                        <div id="active-session-notes-panel" class="hidden mt-2">
+                            <textarea id="active-session-notes-input" rows="2" oninput="updateActiveWorkoutNotes(this.value)" placeholder="e.g. Felt strong, poor sleep, shoulder warmed up well..." class="w-full p-2.5 rounded-xl bg-obsidian border border-slateborder text-xs font-medium text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Active Exercise Cards Container -->
@@ -358,6 +369,19 @@
                     <div class="w-full h-56 relative">
                         <canvas id="progression-canvas" class="w-full h-full block"></canvas>
                     </div>
+                </div>
+            </div>
+
+            <!-- Feature 5: Weekly Muscle Group Volume Summary -->
+            <div class="bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-extrabold text-white">Weekly Muscle Group Volume</h2>
+                        <p class="text-xs text-slate-400">Working sets completed per muscle group over the last 7 days.</p>
+                    </div>
+                    <span id="weekly-volume-total-badge" class="px-2 py-1 rounded-lg bg-slatecard border border-slateborder text-[10px] font-mono font-bold text-emerald-400">0 sets</span>
+                </div>
+                <div id="weekly-muscle-volume-container" class="space-y-2.5">
                 </div>
             </div>
         </section>
@@ -654,27 +678,27 @@
         };
 
         const DEFAULT_EXERCISE_LIBRARY = [
-            { name: 'Flat Barbell Bench Press', muscle: 'Chest', targetRange: '3×6-10', step: 2.5, hasMachineWeight: false, machineWeight: 0 },
-            { name: 'Incline Dumbbell Press', muscle: 'Chest', targetRange: '3×8-12', step: 2, hasMachineWeight: false, machineWeight: 0 },
-            { name: 'Cable Chest Fly', muscle: 'Chest', targetRange: '3×12-15', step: 2.5, hasMachineWeight: false, machineWeight: 0 },
-            { name: 'Overhead Tricep Rope Extension', muscle: 'Triceps', targetRange: '3×10-15', step: 2.5, hasMachineWeight: false, machineWeight: 0 },
-            { name: 'Tricep Cable Pushdown', muscle: 'Triceps', targetRange: '3×10-15', step: 2.5, hasMachineWeight: false, machineWeight: 0 },
-            { name: 'Barbell Back Squat', muscle: 'Legs', targetRange: '3×6-10', step: 2.5, hasMachineWeight: false, machineWeight: 0 },
-            { name: '45° Leg Press', muscle: 'Legs', targetRange: '3×10-15', step: 5, hasMachineWeight: true, machineWeight: 45 },
-            { name: 'Romanian Deadlift', muscle: 'Legs', targetRange: '3×8-12', step: 2.5, hasMachineWeight: false, machineWeight: 0 },
-            { name: 'Seated Leg Curl', muscle: 'Legs', targetRange: '3×10-15', step: 2.5, hasMachineWeight: false, machineWeight: 0 },
-            { name: 'Standing Calf Raise', muscle: 'Legs', targetRange: '4×12-20', step: 5, hasMachineWeight: false, machineWeight: 0 },
-            { name: 'Seated Dumbbell Shoulder Press', muscle: 'Shoulders', targetRange: '3×8-12', step: 2, hasMachineWeight: false, machineWeight: 0 },
-            { name: 'Dumbbell Lateral Raise', muscle: 'Shoulders', targetRange: '4×12-20', step: 1, hasMachineWeight: false, machineWeight: 0 },
-            { name: 'Lat Pulldown', muscle: 'Back', targetRange: '3×8-12', step: 2.5, hasMachineWeight: false, machineWeight: 0 },
-            { name: 'Chest-Supported Row', muscle: 'Back', targetRange: '3×8-12', step: 2.5, hasMachineWeight: false, machineWeight: 0 },
-            { name: 'Seated Cable Row', muscle: 'Back', targetRange: '3×10-12', step: 2.5, hasMachineWeight: false, machineWeight: 0 },
-            { name: 'Rear Delt Cable Fly', muscle: 'Shoulders', targetRange: '3×12-15', step: 2.5, hasMachineWeight: false, machineWeight: 0 },
-            { name: 'EZ-Bar Bicep Curl', muscle: 'Biceps', targetRange: '3×8-12', step: 2.5, hasMachineWeight: false, machineWeight: 0 },
-            { name: 'Incline Dumbbell Curl', muscle: 'Biceps', targetRange: '3×10-15', step: 2, hasMachineWeight: false, machineWeight: 0 },
-            { name: 'Overhead Barbell Press', muscle: 'Shoulders', targetRange: '3×6-10', step: 2.5, hasMachineWeight: false, machineWeight: 0 },
-            { name: 'Machine Shoulder Press', muscle: 'Shoulders', targetRange: '3×8-12', step: 2.5, hasMachineWeight: true, machineWeight: 10 },
-            { name: 'Weighted Dips', muscle: 'Chest', targetRange: '3×8-12', step: 2.5, hasMachineWeight: false, machineWeight: 0 }
+            { name: 'Flat Barbell Bench Press', muscle: 'Chest', targetRange: '3×6-10', step: 2.5, hasMachineWeight: false, machineWeight: 0, cue: '' },
+            { name: 'Incline Dumbbell Press', muscle: 'Chest', targetRange: '3×8-12', step: 2, hasMachineWeight: false, machineWeight: 0, cue: '' },
+            { name: 'Cable Chest Fly', muscle: 'Chest', targetRange: '3×12-15', step: 2.5, hasMachineWeight: false, machineWeight: 0, cue: '' },
+            { name: 'Overhead Tricep Rope Extension', muscle: 'Triceps', targetRange: '3×10-15', step: 2.5, hasMachineWeight: false, machineWeight: 0, cue: '' },
+            { name: 'Tricep Cable Pushdown', muscle: 'Triceps', targetRange: '3×10-15', step: 2.5, hasMachineWeight: false, machineWeight: 0, cue: '' },
+            { name: 'Barbell Back Squat', muscle: 'Legs', targetRange: '3×6-10', step: 2.5, hasMachineWeight: false, machineWeight: 0, cue: '' },
+            { name: '45° Leg Press', muscle: 'Legs', targetRange: '3×10-15', step: 5, hasMachineWeight: true, machineWeight: 45, cue: '' },
+            { name: 'Romanian Deadlift', muscle: 'Legs', targetRange: '3×8-12', step: 2.5, hasMachineWeight: false, machineWeight: 0, cue: '' },
+            { name: 'Seated Leg Curl', muscle: 'Legs', targetRange: '3×10-15', step: 2.5, hasMachineWeight: false, machineWeight: 0, cue: '' },
+            { name: 'Standing Calf Raise', muscle: 'Legs', targetRange: '4×12-20', step: 5, hasMachineWeight: false, machineWeight: 0, cue: '' },
+            { name: 'Seated Dumbbell Shoulder Press', muscle: 'Shoulders', targetRange: '3×8-12', step: 2, hasMachineWeight: false, machineWeight: 0, cue: '' },
+            { name: 'Dumbbell Lateral Raise', muscle: 'Shoulders', targetRange: '4×12-20', step: 1, hasMachineWeight: false, machineWeight: 0, cue: '' },
+            { name: 'Lat Pulldown', muscle: 'Back', targetRange: '3×8-12', step: 2.5, hasMachineWeight: false, machineWeight: 0, cue: '' },
+            { name: 'Chest-Supported Row', muscle: 'Back', targetRange: '3×8-12', step: 2.5, hasMachineWeight: false, machineWeight: 0, cue: '' },
+            { name: 'Seated Cable Row', muscle: 'Back', targetRange: '3×10-12', step: 2.5, hasMachineWeight: false, machineWeight: 0, cue: '' },
+            { name: 'Rear Delt Cable Fly', muscle: 'Shoulders', targetRange: '3×12-15', step: 2.5, hasMachineWeight: false, machineWeight: 0, cue: '' },
+            { name: 'EZ-Bar Bicep Curl', muscle: 'Biceps', targetRange: '3×8-12', step: 2.5, hasMachineWeight: false, machineWeight: 0, cue: '' },
+            { name: 'Incline Dumbbell Curl', muscle: 'Biceps', targetRange: '3×10-15', step: 2, hasMachineWeight: false, machineWeight: 0, cue: '' },
+            { name: 'Overhead Barbell Press', muscle: 'Shoulders', targetRange: '3×6-10', step: 2.5, hasMachineWeight: false, machineWeight: 0, cue: '' },
+            { name: 'Machine Shoulder Press', muscle: 'Shoulders', targetRange: '3×8-12', step: 2.5, hasMachineWeight: true, machineWeight: 10, cue: '' },
+            { name: 'Weighted Dips', muscle: 'Chest', targetRange: '3×8-12', step: 2.5, hasMachineWeight: false, machineWeight: 0, cue: '' }
         ];
 
         const DEFAULT_SPLIT_TEMPLATES = [
@@ -752,6 +776,8 @@
         let deferredInstallPrompt = null;
         let wakeLockSentinel = null;
         let activeTab = 'log';
+        let activeSessionNotesExpanded = false;
+        let plateCalcBarWeight = 20;
 
         // =====================================================================
         // INITIALIZATION
@@ -838,6 +864,7 @@
                     const parsed = JSON.parse(rawActive);
                     if (parsed && Array.isArray(parsed.exercises)) {
                         activeWorkout = parsed;
+                        if (activeWorkout.notes) activeSessionNotesExpanded = true;
                     }
                 }
             } catch (e) {
@@ -915,7 +942,6 @@
         // SETTINGS, THEME & PALETTE APPLICATION
         // =====================================================================
         function applyUserSettingsToUI() {
-            // Theme Mode
             const htmlEl = document.documentElement;
             const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
             const useLight = userSettings.themeMode === 'light' || (userSettings.themeMode === 'system' && !prefersDark);
@@ -930,20 +956,17 @@
                 document.getElementById('meta-theme-color').setAttribute('content', '#09090b');
             }
 
-            // Accent Colour Palette
             const pal = COLOUR_PALETTES.find(p => p.id === userSettings.paletteId) || COLOUR_PALETTES[0];
             document.documentElement.style.setProperty('--accent-rgb', pal.rgb);
             document.documentElement.style.setProperty('--accent-hover-rgb', pal.hoverRgb);
             document.documentElement.style.setProperty('--accent-hex', pal.hex);
 
-            // Compact Mode
             if (userSettings.compactMode) {
                 document.body.classList.add('compact-ui');
             } else {
                 document.body.classList.remove('compact-ui');
             }
 
-            // Show / Hide Top Bar Rest Timer Controls
             const restControls = document.getElementById('header-rest-controls');
             if (restControls) {
                 if (userSettings.showRestTimers === false) {
@@ -953,7 +976,6 @@
                 }
             }
 
-            // Sync Settings Tab Inputs
             ['dark', 'light', 'system'].forEach(mode => {
                 const btn = document.getElementById(`theme-btn-${mode}`);
                 if (!btn) return;
@@ -1214,11 +1236,11 @@
                 splitName = tpl.name;
                 templateExercises = [...tpl.exercises];
                 if (tpl.exercises.length > 0) {
-                    // Only load the FIRST exercise as active & visible; remaining can be added via searchable combobox
                     initialExercises = [buildExerciseEntryFromHistory(tpl.exercises[0], 3)];
                 }
             }
 
+            activeSessionNotesExpanded = false;
             activeWorkout = {
                 id: 'wk-' + Date.now(),
                 date: dateVal,
@@ -1226,6 +1248,7 @@
                 splitName: splitName,
                 templateExercises: templateExercises,
                 startedAt: Date.now(),
+                notes: '',
                 exercises: initialExercises
             };
 
@@ -1254,7 +1277,7 @@
         }
 
         // =====================================================================
-        // EXERCISE HISTORY, 1RM & MACHINE WEIGHT HELPERS
+        // EXERCISE HISTORY, 1RM, TARGET HINT, CUES & MACHINE WEIGHT HELPERS
         // =====================================================================
         function getLibraryMeta(exerciseName) {
             const found = exerciseLibrary.find(e => e.name.toLowerCase() === exerciseName.toLowerCase());
@@ -1265,7 +1288,8 @@
                 targetRange: '3×8-12',
                 step: userSettings.defaultWeightStep || 2.5,
                 hasMachineWeight: false,
-                machineWeight: 0
+                machineWeight: 0,
+                cue: ''
             };
         }
 
@@ -1318,9 +1342,10 @@
                     return {
                         date: sess.date,
                         machineWeight: match.machineWeight || 0,
+                        cue: match.cue || '',
                         sets: match.sets.map(s => ({
-                            // If previous session had addedWeight recorded separately, prefill addedWeight; otherwise total weight minus base
                             weight: s.addedWeight !== undefined ? s.addedWeight : s.weight,
+                            totalWeight: s.weight,
                             reps: s.reps,
                             rpe: s.rpe || ''
                         }))
@@ -1328,6 +1353,39 @@
                 }
             }
             return null;
+        }
+
+        // Feature 2: Progressive Overload Target Hint ("Beat Last Time")
+        function getProgressiveOverloadHint(exerciseName, prevPerf, meta) {
+            if (!prevPerf || !prevPerf.sets || prevPerf.sets.length === 0) return null;
+
+            const validSets = prevPerf.sets.filter(s => (parseFloat(s.weight) || 0) > 0 && (parseInt(s.reps, 10) || 0) > 0);
+            if (validSets.length === 0) return null;
+
+            // Parse upper bound of target rep range (e.g. "3×6-10" -> 10, "3×8-12" -> 12)
+            let minRep = 8;
+            let maxRep = 12;
+            const rangeMatch = String(meta.targetRange || '').match(/(\d+)\s*[-–]\s*(\d+)/);
+            if (rangeMatch) {
+                minRep = parseInt(rangeMatch[1], 10);
+                maxRep = parseInt(rangeMatch[2], 10);
+            }
+
+            const topSet = validSets.reduce((best, cur) => {
+                const curScore = calculateEstimated1RM(cur.weight, cur.reps);
+                const bestScore = calculateEstimated1RM(best.weight, best.reps);
+                return curScore > bestScore ? cur : best;
+            }, validSets[0]);
+
+            const step = meta.step || userSettings.defaultWeightStep || 2.5;
+            const lastW = parseFloat(topSet.weight);
+            const lastR = parseInt(topSet.reps, 10);
+
+            if (lastR >= maxRep) {
+                const nextW = Math.round((lastW + step) * 100) / 100;
+                return `Target: ${nextW}kg × ${minRep} (+${step}kg)`;
+            }
+            return `Target: ${lastW}kg × ${lastR + 1} (+1 rep)`;
         }
 
         function evaluateSetPRBadges(exerciseName, effectiveWeight, reps, records) {
@@ -1348,6 +1406,7 @@
             const machineKg = meta.hasMachineWeight
                 ? (meta.machineWeight || 0)
                 : (prevPerf && prevPerf.machineWeight ? prevPerf.machineWeight : '');
+            const savedCue = (meta.cue && meta.cue.trim()) ? meta.cue.trim() : (prevPerf && prevPerf.cue ? prevPerf.cue : '');
 
             let sets = [];
             if (prevPerf && prevPerf.sets && prevPerf.sets.length > 0) {
@@ -1371,6 +1430,8 @@
                 targetRange: meta.targetRange || '3×8-12',
                 hasMachineWeight: useMachine,
                 machineWeight: useMachine ? machineKg : '',
+                cue: savedCue,
+                showCueEditor: Boolean(savedCue),
                 sets
             };
         }
@@ -1412,6 +1473,149 @@
             }
         }
 
+        // Feature 3: Session Notes & Exercise Cues Handlers
+        function toggleActiveSessionNotes() {
+            activeSessionNotesExpanded = !activeSessionNotesExpanded;
+            const panel = document.getElementById('active-session-notes-panel');
+            if (panel) panel.classList.toggle('hidden', !activeSessionNotesExpanded);
+            if (activeSessionNotesExpanded) {
+                document.getElementById('active-session-notes-input')?.focus();
+            }
+        }
+
+        function updateActiveWorkoutNotes(val) {
+            if (!activeWorkout) return;
+            activeWorkout.notes = val;
+            saveActiveWorkoutToStorage();
+            const status = document.getElementById('active-session-notes-status');
+            if (status) {
+                status.textContent = val.trim() ? 'Note saved' : '+ Add note';
+            }
+        }
+
+        function toggleExerciseCueEditor(exIdx) {
+            const ex = activeWorkout.exercises[exIdx];
+            if (!ex) return;
+            ex.showCueEditor = !ex.showCueEditor;
+            saveActiveWorkoutToStorage();
+            renderActiveWorkout();
+        }
+
+        function updateExerciseCue(exIdx, val) {
+            const ex = activeWorkout.exercises[exIdx];
+            if (!ex) return;
+            ex.cue = val;
+            const libItem = exerciseLibrary.find(e => e.name.toLowerCase() === ex.name.toLowerCase());
+            if (libItem) {
+                libItem.cue = val;
+                saveLibraryToStorage();
+            }
+            saveActiveWorkoutToStorage();
+        }
+
+        // =====================================================================
+        // FEATURE 1: BARBELL PLATE CALCULATOR MODAL
+        // =====================================================================
+        function isBarbellExercise(name) {
+            const n = String(name || '').toLowerCase();
+            return n.includes('barbell') || n.includes('squat') || n.includes('deadlift') || n.includes('bench press') || n.includes('ez-bar');
+        }
+
+        function openPlateCalculatorModal(exerciseName, initialWeight) {
+            const startWeight = parseFloat(initialWeight) || 60;
+            const defaultBar = String(exerciseName || '').toLowerCase().includes('ez-bar') ? 10 : plateCalcBarWeight;
+
+            openModal(`
+                <div class="space-y-3.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-extrabold text-white">Plate Calculator</h3>
+                            <p class="text-xs text-slate-400 truncate">${escapeHtml(exerciseName || 'Barbell Load')}</p>
+                        </div>
+                        <button type="button" onclick="closeModal()" class="px-2.5 py-1 rounded-lg bg-slatecard border border-slateborder text-xs font-bold text-slate-300">✕</button>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Target Weight (kg)</label>
+                            <input type="number" id="plate-calc-target-input" step="0.5" min="0" value="${startWeight}" oninput="recalculateBarbellPlates()"
+                                class="w-full h-11 px-3 rounded-xl bg-obsidian border border-slateborder font-mono font-extrabold text-sm text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Barbell Weight</label>
+                            <select id="plate-calc-bar-select" onchange="plateCalcBarWeight = parseFloat(this.value); recalculateBarbellPlates();"
+                                class="w-full h-11 px-2.5 rounded-xl bg-obsidian border border-slateborder font-mono font-bold text-xs text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="20" ${defaultBar === 20 ? 'selected' : ''}>20 kg (Olympic)</option>
+                                <option value="15" ${defaultBar === 15 ? 'selected' : ''}>15 kg (Women's)</option>
+                                <option value="10" ${defaultBar === 10 ? 'selected' : ''}>10 kg (EZ / Tech)</option>
+                                <option value="0" ${defaultBar === 0 ? 'selected' : ''}>0 kg (No Bar)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="plate-calc-result-box" class="p-3.5 rounded-xl bg-obsidian border border-slateborder space-y-2.5">
+                    </div>
+                </div>
+            `);
+            recalculateBarbellPlates();
+        }
+
+        function recalculateBarbellPlates() {
+            const target = parseFloat(document.getElementById('plate-calc-target-input')?.value) || 0;
+            const bar = parseFloat(document.getElementById('plate-calc-bar-select')?.value) || 0;
+            const box = document.getElementById('plate-calc-result-box');
+            if (!box) return;
+
+            if (target < bar) {
+                box.innerHTML = `<div class="text-xs font-bold text-amber-300 text-center py-2">Target weight (${target}kg) is less than the ${bar}kg bar.</div>`;
+                return;
+            }
+
+            const perSideTarget = (target - bar) / 2;
+            const plates = [25, 20, 15, 10, 5, 2.5, 1.25, 0.5];
+            let rem = Math.round(perSideTarget * 100) / 100;
+            const breakdown = [];
+
+            plates.forEach(p => {
+                const count = Math.floor((rem + 0.001) / p);
+                if (count > 0) {
+                    breakdown.push({ plate: p, count });
+                    rem = Math.round((rem - count * p) * 100) / 100;
+                }
+            });
+
+            const plateColors = {
+                25: 'bg-rose-500/20 border-rose-500/50 text-rose-300',
+                20: 'bg-sky-500/20 border-sky-500/50 text-sky-300',
+                15: 'bg-amber-500/20 border-amber-500/50 text-amber-300',
+                10: 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300',
+                5: 'bg-slatecard border-slateborder text-white',
+                2.5: 'bg-slatecard border-slateborder text-slate-200',
+                1.25: 'bg-slatecard border-slateborder text-slate-300',
+                0.5: 'bg-slatecard border-slateborder text-slate-400'
+            };
+
+            const pillsHTML = breakdown.length > 0
+                ? breakdown.map(b => `
+                    <div class="px-3 py-2 rounded-xl border ${plateColors[b.plate] || 'bg-slatecard border-slateborder text-white'} font-mono text-xs font-extrabold flex items-center gap-1.5">
+                        <span>${b.count}×</span>
+                        <span>${b.plate}kg</span>
+                    </div>
+                `).join('')
+                : `<div class="text-xs font-mono text-slate-400">Empty ${bar}kg bar only (0kg per side)</div>`;
+
+            box.innerHTML = `
+                <div class="flex items-center justify-between text-[11px] font-mono text-slate-400">
+                    <span>Load PER SIDE:</span>
+                    <span class="font-extrabold text-emerald-400">${perSideTarget} kg / side</span>
+                </div>
+                <div class="flex flex-wrap gap-2 pt-1">
+                    ${pillsHTML}
+                </div>
+                ${rem > 0 ? `<div class="text-[11px] font-mono text-amber-300 pt-1">Remainder unmatched: ${rem} kg per side</div>` : ''}
+            `;
+        }
+
         // =====================================================================
         // ACTIVE WORKOUT RENDERING & INTERACTIONS
         // =====================================================================
@@ -1443,6 +1647,20 @@
             document.getElementById('active-split-title').textContent = activeWorkout.splitName || 'Workout';
             document.getElementById('active-date-input').value = activeWorkout.date || getTodayIsoDate();
 
+            // Sync Session Notes UI
+            const notesInput = document.getElementById('active-session-notes-input');
+            const notesPanel = document.getElementById('active-session-notes-panel');
+            const notesStatus = document.getElementById('active-session-notes-status');
+            if (notesInput && notesInput.value !== (activeWorkout.notes || '')) {
+                notesInput.value = activeWorkout.notes || '';
+            }
+            if (notesStatus) {
+                notesStatus.textContent = (activeWorkout.notes || '').trim() ? 'Note saved' : '+ Add note';
+            }
+            if (notesPanel) {
+                notesPanel.classList.toggle('hidden', !activeSessionNotesExpanded && !(activeWorkout.notes || '').trim());
+            }
+
             const container = document.getElementById('active-exercises-container');
             const showRpeColumn = Boolean(userSettings.showRpe);
 
@@ -1464,7 +1682,10 @@
                     const step = meta.step || userSettings.defaultWeightStep || 2.5;
                     const records = getAllTimeExerciseRecords(ex.name);
                     const prevPerf = getPreviousExercisePerformance(ex.name);
+                    const overloadHint = getProgressiveOverloadHint(ex.name, prevPerf, meta);
                     const baseMachineKg = ex.hasMachineWeight ? (parseFloat(ex.machineWeight) || 0) : 0;
+                    const showPlateBtn = isBarbellExercise(ex.name);
+                    const firstSetWeight = (ex.sets[0] && parseFloat(ex.sets[0].weight)) || (records.bestSet ? records.bestSet.weight : 60);
 
                     let currentExVol = 0;
                     let hasAnyPR = false;
@@ -1565,13 +1786,26 @@
                                         ${bestBadgeHTML}
                                     </div>
                                     <div class="text-[11px] font-mono text-slate-400 truncate">${escapeHtml(prevSessionLine)}</div>
+                                    ${overloadHint ? `<div class="text-[11px] font-mono font-bold text-emerald-400">${escapeHtml(overloadHint)}</div>` : ''}
                                 </div>
                                 <div class="flex items-center gap-1 shrink-0">
+                                    ${showPlateBtn ? `<button type="button" onclick="openPlateCalculatorModal('${escapeJsString(ex.name)}', ${firstSetWeight})" class="px-2 h-8 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-emerald-400 text-[11px] font-mono font-extrabold" title="Barbell Plate Calculator">Plates</button>` : ''}
+                                    <button type="button" onclick="toggleExerciseCueEditor(${exIdx})" class="px-2 h-8 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder ${ex.cue ? 'text-amber-300' : 'text-slate-400'} text-[11px] font-bold" title="Exercise Cue">Cue</button>
                                     <button type="button" onclick="moveExerciseInWorkout(${exIdx}, -1)" ${exIdx === 0 ? 'disabled' : ''} class="w-8 h-8 rounded-lg bg-slatecard hover:bg-slate-800 disabled:opacity-30 border border-slateborder text-slate-300 text-xs font-bold" title="Move Up">↑</button>
                                     <button type="button" onclick="moveExerciseInWorkout(${exIdx}, 1)" ${exIdx === activeWorkout.exercises.length - 1 ? 'disabled' : ''} class="w-8 h-8 rounded-lg bg-slatecard hover:bg-slate-800 disabled:opacity-30 border border-slateborder text-slate-300 text-xs font-bold" title="Move Down">↓</button>
                                     <button type="button" onclick="removeExerciseWithUndo(${exIdx})" class="w-8 h-8 rounded-lg bg-slatecard hover:bg-rose-500/20 border border-slateborder text-slate-400 hover:text-rose-400 text-xs font-bold" title="Remove Exercise">✕</button>
                                 </div>
                             </div>
+
+                            <!-- Feature 3: Per-Exercise Cue Input (Remembered across sessions) -->
+                            ${(ex.showCueEditor || (ex.cue && ex.cue.trim())) ? `
+                                <div class="px-2.5 py-1.5 rounded-xl bg-obsidian border border-slateborder flex items-center gap-2">
+                                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300 shrink-0">Cue:</span>
+                                    <input type="text" value="${escapeHtml(ex.cue || '')}" placeholder="e.g. Pin height 4, pause at bottom..."
+                                        oninput="updateExerciseCue(${exIdx}, this.value)"
+                                        class="w-full bg-transparent text-xs font-medium text-slate-200 placeholder-slate-500 focus:outline-none">
+                                </div>
+                            ` : ''}
 
                             <!-- Default Machine Weight Checkbox & Base Input -->
                             <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-slatecard/60 border border-slateborder/80 flex-wrap">
@@ -1818,7 +2052,8 @@
                     targetRange: '3×8-12',
                     step: userSettings.defaultWeightStep || 2.5,
                     hasMachineWeight: false,
-                    machineWeight: 0
+                    machineWeight: 0,
+                    cue: ''
                 });
                 saveLibraryToStorage();
             }
@@ -1871,6 +2106,7 @@
                     cleanedExercises.push({
                         name: ex.name,
                         machineWeight: baseMachineKg > 0 ? baseMachineKg : undefined,
+                        cue: (ex.cue || '').trim() || undefined,
                         sets: validSets
                     });
                 }
@@ -1882,12 +2118,14 @@
             }
 
             const durationSeconds = Math.max(60, Math.floor((Date.now() - (activeWorkout.startedAt || Date.now())) / 1000));
+            const sessionNotes = (activeWorkout.notes || '').trim();
 
             sessions.unshift({
                 id: activeWorkout.id || ('wk-' + Date.now()),
                 date: activeWorkout.date || getTodayIsoDate(),
                 splitName: activeWorkout.splitName || 'Workout',
                 durationSeconds,
+                notes: sessionNotes || undefined,
                 exercises: cleanedExercises
             });
 
@@ -1991,7 +2229,7 @@
         }
 
         // =====================================================================
-        // PROGRESSION ANALYTICS (HTML5 CANVAS)
+        // PROGRESSION ANALYTICS (HTML5 CANVAS) + FEATURE 5 WEEKLY MUSCLE VOLUME
         // =====================================================================
         function populateAnalyticsExerciseDropdown() {
             const sel = document.getElementById('analytics-exercise-select');
@@ -2057,6 +2295,63 @@
             }
 
             drawProgressionCanvas(canvas, points);
+            renderWeeklyMuscleGroupVolume();
+        }
+
+        // Feature 5: Weekly Muscle Group Volume Breakdown (Last 7 Days)
+        function renderWeeklyMuscleGroupVolume() {
+            const container = document.getElementById('weekly-muscle-volume-container');
+            const totalBadge = document.getElementById('weekly-volume-total-badge');
+            if (!container) return;
+
+            const todayIso = getTodayIsoDate();
+            const cutoffDate = new Date(Date.now() - 6 * 86400000).toISOString().split('T')[0];
+
+            const muscleGroups = ['Chest', 'Back', 'Legs', 'Shoulders', 'Biceps', 'Triceps'];
+            const setCounts = {};
+            muscleGroups.forEach(m => { setCounts[m] = 0; });
+
+            let totalWeeklySets = 0;
+
+            sessions.forEach(sess => {
+                if (!sess.date || sess.date < cutoffDate || sess.date > todayIso) return;
+                (sess.exercises || []).forEach(ex => {
+                    const meta = getLibraryMeta(ex.name);
+                    const rawMuscle = (meta.muscle || 'General').trim();
+                    const validSetCount = (ex.sets || []).filter(s => (parseFloat(s.weight) || 0) > 0 && (parseInt(s.reps, 10) || 0) > 0).length;
+                    if (validSetCount <= 0) return;
+
+                    totalWeeklySets += validSetCount;
+                    const matchedGroup = muscleGroups.find(g => g.toLowerCase() === rawMuscle.toLowerCase());
+                    if (matchedGroup) {
+                        setCounts[matchedGroup] += validSetCount;
+                    } else {
+                        setCounts[rawMuscle] = (setCounts[rawMuscle] || 0) + validSetCount;
+                    }
+                });
+            });
+
+            if (totalBadge) {
+                totalBadge.textContent = `${totalWeeklySets} set${totalWeeklySets === 1 ? '' : 's'}`;
+            }
+
+            const entries = Object.entries(setCounts);
+            const maxSets = Math.max(12, ...entries.map(([, c]) => c));
+
+            container.innerHTML = entries.map(([muscle, count]) => {
+                const pct = Math.min(100, Math.round((count / maxSets) * 100));
+                return `
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-extrabold text-slate-200">${escapeHtml(muscle)}</span>
+                            <span class="font-mono font-bold ${count > 0 ? 'text-emerald-400' : 'text-slate-500'}">${count} set${count === 1 ? '' : 's'}</span>
+                        </div>
+                        <div class="w-full h-2.5 rounded-full bg-obsidian border border-slateborder overflow-hidden">
+                            <div class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: ${pct}%;"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
         function drawProgressionCanvas(canvas, points) {
@@ -2094,7 +2389,6 @@
             const yMin = Math.max(0, minV - span * 0.15);
             const yMax = maxV + span * 0.15;
 
-            // Grid lines
             ctx.strokeStyle = isLight ? '#e2e8f0' : '#272732';
             ctx.lineWidth = 1;
             ctx.fillStyle = isLight ? '#64748b' : '#71717a';
@@ -2120,7 +2414,6 @@
                 return { x, y, ...p };
             });
 
-            // Line
             ctx.strokeStyle = accentHex;
             ctx.lineWidth = 2.5;
             ctx.beginPath();
@@ -2130,7 +2423,6 @@
             });
             ctx.stroke();
 
-            // Points & Date Labels
             coords.forEach((c, idx) => {
                 ctx.fillStyle = accentHex;
                 ctx.beginPath();
@@ -2158,6 +2450,7 @@
             const filtered = sorted.filter(s => {
                 if (!query) return true;
                 if ((s.splitName || '').toLowerCase().includes(query)) return true;
+                if ((s.notes || '').toLowerCase().includes(query)) return true;
                 return (s.exercises || []).some(ex => ex.name.toLowerCase().includes(query));
             });
 
@@ -2188,6 +2481,7 @@
                             </div>
                             <button type="button" onclick="deleteHistorySession('${escapeJsString(sess.id)}')" class="px-2 py-1 rounded-lg bg-obsidian hover:bg-rose-500/20 border border-slateborder text-[11px] font-bold text-slate-400 hover:text-rose-300">Delete</button>
                         </div>
+                        ${sess.notes ? `<div class="text-xs text-amber-200/90 bg-obsidian/70 border border-slateborder/80 rounded-lg px-2.5 py-1.5 italic">"${escapeHtml(sess.notes)}"</div>` : ''}
                         <div class="space-y-1 pt-1 border-t border-slateborder/60">
                             ${exLines}
                         </div>
@@ -2230,7 +2524,7 @@
                     <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slatecard/60 border border-slateborder">
                         <div class="min-w-0">
                             <div class="text-xs font-extrabold text-white truncate">${escapeHtml(item.name)}</div>
-                            <div class="text-[10px] text-slate-400">${escapeHtml(item.muscle || 'General')}${item.hasMachineWeight ? ` • Default machine weight: ${item.machineWeight}kg` : ''}</div>
+                            <div class="text-[10px] text-slate-400">${escapeHtml(item.muscle || 'General')}${item.hasMachineWeight ? ` • Default machine weight: ${item.machineWeight}kg` : ''}${item.cue ? ` • Cue: ${escapeHtml(item.cue)}` : ''}</div>
                         </div>
                         <button type="button" onclick="deleteLibraryExercise(${idx})" class="px-2 py-1 rounded-lg bg-obsidian border border-slateborder text-[10px] font-bold text-slate-400 hover:text-rose-400 shrink-0">✕</button>
                     </div>
@@ -2328,7 +2622,8 @@
                 targetRange: '3×8-12',
                 step: userSettings.defaultWeightStep || 2.5,
                 hasMachineWeight,
-                machineWeight
+                machineWeight,
+                cue: ''
             });
             saveLibraryToStorage();
             closeModal();
@@ -2368,13 +2663,14 @@
         }
 
         function exportDataAsCSV() {
-            const rows = [['Date', 'Split', 'Exercise', 'Set', 'Total_Weight_kg', 'Added_Weight_kg', 'Machine_Base_kg', 'Reps', 'RPE']];
+            const rows = [['Date', 'Split', 'Session_Notes', 'Exercise', 'Set', 'Total_Weight_kg', 'Added_Weight_kg', 'Machine_Base_kg', 'Reps', 'RPE']];
             sessions.forEach(sess => {
                 (sess.exercises || []).forEach(ex => {
                     (ex.sets || []).forEach((s, idx) => {
                         rows.push([
                             sess.date,
                             `"${(sess.splitName || '').replace(/"/g, '""')}"`,
+                            `"${(sess.notes || '').replace(/"/g, '""')}"`,
                             `"${(ex.name || '').replace(/"/g, '""')}"`,
                             idx + 1,
                             s.weight,
