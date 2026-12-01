@@ -77,7 +77,8 @@
             background-color: #f1f5f9 !important;
             color: #0f172a !important;
         }
-        html.light-theme .bg-obsidian { background-color: #f8fafc !important; }
+        html.light-theme .bg-obsidian,
+        html.light-theme .bg-obsidian\/80 { background-color: #f8fafc !important; }
         html.light-theme .bg-obsidian\/95 { background-color: rgba(248, 250, 252, 0.95) !important; }
         html.light-theme .bg-slatepanel { background-color: #ffffff !important; }
         html.light-theme .bg-slatecard,
@@ -782,6 +783,15 @@
             return new Date(now.getTime() - offsetMs).toISOString().split('T')[0];
         }
 
+        function formatDisplayDate(isoDateStr) {
+            if (!isoDateStr) return '';
+            const parts = String(isoDateStr).split('-');
+            if (parts.length === 3 && parts[0].length === 4) {
+                return `${parts[2]}:${parts[1]}:${parts[0]}`;
+            }
+            return isoDateStr;
+        }
+
         function loadAllStateFromStorage() {
             try {
                 const rawSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
@@ -1187,7 +1197,7 @@
                         <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Last Logged Session</div>
                         <div class="text-sm font-extrabold text-white mt-0.5">${escapeHtml(last.splitName)}</div>
                     </div>
-                    <span class="text-xs font-mono font-bold text-slate-400">${escapeHtml(last.date)}</span>
+                    <span class="text-xs font-mono font-bold text-slate-400">${escapeHtml(formatDisplayDate(last.date))}</span>
                 </div>
             `;
         }
@@ -1542,7 +1552,7 @@
                         : `<span class="px-2 py-0.5 rounded-lg bg-slatecard border border-slateborder text-[11px] font-mono text-slate-400">No prev best</span>`;
 
                     const prevSessionLine = prevPerf && prevPerf.sets.length > 0
-                        ? `Last (${prevPerf.date}): ${prevPerf.sets.map(s => `${s.weight}kg×${s.reps}`).join(', ')}`
+                        ? `Last (${formatDisplayDate(prevPerf.date)}): ${prevPerf.sets.map(s => `${s.weight}kg×${s.reps}`).join(', ')}`
                         : 'First time logging this lift';
 
                     return `
@@ -2130,7 +2140,7 @@
                 if (idx === 0 || idx === coords.length - 1 || coords.length <= 5) {
                     ctx.fillStyle = isLight ? '#475569' : '#a1a1aa';
                     ctx.textAlign = 'center';
-                    ctx.fillText(c.date.slice(5), c.x, H - 10);
+                    ctx.fillText(formatDisplayDate(c.date).slice(0, 5), c.x, H - 10);
                 }
             });
         }
@@ -2174,7 +2184,7 @@
                         <div class="flex items-center justify-between gap-2">
                             <div>
                                 <div class="text-sm font-extrabold text-white">${escapeHtml(sess.splitName || 'Workout')}</div>
-                                <div class="text-[11px] font-mono text-slate-400">${escapeHtml(sess.date)} • ${Math.round(sessVol).toLocaleString()} kg vol</div>
+                                <div class="text-[11px] font-mono text-slate-400">${escapeHtml(formatDisplayDate(sess.date))} • ${Math.round(sessVol).toLocaleString()} kg vol</div>
                             </div>
                             <button type="button" onclick="deleteHistorySession('${escapeJsString(sess.id)}')" class="px-2 py-1 rounded-lg bg-obsidian hover:bg-rose-500/20 border border-slateborder text-[11px] font-bold text-slate-400 hover:text-rose-300">Delete</button>
                         </div>
