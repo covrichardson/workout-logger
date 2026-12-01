@@ -3,10 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#09090b">
+    <meta name="theme-color" content="#191c22">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Sambo's Slambo">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
     <title>Sambo's Slambo — Progressive Overload Logger</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -91,10 +95,10 @@
         <div class="max-w-3xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
             <!-- Brand & Session Status -->
             <div class="flex items-center gap-2.5 min-w-0">
-                <!-- Sambo's Slambo Custom App Emblem (with optional logo.png override) -->
+                <!-- Sambo's Slambo Custom App Icon (uses icon.png directly with offline SVG fallback) -->
                 <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden shadow-lg shadow-black/50 border border-slate-700/80 shrink-0 bg-[#1e2229] flex items-center justify-center">
-                    <img id="header-custom-logo-img" src="./logo.png" alt="Sambo's Slambo Logo" class="w-full h-full object-cover hidden" onload="this.classList.remove('hidden'); document.getElementById('header-svg-logo').classList.add('hidden');" onerror="this.remove();">
-                    <svg id="header-svg-logo" viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sambo's Slambo Logo">
+                    <img id="header-custom-logo-img" src="icon.png" alt="Sambo's Slambo" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('header-svg-logo').classList.remove('hidden');">
+                    <svg id="header-svg-logo" viewBox="0 0 200 200" class="w-full h-full hidden" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sambo's Slambo Logo">
                         <defs>
                             <linearGradient id="slamboBadgeBg" x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stop-color="#1e2229"/>
@@ -136,6 +140,9 @@
                     <div class="flex items-center gap-2">
                         <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white truncate">Sambo&#8217;s Slambo</h1>
                         <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">100% Offline</span>
+                        <button type="button" id="header-install-app-btn" onclick="triggerPwaInstallPrompt()" class="hidden items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 shadow-sm transition">
+                            Install App
+                        </button>
                     </div>
                     <div id="header-status-line" class="flex items-center gap-2 text-[11px] text-slate-400 font-mono">
                         <span class="text-slate-400">Ready to train • Metric (kg)</span>
@@ -191,14 +198,14 @@
 
                 <!-- Main Pre-Workout Setup Card -->
                 <div class="bg-charcoal border border-slateborder rounded-2xl p-4 sm:p-6 shadow-xl space-y-5">
-                    <div class="flex items-center gap-3.5">
-                        <!-- Hero Sambo's Slambo Emblem -->
-                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shadow-xl shadow-black/60 border border-slate-700/80 shrink-0 bg-[#1e2229] flex items-center justify-center">
-                            <img id="hero-custom-logo-img" src="./logo.png" alt="Sambo's Slambo Emblem" class="w-full h-full object-cover hidden" onload="this.classList.remove('hidden'); document.getElementById('hero-svg-logo').classList.add('hidden');" onerror="this.remove();">
-                            <svg id="hero-svg-logo" viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sambo's Slambo Emblem">
-                                <defs>
-                                    <linearGradient id="slamboHeroBg" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stop-color="#1e2229"/>
+                    <div class="flex items-center justify-between gap-3.5">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <!-- Hero Sambo's Slambo Emblem (uses icon.png directly with offline SVG fallback) -->
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shadow-xl shadow-black/60 border border-slate-700/80 shrink-0 bg-[#1e2229] flex items-center justify-center">
+                                <img id="hero-custom-logo-img" src="icon.png" alt="Sambo's Slambo" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('hero-svg-logo').classList.remove('hidden');">
+                                <svg id="hero-svg-logo" viewBox="0 0 200 200" class="w-full h-full hidden" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sambo's Slambo Emblem">
+                                    <defs>
+                                        <linearGradient id="slamboHeroBg" x1="0" y1="0" x2="0" y2="1">
                                         <stop offset="100%" stop-color="#121418"/>
                                     </linearGradient>
                                 </defs>
@@ -218,19 +225,19 @@
                                     <line x1="18" y1="-4" x2="24" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
                                     <rect x="-43" y="-23" width="11" height="46" rx="5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
                                     <rect x="-54" y="-19" width="11" height="38" rx="4.5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
-                                    <rect x="-61" y="-7" width="7" height="14" rx="2.5" fill="#cbd5e1" stroke="#0b0d11" stroke-width="2"/>
-                                    <rect x="32" y="-23" width="11" height="46" rx="5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
-                                    <rect x="43" y="-19" width="11" height="38" rx="4.5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
-                                    <rect x="54" y="-7" width="7" height="14" rx="2.5" fill="#cbd5e1" stroke="#0b0d11" stroke-width="2"/>
-                                </g>
-                                <text x="100" y="152" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="900" font-size="25" letter-spacing="-0.5" text-anchor="middle" fill="#ffffff">SAMBO&#8217;S</text>
-                                <text x="100" y="177" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="900" font-size="26" letter-spacing="-0.5" text-anchor="middle" fill="#ffffff">SLAMBO</text>
-                            </svg>
+                                    <text x="100" y="152" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="900" font-size="25" letter-spacing="-0.5" text-anchor="middle" fill="#ffffff">SAMBO&#8217;S</text>
+                                    <text x="100" y="177" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="900" font-size="26" letter-spacing="-0.5" text-anchor="middle" fill="#ffffff">SLAMBO</text>
+                                </svg>
+                            </div>
+                            <div class="min-w-0">
+                                <h2 class="text-lg sm:text-xl font-black text-white tracking-tight">Start New Workout</h2>
+                                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Choose your training date and workout split before starting the session clock.</p>
+                            </div>
                         </div>
-                        <div class="min-w-0">
-                            <h2 class="text-lg sm:text-xl font-black text-white tracking-tight">Start New Workout</h2>
-                            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Choose your training date and workout split before starting the session clock.</p>
-                        </div>
+                        <button type="button" id="setup-install-app-btn" onclick="triggerPwaInstallPrompt()" class="hidden shrink-0 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold items-center gap-1.5 min-h-[44px]">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"></path></svg>
+                            Install App
+                        </button>
                     </div>
 
                     <!-- Step 1: Session Date Picker + Quick Today Button -->
@@ -917,12 +924,48 @@
         let lastRemovedExerciseBackup = null;
         let toastTimeout = null;
         let pendingConfirmAction = null;
+        let deferredInstallPrompt = null;
 
         // =====================================================================
-        // INITIALISATION & OFFLINE PWA MANIFEST / CUSTOM ICON GENERATOR
+        // INITIALISATION & NATIVE PWA INSTALL PROMPT HANDLER
         // =====================================================================
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const headerInstallBtn = document.getElementById('header-install-app-btn');
+            const setupInstallBtn = document.getElementById('setup-install-app-btn');
+            if (headerInstallBtn) {
+                headerInstallBtn.classList.remove('hidden');
+                headerInstallBtn.classList.add('inline-flex');
+            }
+            if (setupInstallBtn) {
+                setupInstallBtn.classList.remove('hidden');
+                setupInstallBtn.classList.add('inline-flex');
+            }
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            const headerInstallBtn = document.getElementById('header-install-app-btn');
+            const setupInstallBtn = document.getElementById('setup-install-app-btn');
+            if (headerInstallBtn) headerInstallBtn.classList.add('hidden');
+            if (setupInstallBtn) setupInstallBtn.classList.add('hidden');
+            showToast("Sambo's Slambo installed to your device!");
+        });
+
+        async function triggerPwaInstallPrompt() {
+            if (!deferredInstallPrompt) {
+                showToast("Open Chrome menu (⋮) and tap 'Install app' or 'Add to Home screen'.");
+                return;
+            }
+            deferredInstallPrompt.prompt();
+            const choiceResult = await deferredInstallPrompt.userChoice;
+            if (choiceResult && choiceResult.outcome === 'accepted') {
+                deferredInstallPrompt = null;
+            }
+        }
+
         window.onload = function () {
-            registerOfflinePWAManifest();
             loadAllDataFromStorage();
             initPreWorkoutSetupScreen();
             renderLogTabView();
@@ -941,187 +984,6 @@
                 }
             });
         };
-
-        function buildSamboSlamboIconPngDataUrl(size) {
-            const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext('2d');
-            const s = size / 200;
-
-            ctx.save();
-            ctx.scale(s, s);
-
-            // 1. Dark Charcoal/Slate Rounded Square Badge
-            const r = 44;
-            ctx.beginPath();
-            ctx.moveTo(r, 0);
-            ctx.lineTo(200 - r, 0);
-            ctx.quadraticCurveTo(200, 0, 200, r);
-            ctx.lineTo(200, 200 - r);
-            ctx.quadraticCurveTo(200, 200, 200 - r, 200);
-            ctx.lineTo(r, 200);
-            ctx.quadraticCurveTo(0, 200, 0, 200 - r);
-            ctx.lineTo(0, r);
-            ctx.quadraticCurveTo(0, 0, r, 0);
-            ctx.closePath();
-
-            const grad = ctx.createLinearGradient(0, 0, 0, 200);
-            grad.addColorStop(0, '#1e2229');
-            grad.addColorStop(1, '#121418');
-            ctx.fillStyle = grad;
-            ctx.fill();
-
-            // 2. Motion Arc & Ground Impact Splashes
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.moveTo(56, 96);
-            ctx.bezierCurveTo(46, 56, 86, 30, 128, 38);
-            ctx.bezierCurveTo(100, 44, 78, 62, 82, 94);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.moveTo(92, 46);
-            ctx.bezierCurveTo(106, 38, 122, 38, 134, 43);
-            ctx.bezierCurveTo(120, 44, 106, 47, 92, 54);
-            ctx.closePath();
-            ctx.fill();
-
-            // Jagged impact burst beneath dumbbell
-            ctx.beginPath();
-            ctx.moveTo(36, 122);
-            ctx.lineTo(62, 117);
-            ctx.lineTo(44, 106);
-            ctx.lineTo(72, 111);
-            ctx.lineTo(96, 108);
-            ctx.lineTo(108, 86);
-            ctx.lineTo(114, 108);
-            ctx.lineTo(138, 78);
-            ctx.lineTo(126, 111);
-            ctx.lineTo(156, 104);
-            ctx.lineTo(132, 117);
-            ctx.lineTo(154, 122);
-            ctx.closePath();
-            ctx.fill();
-
-            // Flying impact shards
-            ctx.beginPath();
-            ctx.moveTo(44, 96);
-            ctx.lineTo(34, 84);
-            ctx.lineTo(50, 91);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.moveTo(154, 95);
-            ctx.lineTo(166, 85);
-            ctx.lineTo(158, 100);
-            ctx.closePath();
-            ctx.fill();
-
-            // 3. Angled Slammed Dumbbell
-            ctx.save();
-            ctx.translate(100, 74);
-            ctx.rotate((-28 * Math.PI) / 180);
-
-            // Knurled Bar
-            ctx.fillStyle = '#e2e8f0';
-            ctx.strokeStyle = '#0b0d11';
-            ctx.lineWidth = 3;
-            ctx.fillRect(-34, -5.5, 68, 11);
-            ctx.strokeRect(-34, -5.5, 68, 11);
-
-            ctx.lineWidth = 1.6;
-            for (let x = -22; x <= 20; x += 8) {
-                ctx.beginPath();
-                ctx.moveTo(x, -4);
-                ctx.lineTo(x + 6, 4);
-                ctx.stroke();
-            }
-
-            // Helper for rounded plates
-            function drawPlate(x, y, w, h, fill, stroke, lw) {
-                ctx.beginPath();
-                if (ctx.roundRect) {
-                    ctx.roundRect(x, y, w, h, 4);
-                } else {
-                    ctx.rect(x, y, w, h);
-                }
-                ctx.fillStyle = fill;
-                ctx.fill();
-                ctx.lineWidth = lw;
-                ctx.strokeStyle = stroke;
-                ctx.stroke();
-            }
-
-            // Left Plates & Collar
-            drawPlate(-43, -23, 11, 46, '#0b0d11', '#ffffff', 2.5);
-            drawPlate(-54, -19, 11, 38, '#0b0d11', '#ffffff', 2.5);
-            drawPlate(-61, -7, 7, 14, '#cbd5e1', '#0b0d11', 2);
-
-            // Right Plates & Collar
-            drawPlate(32, -23, 11, 46, '#0b0d11', '#ffffff', 2.5);
-            drawPlate(43, -19, 11, 38, '#0b0d11', '#ffffff', 2.5);
-            drawPlate(54, -7, 7, 14, '#cbd5e1', '#0b0d11', 2);
-
-            ctx.restore();
-
-            // 4. Stacked Bold Typography ("SAMBO'S" / "SLAMBO")
-            ctx.fillStyle = '#ffffff';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'alphabetic';
-            ctx.font = '900 25px Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
-            ctx.fillText("SAMBO\u2019S", 100, 152);
-            ctx.font = '900 26px Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
-            ctx.fillText('SLAMBO', 100, 177);
-
-            ctx.restore();
-            return canvas.toDataURL('image/png');
-        }
-
-        function registerOfflinePWAManifest() {
-            try {
-                const icon192Url = buildSamboSlamboIconPngDataUrl(192);
-                const icon512Url = buildSamboSlamboIconPngDataUrl(512);
-
-                // Standard Browser Favicon
-                const faviconLink = document.createElement('link');
-                faviconLink.rel = 'icon';
-                faviconLink.type = 'image/png';
-                faviconLink.sizes = '192x192';
-                faviconLink.href = icon192Url;
-                document.head.appendChild(faviconLink);
-
-                // Apple Touch Icon
-                const appleLink = document.createElement('link');
-                appleLink.rel = 'apple-touch-icon';
-                appleLink.sizes = '512x512';
-                appleLink.href = icon512Url;
-                document.head.appendChild(appleLink);
-
-                // Android / Chrome Installable PWA Manifest
-                const manifest = {
-                    name: "Sambo's Slambo — Progressive Overload Logger",
-                    short_name: "Sambo's Slambo",
-                    start_url: '.',
-                    display: 'standalone',
-                    background_color: '#09090b',
-                    theme_color: '#121418',
-                    icons: [
-                        { src: icon192Url, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-                        { src: icon512Url, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-                    ]
-                };
-                const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-                const manifestLink = document.createElement('link');
-                manifestLink.rel = 'manifest';
-                manifestLink.href = URL.createObjectURL(blob);
-                document.head.appendChild(manifestLink);
-            } catch (e) {
-                // Safe fallback in restricted contexts
-            }
-        }
 
         // =====================================================================
         // STORAGE MANAGEMENT
