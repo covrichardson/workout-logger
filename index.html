@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#09090b">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="IronTrack Metric">
-    <title>IronTrack Metric — Progressive Overload Logger</title>
+    <meta name="apple-mobile-web-app-title" content="Sambo's Slambo">
+    <title>Sambo's Slambo — Progressive Overload Logger</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -66,13 +66,13 @@
 
         /* Safe area padding for modern smartphones */
         .pb-safe {
-            padding-bottom: max(5.5rem, env(safe-area-inset-bottom) + 4.75rem);
+            padding-bottom: max(5.75rem, env(safe-area-inset-bottom) + 5rem);
         }
         .nav-safe {
             padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
         }
 
-        /* Tab transitions */
+        /* Smooth tab transitions */
         .tab-panel {
             animation: fadeIn 0.16s ease-out;
         }
@@ -89,23 +89,18 @@
     <!-- =================================================================== -->
     <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-slateborder">
         <div class="max-w-3xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
-            <!-- Brand & Active Session Elapsed Clock -->
+            <!-- Brand & Session Status -->
             <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-zinc-950 font-black text-base shadow-lg shadow-emerald-500/20 shrink-0">
                     kg
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white truncate">IronTrack Metric</h1>
+                        <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white truncate">Sambo's Slambo</h1>
                         <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">100% Offline</span>
                     </div>
-                    <div class="flex items-center gap-2 text-[11px] text-slate-400 font-mono">
-                        <span class="inline-flex items-center gap-1 text-emerald-400">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span id="workout-elapsed-timer">00:00</span>
-                        </span>
-                        <span>•</span>
-                        <span id="header-volume-badge">0 kg vol</span>
+                    <div id="header-status-line" class="flex items-center gap-2 text-[11px] text-slate-400 font-mono">
+                        <span class="text-slate-400">Ready to train • Metric (kg)</span>
                     </div>
                 </div>
             </div>
@@ -120,10 +115,10 @@
                 </div>
 
                 <div id="rest-timer-presets" class="flex items-center gap-1">
-                    <button type="button" onclick="startRestTimer(60)" class="px-2 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-mono font-semibold text-slate-300 min-h-[34px]">60s</button>
-                    <button type="button" onclick="startRestTimer(90)" class="px-2 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-mono font-semibold text-emerald-400 min-h-[34px]">90s</button>
-                    <button type="button" onclick="startRestTimer(120)" class="px-2 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-mono font-semibold text-slate-300 min-h-[34px]">2m</button>
-                    <button type="button" onclick="startRestTimer(180)" class="hidden sm:inline-flex items-center px-2 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-mono font-semibold text-slate-300 min-h-[34px]">3m</button>
+                    <button type="button" onclick="startRestTimer(60)" class="px-2 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-mono font-semibold text-slate-300 min-h-[36px]">60s</button>
+                    <button type="button" onclick="startRestTimer(90)" class="px-2 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-mono font-semibold text-emerald-400 min-h-[36px]">90s</button>
+                    <button type="button" onclick="startRestTimer(120)" class="px-2 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-mono font-semibold text-slate-300 min-h-[36px]">2m</button>
+                    <button type="button" onclick="startRestTimer(180)" class="hidden sm:inline-flex items-center px-2 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-mono font-semibold text-slate-300 min-h-[36px]">3m</button>
                 </div>
             </div>
         </div>
@@ -135,77 +130,180 @@
     <main class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-5 pt-4 pb-safe">
 
         <!-- =============================================================== -->
-        <!-- TAB 1: LOG WORKOUT                                              -->
+        <!-- TAB 1: LOG WORKOUT (PRE-WORKOUT SETUP OR ACTIVE WORKOUT VIEW)   -->
         <!-- =============================================================== -->
         <section id="tab-log" class="tab-panel space-y-4">
-            <!-- Session Setup & Split Controls Card -->
-            <div class="bg-charcoal border border-slateborder rounded-2xl p-3.5 sm:p-4 shadow-lg space-y-3">
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-                    <div class="sm:col-span-6">
-                        <label for="template-select" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Training Split</label>
-                        <select id="template-select" onchange="handleSplitDropdownChange(this.value)" class="w-full bg-slatecard border border-slateborder rounded-xl px-3 py-2.5 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[44px]">
+
+            <!-- VIEW A: PRE-WORKOUT SETUP SCREEN (Shown when no active workout is started) -->
+            <div id="pre-workout-setup-view" class="space-y-4">
+                <!-- Optional Resume Banner if an active session exists in storage -->
+                <div id="resume-workout-banner" class="hidden bg-emerald-500/10 border border-emerald-500/40 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Session In Progress</span>
+                        </div>
+                        <div id="resume-banner-details" class="text-sm font-bold text-white mt-0.5">Chest &amp; Tris • Today</div>
+                    </div>
+                    <button type="button" onclick="resumeExistingWorkout()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs sm:text-sm shrink-0 min-h-[44px]">
+                        Resume Workout →
+                    </button>
+                </div>
+
+                <!-- Main Pre-Workout Setup Card -->
+                <div class="bg-charcoal border border-slateborder rounded-2xl p-4 sm:p-6 shadow-xl space-y-5">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-black text-white tracking-tight">Start New Workout</h2>
+                        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Choose your training date and workout split before starting the session clock.</p>
+                    </div>
+
+                    <!-- Step 1: Session Date Picker + Quick Today Button -->
+                    <div class="space-y-1.5">
+                        <label for="setup-date-input" class="block text-xs font-extrabold uppercase tracking-wider text-slate-300">
+                            1. Session Date
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <input type="date" id="setup-date-input" onchange="handleSetupDateChange()" class="flex-1 bg-slatecard border border-slateborder rounded-xl px-3.5 py-3 text-sm sm:text-base font-mono font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[48px]">
+                            <button type="button" onclick="resetSetupDateToToday()" class="px-4 py-3 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-xs sm:text-sm font-extrabold text-emerald-400 shrink-0 min-h-[48px]">
+                                Today
+                            </button>
+                        </div>
+                        <p id="setup-date-friendly" class="text-[11px] font-mono text-slate-400 pl-1">Today</p>
+                    </div>
+
+                    <!-- Step 2: Workout Split / Template Selector -->
+                    <div class="space-y-2.5">
+                        <label for="setup-split-select" class="block text-xs font-extrabold uppercase tracking-wider text-slate-300">
+                            2. Select Workout Split
+                        </label>
+
+                        <!-- Quick-Select Split Pills -->
+                        <div id="setup-split-pills" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                            <!-- Populated dynamically -->
+                        </div>
+
+                        <!-- Prominent Dropdown Selector -->
+                        <select id="setup-split-select" onchange="selectSetupSplit(this.value)" class="w-full bg-slatecard border border-slateborder rounded-xl px-3.5 py-3 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[48px]">
                             <!-- Populated dynamically -->
                         </select>
                     </div>
-                    <div class="sm:col-span-4">
-                        <label for="session-date" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Session Date</label>
-                        <input type="date" id="session-date" onchange="updateSessionMeta()" class="w-full bg-slatecard border border-slateborder rounded-xl px-3 py-2.5 text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[44px]">
-                    </div>
-                    <div class="sm:col-span-2 flex gap-1.5">
-                        <button type="button" onclick="openSaveTemplateModal()" class="w-full px-3 py-2.5 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-slate-200 text-xs font-bold flex items-center justify-center gap-1 min-h-[44px]" title="Save current exercises as a reusable split template">
-                            <span>💾</span>
-                            <span class="sm:hidden">Save Template</span>
-                        </button>
-                    </div>
-                </div>
 
-                <!-- Session Notes & Quick Top Add Button -->
-                <div class="flex flex-col sm:flex-row gap-2">
-                    <input type="text" id="session-notes" oninput="updateSessionMeta()" placeholder="Session notes (e.g., energy, joint feel, warm-up cues)..." class="flex-1 bg-slatecard/70 border border-slateborder rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[40px]">
-                    <div class="flex items-center gap-2 shrink-0">
-                        <button type="button" onclick="toggleRpeColumn()" id="toggle-rpe-btn" class="px-3 py-2 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-bold text-slate-300 min-h-[40px]">
-                            RPE: Off
-                        </button>
-                        <button type="button" onclick="openExercisePickerModal('add')" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold min-h-[40px]">
-                            + Add Exercise
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Live Session PR & Volume Summary Strip -->
-            <div class="grid grid-cols-3 gap-2">
-                <div class="bg-charcoal border border-slateborder rounded-xl p-2.5 text-center">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Exercises</div>
-                    <div id="live-stat-exercises" class="text-base sm:text-lg font-extrabold font-mono text-white mt-0.5">0</div>
-                </div>
-                <div class="bg-charcoal border border-slateborder rounded-xl p-2.5 text-center">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Completed Sets</div>
-                    <div id="live-stat-sets" class="text-base sm:text-lg font-extrabold font-mono text-emerald-400 mt-0.5">0 / 0</div>
-                </div>
-                <div class="bg-charcoal border border-slateborder rounded-xl p-2.5 text-center">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">New PRs Today</div>
-                    <div id="live-stat-prs" class="text-base sm:text-lg font-extrabold font-mono text-amber-400 mt-0.5">0</div>
-                </div>
-            </div>
-
-            <!-- Active Exercises Container -->
-            <div id="active-exercises-container" class="space-y-3.5">
-                <!-- Exercise cards rendered here -->
-            </div>
-
-            <!-- Bottom Session Actions -->
-            <div class="pt-2 space-y-2.5">
-                <button type="button" onclick="openExercisePickerModal('add')" class="w-full py-3.5 rounded-2xl bg-slatecard hover:bg-slate-800 border border-dashed border-slate-600 text-emerald-400 font-bold text-sm flex items-center justify-center gap-2 transition min-h-[50px]">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
-                    Add Exercise to Session
-                </button>
-
-                <div class="flex gap-2.5">
-                    <button type="button" onclick="confirmResetActiveSession()" class="px-4 py-3.5 rounded-2xl bg-charcoal hover:bg-rose-950/40 border border-slateborder hover:border-rose-500/40 text-slate-400 hover:text-rose-300 font-bold text-xs sm:text-sm transition min-h-[52px]">
-                        Reset
+                    <!-- High-Contrast Start Workout CTA -->
+                    <button type="button" onclick="startSelectedWorkout()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-400 hover:from-emerald-400 hover:to-emerald-300 text-zinc-950 font-black text-base sm:text-lg shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition min-h-[56px]">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
+                        Start Workout
                     </button>
-                    <button type="button" onclick="finishAndSaveWorkout()" class="flex-1 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-400 hover:from-emerald-400 hover:to-emerald-300 text-zinc-950 font-black text-sm sm:text-base shadow-lg shadow-emerald-500/20 transition min-h-[52px]">
+                </div>
+            </div>
+
+            <!-- VIEW B: ACTIVE WORKOUT LOGGING VIEW (Shown once 'Start Workout' is pressed) -->
+            <div id="active-workout-view" class="hidden space-y-4">
+                <!-- Active Session Top Banner -->
+                <div class="bg-charcoal border border-slateborder rounded-2xl p-3.5 sm:p-4 shadow-lg space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-mono font-bold">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                    <span id="workout-elapsed-timer">00:00</span>
+                                </span>
+                                <h2 id="active-split-heading" class="text-base sm:text-lg font-black text-white truncate">Chest &amp; Tris</h2>
+                            </div>
+
+                            <!-- Inline Date Display + Change Date Toggle -->
+                            <div class="flex items-center gap-2 mt-1.5 flex-wrap">
+                                <span id="active-date-display" class="text-xs font-mono text-slate-300">Date: 1 Dec 2026</span>
+                                <button type="button" onclick="toggleInlineDateEditor()" class="text-[11px] font-bold text-emerald-400 hover:underline px-1.5 py-0.5 rounded bg-slatecard border border-slateborder">
+                                    Change Date
+                                </button>
+                                <input type="date" id="active-inline-date-input" onchange="handleActiveDateChange(this.value)" class="hidden bg-slatecard border border-emerald-500/50 rounded-lg px-2 py-1 text-xs font-mono text-white focus:outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Cancel / Discard & Save Template Buttons -->
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="openSaveTemplateModal()" class="px-2.5 py-2 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-slate-200 text-xs font-bold min-h-[40px]" title="Save current exercises as a reusable split preset">
+                                💾 Save Split
+                            </button>
+                            <button type="button" onclick="confirmDiscardWorkout()" class="px-2.5 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/35 text-rose-300 text-xs font-bold min-h-[40px]" title="Cancel workout and return to setup">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Session Notes & RPE Toggle -->
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="session-notes" oninput="updateSessionNotes()" placeholder="Session notes (e.g., energy, joint feel, warm-up cues)..." class="flex-1 bg-slatecard/70 border border-slateborder rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[42px]">
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="toggleRpeColumn()" id="toggle-rpe-btn" class="px-3 py-2 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-bold text-slate-300 min-h-[42px]">
+                                RPE: Off
+                            </button>
+                            <button type="button" onclick="focusInlineExerciseSearch()" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold min-h-[42px]">
+                                + Add Exercise
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Session PR & Volume Summary Strip -->
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-charcoal border border-slateborder rounded-xl p-2.5 text-center">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Completed Sets</div>
+                        <div id="live-stat-sets" class="text-base sm:text-lg font-extrabold font-mono text-emerald-400 mt-0.5">0 / 0</div>
+                    </div>
+                    <div class="bg-charcoal border border-slateborder rounded-xl p-2.5 text-center">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Session Volume</div>
+                        <div id="live-stat-volume" class="text-base sm:text-lg font-extrabold font-mono text-white mt-0.5">0 kg</div>
+                    </div>
+                    <div class="bg-charcoal border border-slateborder rounded-xl p-2.5 text-center">
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">New PRs Today</div>
+                        <div id="live-stat-prs" class="text-base sm:text-lg font-extrabold font-mono text-amber-400 mt-0.5">0</div>
+                    </div>
+                </div>
+
+                <!-- Active Exercises Container -->
+                <div id="active-exercises-container" class="space-y-3.5">
+                    <!-- Exercise cards rendered dynamically -->
+                </div>
+
+                <!-- Inline Searchable Dropdown / Combobox to Add Next Exercise -->
+                <div id="inline-add-exercise-card" class="bg-charcoal border border-slateborder rounded-2xl p-3.5 sm:p-4 shadow-lg space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="inline-exercise-search" class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+                            Add Next Exercise
+                        </label>
+                        <span class="text-[11px] font-mono text-slate-400">Select or type to filter</span>
+                    </div>
+
+                    <div class="relative" id="inline-combobox-wrapper">
+                        <div class="relative flex items-center">
+                            <input type="text" id="inline-exercise-search" autocomplete="off"
+                                onfocus="openInlineExerciseDropdown()"
+                                oninput="filterInlineExerciseDropdown()"
+                                onkeydown="handleInlineSearchKeydown(event)"
+                                placeholder="Tap to pick from dropdown or type to filter..."
+                                class="w-full bg-slatecard border border-slateborder rounded-xl pl-3.5 pr-20 py-3 text-sm font-semibold text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[48px]">
+                            <div class="absolute right-2 flex items-center gap-1">
+                                <button type="button" id="inline-search-clear-btn" onclick="clearInlineExerciseSearch()" class="hidden px-2 py-1 rounded-lg text-slate-400 hover:text-white text-xs font-bold" title="Clear search">
+                                    ✕
+                                </button>
+                                <button type="button" onclick="toggleInlineExerciseDropdown()" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-400" title="Toggle exercise dropdown">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Live Filtered Dropdown List -->
+                        <div id="inline-exercise-dropdown" class="hidden mt-1.5 max-h-72 overflow-y-auto rounded-xl bg-obsidian border border-slate-600 shadow-2xl divide-y divide-slateborder/60 z-20">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom Finish Session Action -->
+                <div class="pt-1">
+                    <button type="button" onclick="finishAndSaveWorkout()" class="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-400 hover:from-emerald-400 hover:to-emerald-300 text-zinc-950 font-black text-base shadow-lg shadow-emerald-500/25 transition min-h-[54px]">
                         Finish &amp; Save Workout ✓
                     </button>
                 </div>
@@ -222,20 +320,20 @@
                         <h2 class="text-base sm:text-lg font-extrabold text-white">Progressive Overload Analytics</h2>
                         <p class="text-xs text-slate-400">100% offline metric trend tracking (kg &amp; Epley Est. 1RM)</p>
                     </div>
-                    <select id="analytics-exercise-select" onchange="renderAnalytics()" class="bg-slatecard border border-slateborder rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[42px]">
+                    <select id="analytics-exercise-select" onchange="renderAnalytics()" class="bg-slatecard border border-slateborder rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[44px]">
                         <!-- Populated dynamically -->
                     </select>
                 </div>
 
                 <!-- Metric Selector Pills -->
                 <div class="grid grid-cols-3 gap-1.5 bg-obsidian p-1 rounded-xl border border-slateborder">
-                    <button type="button" onclick="setAnalyticsMetric('e1rm')" id="metric-btn-e1rm" class="py-2 px-2 rounded-lg text-xs font-extrabold transition bg-emerald-500 text-zinc-950">
+                    <button type="button" onclick="setAnalyticsMetric('e1rm')" id="metric-btn-e1rm" class="py-2 px-2 rounded-lg text-xs font-extrabold transition bg-emerald-500 text-zinc-950 min-h-[38px]">
                         Est. 1RM (kg)
                     </button>
-                    <button type="button" onclick="setAnalyticsMetric('topWeight')" id="metric-btn-topWeight" class="py-2 px-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">
+                    <button type="button" onclick="setAnalyticsMetric('topWeight')" id="metric-btn-topWeight" class="py-2 px-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white min-h-[38px]">
                         Top Set (kg)
                     </button>
-                    <button type="button" onclick="setAnalyticsMetric('volume')" id="metric-btn-volume" class="py-2 px-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white">
+                    <button type="button" onclick="setAnalyticsMetric('volume')" id="metric-btn-volume" class="py-2 px-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white min-h-[38px]">
                         Volume (kg)
                     </button>
                 </div>
@@ -247,16 +345,16 @@
                         <div id="kpi-best-weight" class="text-base sm:text-lg font-black font-mono text-white mt-0.5">—</div>
                     </div>
                     <div class="bg-slatecard/80 border border-slateborder rounded-xl p-3">
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Peak Est. 1RM</div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Best Est. 1RM</div>
                         <div id="kpi-best-e1rm" class="text-base sm:text-lg font-black font-mono text-emerald-400 mt-0.5">—</div>
                     </div>
                     <div class="bg-slatecard/80 border border-slateborder rounded-xl p-3">
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Best Session Vol</div>
-                        <div id="kpi-best-volume" class="text-base sm:text-lg font-black font-mono text-sky-400 mt-0.5">—</div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Total Sessions</div>
+                        <div id="kpi-total-sessions" class="text-base sm:text-lg font-black font-mono text-sky-400 mt-0.5">—</div>
                     </div>
                     <div class="bg-slatecard/80 border border-slateborder rounded-xl p-3">
-                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Overall Gain</div>
-                        <div id="kpi-progress-delta" class="text-base sm:text-lg font-black font-mono text-amber-400 mt-0.5">—</div>
+                        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Last Session Change</div>
+                        <div id="kpi-last-change" class="text-base sm:text-lg font-black font-mono text-amber-400 mt-0.5">—</div>
                     </div>
                 </div>
 
@@ -286,7 +384,7 @@
                     <h2 class="text-base sm:text-lg font-extrabold text-white">Workout Logbook</h2>
                     <p id="history-count-label" class="text-xs text-slate-400">0 completed sessions</p>
                 </div>
-                <select id="history-filter-split" onchange="renderHistory()" class="bg-slatecard border border-slateborder text-slate-200 text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none min-h-[40px]">
+                <select id="history-filter-split" onchange="renderHistory()" class="bg-slatecard border border-slateborder text-slate-200 text-xs sm:text-sm font-semibold rounded-xl px-3 py-2 focus:outline-none min-h-[44px]">
                     <option value="ALL">All Splits</option>
                 </select>
             </div>
@@ -305,9 +403,9 @@
                 <div class="flex items-center justify-between gap-2">
                     <div>
                         <h2 class="text-base font-extrabold text-white">Your Training Splits</h2>
-                        <p class="text-xs text-slate-400">Load a split into today's session or customise its exercises</p>
+                        <p class="text-xs text-slate-400">Customise your preset templates or select one to start</p>
                     </div>
-                    <button type="button" onclick="openCreateNewSplitModal()" class="px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold min-h-[38px]">
+                    <button type="button" onclick="openCreateNewSplitModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold min-h-[42px]">
                         + New Split
                     </button>
                 </div>
@@ -323,8 +421,8 @@
                     <p class="text-xs text-slate-400">Add custom movements or manage your metric progression increments</p>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                    <input type="text" id="new-lib-ex-name" placeholder="Exercise name (e.g., Cable Bayesian Curl)" class="sm:col-span-6 bg-slatecard border border-slateborder rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none min-h-[42px]">
-                    <select id="new-lib-ex-cat" class="sm:col-span-3 bg-slatecard border border-slateborder rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none min-h-[42px]">
+                    <input type="text" id="new-lib-ex-name" placeholder="Exercise name (e.g., Cable Bayesian Curl)" class="sm:col-span-6 bg-slatecard border border-slateborder rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none min-h-[44px]">
+                    <select id="new-lib-ex-cat" class="sm:col-span-3 bg-slatecard border border-slateborder rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none min-h-[44px]">
                         <option value="Chest">Chest</option>
                         <option value="Back">Back</option>
                         <option value="Shoulders">Shoulders</option>
@@ -333,7 +431,7 @@
                         <option value="Core">Core</option>
                         <option value="Custom">Custom / Rehab</option>
                     </select>
-                    <button type="button" onclick="addExerciseToLibraryFromTab()" class="sm:col-span-3 px-3 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-extrabold min-h-[42px]">
+                    <button type="button" onclick="addExerciseToLibraryFromTab()" class="sm:col-span-3 px-3 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-extrabold min-h-[44px]">
                         + Add Movement
                     </button>
                 </div>
@@ -342,84 +440,66 @@
                 </div>
             </div>
 
-            <!-- Sample Data & Storage Controls -->
-            <div class="bg-charcoal border border-slateborder rounded-2xl p-4 space-y-3">
+            <!-- Sample Data & File/Clipboard Backup Controls -->
+            <div class="bg-charcoal border border-slateborder rounded-2xl p-4 space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="font-bold text-sm text-white">Sample Progressive Overload History</span>
                             <span id="demo-status-badge" class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Active</span>
                         </div>
-                        <p class="text-xs text-slate-400 mt-0.5">Includes 6 weeks of realistic Chest &amp; Tris, Legs &amp; Shoulders, Back &amp; Bis, Shoulders, and General Push sessions in kg to preview PR badges and offline Canvas charts.</p>
+                        <p class="text-xs text-slate-400 mt-0.5">Includes 6 weeks of sample progression data across your 5 splits in kg to preview PR badges and offline charts.</p>
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
-                        <button type="button" onclick="loadDemoData()" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition min-h-[40px]">
+                        <button type="button" onclick="loadDemoData()" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-xs font-bold transition min-h-[42px]">
                             Load Demo Data
                         </button>
-                        <button type="button" onclick="openClearDataModal()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition min-h-[40px]">
+                        <button type="button" onclick="openClearDataModal()" class="px-3.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition min-h-[42px]">
                             Clear Demo Data / Start Fresh
                         </button>
                     </div>
                 </div>
 
-                <!-- Export & Backup -->
+                <!-- File Export & Restore -->
                 <div class="pt-3 border-t border-slateborder flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <div class="text-xs text-slate-400">
                         <span id="storage-summary-text">0 sessions stored offline on this device.</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="exportSessionsCSV()" class="px-3.5 py-2 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-slate-200 text-xs font-bold min-h-[40px]">
+                        <button type="button" onclick="exportSessionsCSV()" class="px-3.5 py-2 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-slate-200 text-xs font-bold min-h-[42px]">
                             Export CSV
                         </button>
-                        <button type="button" onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-slate-200 text-xs font-bold min-h-[40px]">
-                            Backup JSON
+                        <button type="button" onclick="exportBackupJSON()" class="px-3.5 py-2 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-slate-200 text-xs font-bold min-h-[42px]">
+                            Export JSON File
                         </button>
-                        <label class="px-3.5 py-2 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-slate-200 text-xs font-bold cursor-pointer flex items-center min-h-[40px]">
-                            Restore JSON
+                        <label class="px-3.5 py-2 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-slate-200 text-xs font-bold cursor-pointer flex items-center min-h-[42px]">
+                            Import JSON File
                             <input type="file" accept=".json,application/json" onchange="importBackupJSON(event)" class="hidden">
                         </label>
                     </div>
+                </div>
+
+                <!-- Quick Copy / Paste JSON Backup Box -->
+                <div class="pt-3 border-t border-slateborder space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-200">Quick Copy / Paste JSON Backup</span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="copyJsonBackupToClipboard()" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 text-xs font-bold min-h-[36px]">
+                                Copy JSON
+                            </button>
+                            <button type="button" onclick="restoreFromPastedJson()" class="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 text-xs font-bold min-h-[36px]">
+                                Restore Pasted JSON
+                            </button>
+                        </div>
+                    </div>
+                    <textarea id="quick-json-textarea" rows="3" placeholder="Tap 'Copy JSON' to generate a backup string, or paste a saved JSON backup here and tap 'Restore Pasted JSON'..." class="w-full bg-obsidian border border-slateborder rounded-xl p-2.5 text-[11px] font-mono text-slate-300 placeholder-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
                 </div>
             </div>
         </section>
     </main>
 
     <!-- =================================================================== -->
-    <!-- BOTTOM MOBILE NAVIGATION BAR                                        -->
-    <!-- =================================================================== -->
-    <nav class="fixed bottom-0 inset-x-0 z-30 bg-obsidian/95 backdrop-blur-md border-t border-slateborder nav-safe">
-        <div class="max-w-3xl mx-auto grid grid-cols-4 px-2 pt-1.5">
-            <button type="button" onclick="switchTab('log')" id="nav-btn-log" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-400 font-extrabold transition min-h-[50px]">
-                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
-                <span class="text-[11px]">Log Workout</span>
-            </button>
-            <button type="button" onclick="switchTab('progress')" id="nav-btn-progress" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 font-semibold transition min-h-[50px]">
-                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
-                <span class="text-[11px]">Progress</span>
-            </button>
-            <button type="button" onclick="switchTab('history')" id="nav-btn-history" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 font-semibold transition min-h-[50px]">
-                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <span class="text-[11px]">History</span>
-            </button>
-            <button type="button" onclick="switchTab('data')" id="nav-btn-data" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-200 font-semibold transition min-h-[50px]">
-                <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-                <span class="text-[11px]">Splits &amp; Data</span>
-            </button>
-        </div>
-    </nav>
-
-    <!-- =================================================================== -->
-    <!-- TOAST NOTIFICATION BANNER (WITH OPTIONAL UNDO)                      -->
-    <!-- =================================================================== -->
-    <div id="toast-banner" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md bg-slatecard border border-slate-600 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-3">
-        <span id="toast-message" class="text-xs sm:text-sm font-semibold">Notification</span>
-        <button type="button" id="toast-undo-btn" onclick="triggerToastUndo()" class="hidden px-3 py-1.5 rounded-xl bg-emerald-500 text-zinc-950 text-xs font-black shrink-0">
-            Undo
-        </button>
-    </div>
-
-    <!-- =================================================================== -->
-    <!-- MODAL 1: ADD / SWAP EXERCISE PICKER                                 -->
+    <!-- MODAL 1: SWAP EXERCISE PICKER                                       -->
     <!-- =================================================================== -->
     <div id="exercise-picker-modal" class="hidden fixed inset-0 z-50 bg-zinc-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-charcoal border border-slateborder w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl max-h-[90vh] flex flex-col space-y-3.5">
@@ -459,8 +539,8 @@
             <div class="pt-2.5 border-t border-slateborder space-y-2">
                 <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Or Create Custom Exercise On The Fly</div>
                 <div class="flex gap-2">
-                    <input type="text" id="quick-custom-ex-name" placeholder="New movement name..." class="flex-1 bg-slatecard border border-slateborder rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none min-h-[42px]">
-                    <select id="quick-custom-ex-cat" class="bg-slatecard border border-slateborder rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none min-h-[42px]">
+                    <input type="text" id="quick-custom-ex-name" placeholder="New movement name..." class="flex-1 bg-slatecard border border-slateborder rounded-xl px-3 py-2 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none min-h-[44px]">
+                    <select id="quick-custom-ex-cat" class="bg-slatecard border border-slateborder rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none min-h-[44px]">
                         <option value="Chest">Chest</option>
                         <option value="Back">Back</option>
                         <option value="Shoulders">Shoulders</option>
@@ -469,7 +549,7 @@
                         <option value="Core">Core</option>
                         <option value="Custom">Custom</option>
                     </select>
-                    <button type="button" onclick="createAndSelectCustomExercise()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-extrabold shrink-0 min-h-[42px]">
+                    <button type="button" onclick="createAndSelectCustomExercise()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-extrabold shrink-0 min-h-[44px]">
                         Use
                     </button>
                 </div>
@@ -486,11 +566,11 @@
             <div class="space-y-3">
                 <div>
                     <label class="block text-xs font-semibold text-slate-400 mb-1">Exercise Name</label>
-                    <input type="text" id="edit-ex-name-input" class="w-full bg-slatecard border border-slateborder rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <input type="text" id="edit-ex-name-input" class="w-full bg-slatecard border border-slateborder rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[44px]">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-400 mb-1">Target Sets × Reps Cue</label>
-                    <input type="text" id="edit-ex-target-input" placeholder="e.g., 3×8-12" class="w-full bg-slatecard border border-slateborder rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <input type="text" id="edit-ex-target-input" placeholder="e.g., 3×8-12" class="w-full bg-slatecard border border-slateborder rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[44px]">
                 </div>
             </div>
             <div class="flex items-center justify-end gap-2 pt-1">
@@ -511,7 +591,7 @@
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-400 mb-1">Split Template Name</label>
-                <input type="text" id="save-template-name-input" placeholder="e.g., Chest & Tris" class="w-full bg-slatecard border border-slateborder rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <input type="text" id="save-template-name-input" placeholder="e.g., Chest & Tris" class="w-full bg-slatecard border border-slateborder rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[44px]">
             </div>
             <div class="flex items-center justify-end gap-2 pt-1">
                 <button type="button" onclick="closeSaveTemplateModal()" class="px-4 py-2.5 rounded-xl bg-slatecard hover:bg-slate-800 text-slate-300 text-xs font-bold min-h-[44px]">Cancel</button>
@@ -537,7 +617,7 @@
 
             <div>
                 <label class="block text-xs font-semibold text-slate-400 mb-1">Split / Session Name</label>
-                <input type="text" id="edit-tpl-name-input" class="w-full bg-slatecard border border-slateborder rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <input type="text" id="edit-tpl-name-input" class="w-full bg-slatecard border border-slateborder rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[44px]">
             </div>
 
             <div class="flex-1 overflow-y-auto space-y-2 pr-1" id="edit-tpl-exercises-list">
@@ -547,10 +627,10 @@
             <div class="pt-2 border-t border-slateborder/80 space-y-2">
                 <label class="block text-xs font-semibold text-slate-400">Add Exercise to Split</label>
                 <div class="flex gap-2">
-                    <select id="edit-tpl-add-select" class="flex-1 bg-slatecard border border-slateborder rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none">
+                    <select id="edit-tpl-add-select" class="flex-1 bg-slatecard border border-slateborder rounded-xl px-3 py-2.5 text-xs sm:text-sm text-white focus:outline-none min-h-[44px]">
                         <!-- Library exercises populated dynamically -->
                     </select>
-                    <button type="button" onclick="addExerciseToEditingTemplate()" class="px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/35 text-xs font-bold shrink-0 min-h-[42px]">
+                    <button type="button" onclick="addExerciseToEditingTemplate()" class="px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/35 text-xs font-bold shrink-0 min-h-[44px]">
                         + Add
                     </button>
                 </div>
@@ -583,14 +663,14 @@
     <script>
         'use strict';
 
-        // LocalStorage Keys (versioned cleanly to guarantee your 5 splits load cleanly)
-        const STORAGE_KEY_SESSIONS = 'irontrack_metric_sessions_v3';
+        // EXACT LocalStorage Keys preserved so all existing user data on GitHub Pages remains 100% intact
+        const STORAGE_KEY_SESSIONS = 'irontrack_metric_sessions_v2';
         const STORAGE_KEY_LIBRARY = 'irontrack_metric_library_v3';
-        const STORAGE_KEY_TEMPLATES = 'irontrack_metric_templates_v3';
-        const STORAGE_KEY_ACTIVE = 'irontrack_metric_active_v3';
-        const STORAGE_KEY_DEMO_FLAG = 'irontrack_metric_demo_flag_v3';
+        const STORAGE_KEY_TEMPLATES = 'irontrack_metric_templates_v2';
+        const STORAGE_KEY_ACTIVE = 'irontrack_metric_active_v2';
+        const STORAGE_KEY_DEMO_FLAG = 'irontrack_metric_demo_flag_v2';
 
-        // Master Exercise Library tailored to your 5 splits & smooth joint/tendon ergonomics
+        // Default Master Exercise Library tailored to your 5 splits
         const DEFAULT_EXERCISE_LIBRARY = [
             // Chest
             { name: 'Flat Barbell Bench Press', category: 'Chest', defaultStep: 2.5, targetRange: '3×6-10' },
@@ -608,20 +688,20 @@
             // Shoulders
             { name: 'Overhead Barbell Press', category: 'Shoulders', defaultStep: 1.25, targetRange: '3×6-10' },
             { name: 'Seated Dumbbell Shoulder Press', category: 'Shoulders', defaultStep: 2.0, targetRange: '3×8-12' },
-            { name: 'Dumbbell Lateral Raise', category: 'Shoulders', defaultStep: 1.0, targetRange: '3×12-15' },
+            { name: 'Dumbbell Lateral Raise', category: 'Shoulders', defaultStep: 1.0, targetRange: '4×12-15' },
             { name: 'Cable Lateral Raise', category: 'Shoulders', defaultStep: 1.25, targetRange: '3×12-15' },
             { name: 'Reverse Pec Deck / Rear Delt Flye', category: 'Shoulders', defaultStep: 2.5, targetRange: '3×12-15' },
             { name: 'Machine Shoulder Press', category: 'Shoulders', defaultStep: 2.5, targetRange: '3×8-12' },
             // Legs
-            { name: 'Barbell Back Squat', category: 'Legs', defaultStep: 2.5, targetRange: '3×5-8' },
+            { name: 'Barbell Back Squat', category: 'Legs', defaultStep: 2.5, targetRange: '3×6-10' },
             { name: 'Romanian Deadlift', category: 'Legs', defaultStep: 2.5, targetRange: '3×8-10' },
-            { name: 'Leg Press', category: 'Legs', defaultStep: 5.0, targetRange: '3×10-15' },
+            { name: 'Leg Press', category: 'Legs', defaultStep: 5.0, targetRange: '3×10-12' },
             { name: 'Seated Leg Curl', category: 'Legs', defaultStep: 2.5, targetRange: '3×10-15' },
             { name: 'Bulgarian Split Squat', category: 'Legs', defaultStep: 2.0, targetRange: '3×8-12' },
             { name: 'Seated Calf Raise', category: 'Legs', defaultStep: 2.5, targetRange: '3×12-15' },
             // Arms
             { name: 'Overhead Cable Triceps Extension', category: 'Arms', defaultStep: 1.25, targetRange: '3×10-15' },
-            { name: 'Rope Triceps Pushdown', category: 'Arms', defaultStep: 2.5, targetRange: '3×10-15' },
+            { name: 'Rope Triceps Pushdown', category: 'Arms', defaultStep: 2.5, targetRange: '3×12-15' },
             { name: 'Incline Dumbbell Curl', category: 'Arms', defaultStep: 1.0, targetRange: '3×10-12' },
             { name: 'Hammer Curl', category: 'Arms', defaultStep: 1.0, targetRange: '3×10-12' },
             { name: 'EZ-Bar Bicep Curl', category: 'Arms', defaultStep: 1.25, targetRange: '3×8-12' },
@@ -634,7 +714,7 @@
             { name: 'Reverse Wrist / Pronation Curl (Elbow Rehab)', category: 'Custom', defaultStep: 1.0, targetRange: '3×15-20' }
         ];
 
-        // User's Exact 5 Training Splits + Custom Empty Option
+        // User's Exact 5 Training Splits + Custom / Empty Option
         const DEFAULT_SPLIT_TEMPLATES = {
             'Chest & Tris': [
                 'Flat Barbell Bench Press',
@@ -679,13 +759,15 @@
         let sessions = [];
         let exerciseLibrary = [];
         let splitTemplates = {};
-        let activeWorkout = null;
+        let activeWorkout = null; // null until user presses 'Start Workout'
+        let storedInProgressWorkout = null; // holds saved active session from storage if user hasn't resumed yet
+        let selectedSetupSplit = 'Chest & Tris';
         let showRpeColumn = false;
         let currentAnalyticsMetric = 'e1rm';
         let selectedPickerCategory = 'ALL';
 
         // Picker, Swap & Inline Edit State
-        let pickerMode = 'add'; // 'add' | 'swap'
+        let pickerMode = 'add';
         let swapTargetExerciseIdx = null;
         let editTargetExerciseIdx = null;
         let lastRemovedExerciseBackup = null;
@@ -711,8 +793,8 @@
         window.addEventListener('DOMContentLoaded', () => {
             registerOfflinePWAManifest();
             loadAllDataFromStorage();
-            renderSplitTemplateDropdown();
-            renderActiveWorkout();
+            initPreWorkoutSetupScreen();
+            renderLogTabView();
             populateAnalyticsSelector();
             renderAnalytics();
             renderHistory();
@@ -739,8 +821,8 @@
                 document.head.appendChild(appleLink);
 
                 const manifest = {
-                    name: 'IronTrack Metric — Progressive Overload Logger',
-                    short_name: 'IronTrack kg',
+                    name: "Sambo's Slambo — Progressive Overload Logger",
+                    short_name: "Sambo's Slambo",
                     start_url: '.',
                     display: 'standalone',
                     background_color: '#09090b',
@@ -755,7 +837,7 @@
                 manifestLink.href = URL.createObjectURL(blob);
                 document.head.appendChild(manifestLink);
             } catch (e) {
-                // Safe fallback if running under strict file:// security context
+                // Safe fallback in restricted contexts
             }
         }
 
@@ -783,23 +865,21 @@
                     sessions = [];
                 }
 
+                // Check if an active workout was previously started and saved in storage
                 const rawActive = localStorage.getItem(STORAGE_KEY_ACTIVE);
                 if (rawActive) {
-                    activeWorkout = JSON.parse(rawActive);
-                    if (activeWorkout && activeWorkout.startTime) {
-                        workoutStartTime = activeWorkout.startTime;
+                    const parsedActive = JSON.parse(rawActive);
+                    if (parsedActive && parsedActive.started === true) {
+                        storedInProgressWorkout = parsedActive;
+                    } else {
+                        storedInProgressWorkout = null;
                     }
-                    document.getElementById('session-date').value = activeWorkout.date || getTodayISO();
-                    document.getElementById('session-notes').value = activeWorkout.notes || '';
-                } else {
-                    initNewWorkoutFromTemplate('Chest & Tris');
                 }
             } catch (err) {
                 console.error('Storage initialisation fallback:', err);
                 sessions = [];
                 exerciseLibrary = JSON.parse(JSON.stringify(DEFAULT_EXERCISE_LIBRARY));
                 splitTemplates = JSON.parse(JSON.stringify(DEFAULT_SPLIT_TEMPLATES));
-                initNewWorkoutFromTemplate('Chest & Tris');
             }
         }
 
@@ -815,15 +895,24 @@
 
         function saveTemplatesToStorage() {
             localStorage.setItem(STORAGE_KEY_TEMPLATES, JSON.stringify(splitTemplates));
-            renderSplitTemplateDropdown();
+            renderPreWorkoutSetupControls();
             renderSplitTemplatesManager();
+            syncHistorySplitFilter();
         }
 
         function saveActiveWorkoutToStorage() {
             if (activeWorkout) {
+                activeWorkout.started = true;
                 activeWorkout.startTime = workoutStartTime;
                 localStorage.setItem(STORAGE_KEY_ACTIVE, JSON.stringify(activeWorkout));
+                storedInProgressWorkout = activeWorkout;
             }
+        }
+
+        function clearActiveWorkoutFromStorage() {
+            localStorage.removeItem(STORAGE_KEY_ACTIVE);
+            activeWorkout = null;
+            storedInProgressWorkout = null;
         }
 
         // =====================================================================
@@ -872,7 +961,6 @@
         }
 
         function getPreviousExercisePerformance(exerciseName) {
-            // Sessions are stored newest-first or sorted by date descending
             const sorted = [...sessions].sort((a, b) => b.date.localeCompare(a.date));
             for (const sess of sorted) {
                 const match = (sess.exercises || []).find(ex => ex.name.toLowerCase() === exerciseName.toLowerCase());
@@ -934,10 +1022,13 @@
                 }
             });
 
-            if (tabName === 'progress') {
+            if (tabName === 'log') {
+                renderLogTabView();
+            } else if (tabName === 'progress') {
                 populateAnalyticsSelector();
                 renderAnalytics();
             } else if (tabName === 'history') {
+                syncHistorySplitFilter();
                 renderHistory();
             } else if (tabName === 'data') {
                 renderSplitTemplatesManager();
@@ -947,24 +1038,186 @@
         }
 
         // =====================================================================
-        // ACTIVE WORKOUT BUILDER & PROGRESSIVE OVERLOAD DETECTION
+        // PRE-WORKOUT SETUP SCREEN & START WORKOUT WORKFLOW
         // =====================================================================
-        function initNewWorkoutFromTemplate(splitName) {
-            const templateExercises = splitTemplates[splitName] || [];
-            workoutStartTime = Date.now();
-            activeWorkout = {
-                split: splitName,
-                date: getTodayISO(),
-                notes: '',
-                startTime: workoutStartTime,
-                exercises: templateExercises.map(exName => buildExerciseEntryFromHistory(exName))
-            };
-            document.getElementById('template-select').value = splitName;
-            document.getElementById('session-date').value = activeWorkout.date;
-            document.getElementById('session-notes').value = '';
-            saveActiveWorkoutToStorage();
+        function initPreWorkoutSetupScreen() {
+            const dateInput = document.getElementById('setup-date-input');
+            if (!dateInput.value) {
+                dateInput.value = getTodayISO();
+            }
+            handleSetupDateChange();
+
+            const keys = Object.keys(splitTemplates);
+            if (!keys.includes(selectedSetupSplit)) {
+                selectedSetupSplit = keys[0] || 'Chest & Tris';
+            }
+            renderPreWorkoutSetupControls();
         }
 
+        function handleSetupDateChange() {
+            const val = document.getElementById('setup-date-input').value || getTodayISO();
+            const today = getTodayISO();
+            const friendlyEl = document.getElementById('setup-date-friendly');
+            if (val === today) {
+                friendlyEl.textContent = `Today • ${formatDateUK(val)}`;
+                friendlyEl.className = 'text-[11px] font-mono text-emerald-400 pl-1';
+            } else if (val < today) {
+                friendlyEl.textContent = `Backdated Session • ${formatDateUK(val)}`;
+                friendlyEl.className = 'text-[11px] font-mono text-amber-400 pl-1';
+            } else {
+                friendlyEl.textContent = `Planned Future Session • ${formatDateUK(val)}`;
+                friendlyEl.className = 'text-[11px] font-mono text-sky-400 pl-1';
+            }
+        }
+
+        function resetSetupDateToToday() {
+            document.getElementById('setup-date-input').value = getTodayISO();
+            handleSetupDateChange();
+        }
+
+        function renderPreWorkoutSetupControls() {
+            const keys = Object.keys(splitTemplates);
+            if (!keys.includes(selectedSetupSplit)) {
+                selectedSetupSplit = keys[0] || 'Custom';
+            }
+
+            // 1. Render quick-select pills
+            const pillsContainer = document.getElementById('setup-split-pills');
+            pillsContainer.innerHTML = keys.map(k => {
+                const isSelected = k === selectedSetupSplit;
+                const displayName = k === 'Custom' ? 'Custom / Empty' : k;
+                const escapedKey = escapeHTML(k).replace(/'/g, "\\'");
+                return `
+                    <button type="button" onclick="selectSetupSplit('${escapedKey}')"
+                        class="px-3 py-3 rounded-xl text-left text-xs sm:text-sm font-extrabold transition min-h-[48px] border ${isSelected ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300 shadow-md shadow-emerald-500/10' : 'bg-slatecard hover:bg-slate-800 border-slateborder text-slate-300'}">
+                        <div class="truncate">${escapeHTML(displayName)}</div>
+                    </button>
+                `;
+            }).join('');
+
+            // 2. Render dropdown
+            const selectEl = document.getElementById('setup-split-select');
+            selectEl.innerHTML = keys.map(k => {
+                const label = k === 'Custom' ? 'Custom / Empty Session' : k;
+                return `<option value="${escapeHTML(k)}">${escapeHTML(label)}</option>`;
+            }).join('');
+            selectEl.value = selectedSetupSplit;
+        }
+
+        function selectSetupSplit(splitName) {
+            selectedSetupSplit = splitName;
+            renderPreWorkoutSetupControls();
+        }
+
+        function startSelectedWorkout() {
+            const chosenDate = document.getElementById('setup-date-input').value || getTodayISO();
+            const chosenSplit = selectedSetupSplit || 'Chest & Tris';
+            const templateExercises = splitTemplates[chosenSplit] || [];
+
+            // Only load the FIRST exercise of the split so the user adds subsequent exercises on the fly
+            const initialExercises = templateExercises.length > 0
+                ? [buildExerciseEntryFromHistory(templateExercises[0], 3)]
+                : [];
+
+            workoutStartTime = Date.now();
+            activeWorkout = {
+                started: true,
+                split: chosenSplit,
+                date: chosenDate,
+                notes: '',
+                startTime: workoutStartTime,
+                exercises: initialExercises
+            };
+
+            saveActiveWorkoutToStorage();
+            renderLogTabView();
+            if (initialExercises.length === 0) {
+                focusInlineExerciseSearch();
+            }
+            showToast(`Started "${chosenSplit}" (${formatDateUK(chosenDate)})`);
+        }
+
+        function resumeExistingWorkout() {
+            if (!storedInProgressWorkout) return;
+            activeWorkout = storedInProgressWorkout;
+            workoutStartTime = activeWorkout.startTime || Date.now();
+            renderLogTabView();
+            showToast(`Resumed "${activeWorkout.split}"`);
+        }
+
+        function renderLogTabView() {
+            const setupView = document.getElementById('pre-workout-setup-view');
+            const activeView = document.getElementById('active-workout-view');
+            const headerStatus = document.getElementById('header-status-line');
+
+            if (activeWorkout && activeWorkout.started) {
+                // Show Active Workout View
+                setupView.classList.add('hidden');
+                activeView.classList.remove('hidden');
+
+                document.getElementById('active-split-heading').textContent = activeWorkout.split;
+                document.getElementById('active-date-display').textContent = `Date: ${formatDateUK(activeWorkout.date)}`;
+                document.getElementById('active-inline-date-input').value = activeWorkout.date;
+                document.getElementById('active-inline-date-input').classList.add('hidden');
+                document.getElementById('session-notes').value = activeWorkout.notes || '';
+
+                clearInlineExerciseSearch(false);
+                renderActiveWorkout();
+            } else {
+                // Show Pre-Workout Setup View
+                activeView.classList.add('hidden');
+                setupView.classList.remove('hidden');
+
+                headerStatus.innerHTML = `<span class="text-slate-400">Select date &amp; split to begin • Metric (kg)</span>`;
+
+                // Show Resume Banner if an active workout exists in storage
+                const resumeBanner = document.getElementById('resume-workout-banner');
+                if (storedInProgressWorkout && storedInProgressWorkout.started) {
+                    const doneCount = (storedInProgressWorkout.exercises || []).reduce((acc, ex) => acc + ex.sets.filter(s => s.done).length, 0);
+                    document.getElementById('resume-banner-details').textContent =
+                        `${storedInProgressWorkout.split} • ${formatDateUK(storedInProgressWorkout.date)} (${doneCount} sets ticked)`;
+                    resumeBanner.classList.remove('hidden');
+                } else {
+                    resumeBanner.classList.add('hidden');
+                }
+
+                initPreWorkoutSetupScreen();
+            }
+        }
+
+        function toggleInlineDateEditor() {
+            const input = document.getElementById('active-inline-date-input');
+            input.classList.toggle('hidden');
+            if (!input.classList.contains('hidden')) {
+                input.focus();
+            }
+        }
+
+        function handleActiveDateChange(newDate) {
+            if (!activeWorkout || !newDate) return;
+            activeWorkout.date = newDate;
+            document.getElementById('active-date-display').textContent = `Date: ${formatDateUK(newDate)}`;
+            document.getElementById('active-inline-date-input').classList.add('hidden');
+            saveActiveWorkoutToStorage();
+            showToast(`Session date updated to ${formatDateUK(newDate)}`);
+        }
+
+        function confirmDiscardWorkout() {
+            openConfirmModal(
+                'Cancel & Discard Workout?',
+                'This will discard your current unsaved session and return to the Pre-Workout Setup screen.',
+                () => {
+                    clearActiveWorkoutFromStorage();
+                    stopRestTimer();
+                    renderLogTabView();
+                    showToast('Workout cancelled');
+                }
+            );
+        }
+
+        // =====================================================================
+        // ACTIVE WORKOUT BUILDER & PROGRESSIVE OVERLOAD DETECTION
+        // =====================================================================
         function buildExerciseEntryFromHistory(exerciseName, fallbackSetCount = 3) {
             const prev = getPreviousExercisePerformance(exerciseName);
             const meta = getLibraryMeta(exerciseName);
@@ -988,34 +1241,8 @@
             };
         }
 
-        function handleSplitDropdownChange(newSplit) {
-            if (!activeWorkout) {
-                initNewWorkoutFromTemplate(newSplit);
-                renderActiveWorkout();
-                return;
-            }
-            const hasCompletedSets = activeWorkout.exercises.some(ex => ex.sets.some(s => s.done));
-            if (hasCompletedSets) {
-                openConfirmModal(
-                    'Switch Training Split?',
-                    `Switching to "${newSplit}" will replace your current active exercises. Any logged sets in this unsaved session will be cleared.`,
-                    () => {
-                        initNewWorkoutFromTemplate(newSplit);
-                        renderActiveWorkout();
-                        showToast(`Loaded "${newSplit}" split`);
-                    }
-                );
-                document.getElementById('template-select').value = activeWorkout.split;
-            } else {
-                initNewWorkoutFromTemplate(newSplit);
-                renderActiveWorkout();
-                showToast(`Loaded "${newSplit}" split`);
-            }
-        }
-
-        function updateSessionMeta() {
+        function updateSessionNotes() {
             if (!activeWorkout) return;
-            activeWorkout.date = document.getElementById('session-date').value || getTodayISO();
             activeWorkout.notes = document.getElementById('session-notes').value;
             saveActiveWorkoutToStorage();
         }
@@ -1025,8 +1252,8 @@
             const btn = document.getElementById('toggle-rpe-btn');
             btn.textContent = showRpeColumn ? 'RPE: On' : 'RPE: Off';
             btn.className = showRpeColumn
-                ? 'px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-xs font-extrabold text-amber-300 min-h-[40px]'
-                : 'px-3 py-2 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-bold text-slate-300 min-h-[40px]';
+                ? 'px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-xs font-extrabold text-amber-300 min-h-[42px]'
+                : 'px-3 py-2 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-bold text-slate-300 min-h-[42px]';
             renderActiveWorkout();
         }
 
@@ -1052,12 +1279,13 @@
             const container = document.getElementById('active-exercises-container');
             if (!activeWorkout || !activeWorkout.exercises || activeWorkout.exercises.length === 0) {
                 container.innerHTML = `
-                    <div class="bg-charcoal border border-dashed border-slateborder rounded-2xl p-8 text-center space-y-2">
-                        <div class="text-sm font-bold text-slate-300">No exercises in this session yet</div>
-                        <p class="text-xs text-slate-500">Tap "+ Add Exercise" below to add movements on the fly.</p>
+                    <div class="bg-charcoal border border-dashed border-slateborder rounded-2xl p-6 text-center space-y-1.5">
+                        <div class="text-sm font-bold text-slate-300">No exercise selected yet</div>
+                        <p class="text-xs text-slate-500">Pick your first movement from the dropdown below or start typing to filter.</p>
                     </div>
                 `;
                 updateLiveHeaderStats();
+                renderInlineExerciseDropdown();
                 return;
             }
 
@@ -1067,7 +1295,6 @@
                 const meta = getLibraryMeta(ex.name);
                 const stepVal = meta.defaultStep || 2.5;
 
-                // Previous session summary string
                 let prevBannerHTML = `<span class="text-slate-500">First logged session — establish your baseline</span>`;
                 if (prev) {
                     const setsStr = prev.sets.map(s => `${s.weight}kg×${s.reps}`).join(', ');
@@ -1079,7 +1306,6 @@
                     `;
                 }
 
-                // Calculate live volume & volume PR
                 let currentExVol = 0;
                 let hasAnyPR = false;
 
@@ -1106,20 +1332,20 @@
 
                                 <!-- Weight (kg) Input with quick -/+ step -->
                                 <div class="col-span-4 flex items-center bg-obsidian border border-slateborder rounded-lg overflow-hidden">
-                                    <button type="button" onclick="stepSetWeight(${exIdx}, ${setIdx}, -${stepVal})" class="px-2 py-2 text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold min-h-[40px]">−</button>
+                                    <button type="button" onclick="stepSetWeight(${exIdx}, ${setIdx}, -${stepVal})" class="px-2 py-2 text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold min-h-[44px]">−</button>
                                     <input type="number" inputmode="decimal" step="0.25" value="${escapeHTML(s.weight)}" placeholder="kg"
                                         onchange="updateSetField(${exIdx}, ${setIdx}, 'weight', this.value)"
-                                        class="w-full bg-transparent text-center font-mono text-sm font-extrabold text-white focus:outline-none min-h-[40px]">
-                                    <button type="button" onclick="stepSetWeight(${exIdx}, ${setIdx}, ${stepVal})" class="px-2 py-2 text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold min-h-[40px]">+</button>
+                                        class="w-full bg-transparent text-center font-mono text-sm font-extrabold text-white focus:outline-none min-h-[44px]">
+                                    <button type="button" onclick="stepSetWeight(${exIdx}, ${setIdx}, ${stepVal})" class="px-2 py-2 text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold min-h-[44px]">+</button>
                                 </div>
 
                                 <!-- Reps Input -->
                                 <div class="col-span-3 flex items-center bg-obsidian border border-slateborder rounded-lg overflow-hidden">
-                                    <button type="button" onclick="stepSetReps(${exIdx}, ${setIdx}, -1)" class="px-1.5 py-2 text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold min-h-[40px]">−</button>
+                                    <button type="button" onclick="stepSetReps(${exIdx}, ${setIdx}, -1)" class="px-1.5 py-2 text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold min-h-[44px]">−</button>
                                     <input type="number" inputmode="numeric" step="1" value="${escapeHTML(s.reps)}" placeholder="reps"
                                         onchange="updateSetField(${exIdx}, ${setIdx}, 'reps', this.value)"
-                                        class="w-full bg-transparent text-center font-mono text-sm font-extrabold text-white focus:outline-none min-h-[40px]">
-                                    <button type="button" onclick="stepSetReps(${exIdx}, ${setIdx}, 1)" class="px-1.5 py-2 text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold min-h-[40px]">+</button>
+                                        class="w-full bg-transparent text-center font-mono text-sm font-extrabold text-white focus:outline-none min-h-[44px]">
+                                    <button type="button" onclick="stepSetReps(${exIdx}, ${setIdx}, 1)" class="px-1.5 py-2 text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold min-h-[44px]">+</button>
                                 </div>
 
                                 <!-- Optional RPE Input -->
@@ -1127,18 +1353,18 @@
                                     <div class="col-span-2">
                                         <input type="number" inputmode="decimal" step="0.5" min="5" max="10" value="${escapeHTML(s.rpe || '')}" placeholder="RPE"
                                             onchange="updateSetField(${exIdx}, ${setIdx}, 'rpe', this.value)"
-                                            class="w-full bg-obsidian border border-slateborder rounded-lg text-center font-mono text-xs font-bold text-amber-300 focus:outline-none min-h-[40px]">
+                                            class="w-full bg-obsidian border border-slateborder rounded-lg text-center font-mono text-xs font-bold text-amber-300 focus:outline-none min-h-[44px]">
                                     </div>
                                 ` : ''}
 
                                 <!-- Complete Set Toggle & Remove Set -->
                                 <div class="${showRpeColumn ? 'col-span-2' : 'col-span-3'} flex items-center justify-end gap-1">
                                     <button type="button" onclick="toggleSetDone(${exIdx}, ${setIdx})"
-                                        class="flex-1 h-[40px] rounded-lg font-black text-xs flex items-center justify-center transition ${s.done ? 'bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-500/20' : 'bg-obsidian border border-slateborder text-slate-400 hover:text-white'}">
+                                        class="flex-1 h-[44px] rounded-lg font-black text-xs flex items-center justify-center transition ${s.done ? 'bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-500/20' : 'bg-obsidian border border-slateborder text-slate-400 hover:text-white'}">
                                         ✓
                                     </button>
                                     ${ex.sets.length > 1 ? `
-                                        <button type="button" onclick="removeSetFromExercise(${exIdx}, ${setIdx})" class="w-7 h-[40px] rounded-lg text-slate-500 hover:text-rose-400 text-xs flex items-center justify-center" title="Delete set">
+                                        <button type="button" onclick="removeSetFromExercise(${exIdx}, ${setIdx})" class="w-8 h-[44px] rounded-lg text-slate-500 hover:text-rose-400 text-xs flex items-center justify-center" title="Delete set">
                                             ✕
                                         </button>
                                     ` : ''}
@@ -1175,11 +1401,11 @@
 
                             <!-- Reorder, Swap, Edit, Remove Buttons -->
                             <div class="flex items-center gap-1 shrink-0">
-                                <button type="button" onclick="moveExerciseInWorkout(${exIdx}, -1)" ${exIdx === 0 ? 'disabled' : ''} class="w-8 h-8 rounded-lg bg-slatecard hover:bg-slate-800 disabled:opacity-30 border border-slateborder text-slate-300 text-xs font-bold" title="Move Up">↑</button>
-                                <button type="button" onclick="moveExerciseInWorkout(${exIdx}, 1)" ${exIdx === activeWorkout.exercises.length - 1 ? 'disabled' : ''} class="w-8 h-8 rounded-lg bg-slatecard hover:bg-slate-800 disabled:opacity-30 border border-slateborder text-slate-300 text-xs font-bold" title="Move Down">↓</button>
-                                <button type="button" onclick="openExercisePickerModal('swap', ${exIdx})" class="px-2 h-8 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-sky-300 text-xs font-bold" title="Swap Exercise">⇄</button>
-                                <button type="button" onclick="openEditExerciseModal(${exIdx})" class="w-8 h-8 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-slate-300 text-xs font-bold" title="Rename / Edit Target">✎</button>
-                                <button type="button" onclick="removeExerciseWithUndo(${exIdx})" class="w-8 h-8 rounded-lg bg-slatecard hover:bg-rose-500/20 border border-slateborder text-slate-400 hover:text-rose-400 text-xs font-bold" title="Remove Exercise">✕</button>
+                                <button type="button" onclick="moveExerciseInWorkout(${exIdx}, -1)" ${exIdx === 0 ? 'disabled' : ''} class="w-9 h-9 rounded-lg bg-slatecard hover:bg-slate-800 disabled:opacity-30 border border-slateborder text-slate-300 text-xs font-bold" title="Move Up">↑</button>
+                                <button type="button" onclick="moveExerciseInWorkout(${exIdx}, 1)" ${exIdx === activeWorkout.exercises.length - 1 ? 'disabled' : ''} class="w-9 h-9 rounded-lg bg-slatecard hover:bg-slate-800 disabled:opacity-30 border border-slateborder text-slate-300 text-xs font-bold" title="Move Down">↓</button>
+                                <button type="button" onclick="openExercisePickerModal('swap', ${exIdx})" class="px-2.5 h-9 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-sky-300 text-xs font-bold" title="Swap Exercise">Swap</button>
+                                <button type="button" onclick="openEditExerciseModal(${exIdx})" class="w-9 h-9 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-slate-300 text-xs font-bold" title="Rename / Edit Target">✎</button>
+                                <button type="button" onclick="removeExerciseWithUndo(${exIdx})" class="w-9 h-9 rounded-lg bg-slatecard hover:bg-rose-500/20 border border-slateborder text-slate-400 hover:text-rose-400 text-xs font-bold" title="Remove Exercise">✕</button>
                             </div>
                         </div>
 
@@ -1199,7 +1425,7 @@
 
                         <!-- Add Set Footer -->
                         <div class="flex items-center justify-between pt-1">
-                            <button type="button" onclick="addSetToExercise(${exIdx})" class="px-3 py-2 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-bold text-emerald-400 transition min-h-[38px]">
+                            <button type="button" onclick="addSetToExercise(${exIdx})" class="px-3.5 py-2 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-bold text-emerald-400 transition min-h-[40px]">
                                 + Add Set
                             </button>
                             <span class="text-[11px] font-mono text-slate-400">
@@ -1211,10 +1437,11 @@
             }).join('');
 
             updateLiveHeaderStats();
+            renderInlineExerciseDropdown();
         }
 
         function updateLiveHeaderStats() {
-            if (!activeWorkout) return;
+            if (!activeWorkout || !activeWorkout.started) return;
             let totalSets = 0;
             let doneSets = 0;
             let totalVol = 0;
@@ -1242,10 +1469,14 @@
                 }
             });
 
-            document.getElementById('live-stat-exercises').textContent = activeWorkout.exercises.length;
             document.getElementById('live-stat-sets').textContent = `${doneSets} / ${totalSets}`;
+            document.getElementById('live-stat-volume').textContent = `${Math.round(totalVol).toLocaleString('en-GB')} kg`;
             document.getElementById('live-stat-prs').textContent = prCount;
-            document.getElementById('header-volume-badge').textContent = `${Math.round(totalVol).toLocaleString('en-GB')} kg vol`;
+            document.getElementById('header-status-line').innerHTML = `
+                <span class="text-emerald-400 font-bold">${escapeHTML(activeWorkout.split)}</span>
+                <span>•</span>
+                <span>${Math.round(totalVol).toLocaleString('en-GB')} kg vol</span>
+            `;
         }
 
         // =====================================================================
@@ -1288,7 +1519,6 @@
             saveActiveWorkoutToStorage();
             renderActiveWorkout();
 
-            // Auto-start 90s rest timer when a set is ticked off
             if (setObj.done) {
                 startRestTimer(90);
             }
@@ -1346,7 +1576,214 @@
         }
 
         // =====================================================================
-        // ADD / SWAP EXERCISE PICKER MODAL
+        // INLINE SEARCHABLE DROPDOWN / COMBOBOX FOR ADDING EXERCISES ON THE FLY
+        // =====================================================================
+        function focusInlineExerciseSearch() {
+            const input = document.getElementById('inline-exercise-search');
+            if (!input) return;
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            input.focus();
+            openInlineExerciseDropdown();
+        }
+
+        function openInlineExerciseDropdown() {
+            renderInlineExerciseDropdown();
+            document.getElementById('inline-exercise-dropdown').classList.remove('hidden');
+        }
+
+        function closeInlineExerciseDropdown() {
+            const dropdown = document.getElementById('inline-exercise-dropdown');
+            if (dropdown) dropdown.classList.add('hidden');
+        }
+
+        function toggleInlineExerciseDropdown() {
+            const dropdown = document.getElementById('inline-exercise-dropdown');
+            if (dropdown.classList.contains('hidden')) {
+                openInlineExerciseDropdown();
+                document.getElementById('inline-exercise-search').focus();
+            } else {
+                closeInlineExerciseDropdown();
+            }
+        }
+
+        function filterInlineExerciseDropdown() {
+            const val = document.getElementById('inline-exercise-search').value || '';
+            const clearBtn = document.getElementById('inline-search-clear-btn');
+            if (val.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+            openInlineExerciseDropdown();
+        }
+
+        function clearInlineExerciseSearch(keepOpen = true) {
+            const input = document.getElementById('inline-exercise-search');
+            const clearBtn = document.getElementById('inline-search-clear-btn');
+            if (input) input.value = '';
+            if (clearBtn) clearBtn.classList.add('hidden');
+            if (keepOpen) {
+                openInlineExerciseDropdown();
+            } else {
+                closeInlineExerciseDropdown();
+            }
+        }
+
+        function handleInlineSearchKeydown(event) {
+            if (event.key === 'Escape') {
+                closeInlineExerciseDropdown();
+            } else if (event.key === 'Enter') {
+                event.preventDefault();
+                const rawQuery = (document.getElementById('inline-exercise-search').value || '').trim();
+                if (!rawQuery) return;
+                const matches = getFilteredExercisesForInlineDropdown(rawQuery);
+                if (matches.length > 0) {
+                    selectInlineExerciseToAdd(matches[0].name);
+                } else {
+                    createAndAddInlineExercise(rawQuery);
+                }
+            }
+        }
+
+        function getFilteredExercisesForInlineDropdown(queryLower) {
+            const currentSplit = (activeWorkout && activeWorkout.split) ? activeWorkout.split : '';
+            const splitList = splitTemplates[currentSplit] || [];
+            const alreadyInWorkout = new Set(
+                ((activeWorkout && activeWorkout.exercises) || []).map(e => e.name.toLowerCase())
+            );
+
+            // Build combined unique list starting with split movements, then full library
+            const orderedItems = [];
+            const seen = new Set();
+
+            splitList.forEach(name => {
+                const lower = name.toLowerCase();
+                if (!seen.has(lower)) {
+                    seen.add(lower);
+                    const meta = getLibraryMeta(name);
+                    orderedItems.push({
+                        name: meta.name,
+                        category: meta.category,
+                        inSplit: true,
+                        alreadyAdded: alreadyInWorkout.has(lower)
+                    });
+                }
+            });
+
+            exerciseLibrary.forEach(ex => {
+                const lower = ex.name.toLowerCase();
+                if (!seen.has(lower)) {
+                    seen.add(lower);
+                    orderedItems.push({
+                        name: ex.name,
+                        category: ex.category,
+                        inSplit: false,
+                        alreadyAdded: alreadyInWorkout.has(lower)
+                    });
+                }
+            });
+
+            if (!queryLower) return orderedItems;
+
+            return orderedItems.filter(item =>
+                item.name.toLowerCase().includes(queryLower) ||
+                item.category.toLowerCase().includes(queryLower)
+            );
+        }
+
+        function renderInlineExerciseDropdown() {
+            const dropdown = document.getElementById('inline-exercise-dropdown');
+            const input = document.getElementById('inline-exercise-search');
+            if (!dropdown || !input) return;
+
+            const rawQuery = input.value.trim();
+            const queryLower = rawQuery.toLowerCase();
+            const items = getFilteredExercisesForInlineDropdown(queryLower);
+
+            let html = '';
+
+            if (items.length > 0) {
+                html += items.map(item => {
+                    const records = getAllTimeExerciseRecords(item.name);
+                    const bestText = records.maxWeight > 0
+                        ? `Best: ${records.maxWeight}kg • Est. 1RM: ${records.maxE1RM}kg`
+                        : 'No previous log';
+                    const escapedName = escapeHTML(item.name).replace(/'/g, "\\'");
+
+                    let badgeHTML = `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slatecard text-slate-300 border border-slateborder shrink-0">${escapeHTML(item.category)}</span>`;
+                    if (item.alreadyAdded) {
+                        badgeHTML = `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slateborder shrink-0">In Session</span>`;
+                    } else if (item.inSplit) {
+                        badgeHTML = `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/35 shrink-0">${escapeHTML(activeWorkout.split)}</span>`;
+                    }
+
+                    return `
+                        <button type="button" onclick="selectInlineExerciseToAdd('${escapedName}')"
+                            class="w-full text-left px-3.5 py-3 hover:bg-slatecard transition flex items-center justify-between gap-2 min-h-[48px]">
+                            <div class="min-w-0">
+                                <div class="font-bold text-xs sm:text-sm text-white truncate">${escapeHTML(item.name)}</div>
+                                <div class="text-[11px] font-mono text-slate-400 mt-0.5">${bestText}</div>
+                            </div>
+                            ${badgeHTML}
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            // If user typed something that isn't an exact match, offer instant creation inside dropdown
+            const exactMatchExists = items.some(i => i.name.toLowerCase() === queryLower);
+            if (rawQuery.length > 0 && !exactMatchExists) {
+                const escapedRaw = escapeHTML(rawQuery).replace(/'/g, "\\'");
+                html += `
+                    <button type="button" onclick="createAndAddInlineExercise('${escapedRaw}')"
+                        class="w-full text-left px-3.5 py-3 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 transition flex items-center justify-between gap-2 min-h-[48px]">
+                        <span class="font-extrabold text-xs sm:text-sm">+ Create &amp; Add "${escapeHTML(rawQuery)}"</span>
+                        <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 shrink-0">New</span>
+                    </button>
+                `;
+            }
+
+            if (!html) {
+                html = `<div class="px-4 py-4 text-xs text-slate-400 text-center">Start typing an exercise name to filter or create a new one.</div>`;
+            }
+
+            dropdown.innerHTML = html;
+        }
+
+        function selectInlineExerciseToAdd(exerciseName) {
+            if (!activeWorkout) return;
+            activeWorkout.exercises.push(buildExerciseEntryFromHistory(exerciseName, 3));
+            saveActiveWorkoutToStorage();
+            clearInlineExerciseSearch(false);
+            renderActiveWorkout();
+            showToast(`Added "${exerciseName}"`);
+        }
+
+        function createAndAddInlineExercise(newName) {
+            const cleanName = newName.trim();
+            if (!cleanName) return;
+            if (!exerciseLibrary.some(e => e.name.toLowerCase() === cleanName.toLowerCase())) {
+                exerciseLibrary.unshift({
+                    name: cleanName,
+                    category: 'Custom',
+                    defaultStep: 2.5,
+                    targetRange: '3×8-12'
+                });
+                saveLibraryToStorage();
+            }
+            selectInlineExerciseToAdd(cleanName);
+        }
+
+        // Close inline exercise dropdown when tapping outside
+        document.addEventListener('click', (event) => {
+            const wrapper = document.getElementById('inline-combobox-wrapper');
+            if (wrapper && !wrapper.contains(event.target)) {
+                closeInlineExerciseDropdown();
+            }
+        });
+
+        // =====================================================================
+        // SWAP EXERCISE PICKER MODAL
         // =====================================================================
         function openExercisePickerModal(mode = 'add', exIdx = null) {
             pickerMode = mode;
@@ -1386,7 +1823,7 @@
                 const active = selectedPickerCategory === cat;
                 return `
                     <button type="button" onclick="selectPickerCategory('${cat}')"
-                        class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition ${active ? 'bg-emerald-500 text-zinc-950' : 'bg-slatecard text-slate-300 hover:bg-slate-800 border border-slateborder'}">
+                        class="px-3 py-2 rounded-xl text-xs font-bold shrink-0 transition min-h-[38px] ${active ? 'bg-emerald-500 text-zinc-950' : 'bg-slatecard text-slate-300 hover:bg-slate-800 border border-slateborder'}">
                         ${cat === 'ALL' ? 'All Muscles' : cat}
                     </button>
                 `;
@@ -1518,7 +1955,7 @@
         }
 
         // =====================================================================
-        // FINISH & SAVE WORKOUT
+        // FINISH & SAVE WORKOUT -> RETURN TO PRE-WORKOUT SETUP SCREEN
         // =====================================================================
         function finishAndSaveWorkout() {
             if (!activeWorkout || activeWorkout.exercises.length === 0) {
@@ -1548,37 +1985,26 @@
                 return;
             }
 
+            const finishedSplit = activeWorkout.split || 'Custom';
             const newSession = {
                 id: 'sess_' + Date.now(),
                 date: activeWorkout.date || getTodayISO(),
-                split: activeWorkout.split || 'Custom',
+                split: finishedSplit,
                 notes: activeWorkout.notes || '',
                 exercises: cleanedExercises
             };
 
             sessions.unshift(newSession);
             saveSessionsToStorage();
+            clearActiveWorkoutFromStorage();
             stopRestTimer();
 
-            // Prepare fresh session of the same split for next time
-            initNewWorkoutFromTemplate(activeWorkout.split);
-            renderActiveWorkout();
+            selectedSetupSplit = finishedSplit;
+            renderLogTabView();
             populateAnalyticsSelector();
             renderAnalytics();
             renderHistory();
             showToast('Workout saved! Progressive overload records updated.');
-        }
-
-        function confirmResetActiveSession() {
-            openConfirmModal(
-                'Reset Current Session?',
-                'This will reload your selected split template and discard any unsaved ticks in today’s session.',
-                () => {
-                    initNewWorkoutFromTemplate(activeWorkout.split || 'Chest & Tris');
-                    renderActiveWorkout();
-                    showToast('Active workout reset');
-                }
-            );
         }
 
         // =====================================================================
@@ -1587,10 +2013,12 @@
         function startWorkoutElapsedClock() {
             if (workoutElapsedInterval) clearInterval(workoutElapsedInterval);
             workoutElapsedInterval = setInterval(() => {
+                if (!activeWorkout || !activeWorkout.started) return;
                 const diffSec = Math.max(0, Math.floor((Date.now() - workoutStartTime) / 1000));
                 const mins = String(Math.floor(diffSec / 60)).padStart(2, '0');
                 const secs = String(diffSec % 60).padStart(2, '0');
-                document.getElementById('workout-elapsed-timer').textContent = `${mins}:${secs}`;
+                const el = document.getElementById('workout-elapsed-timer');
+                if (el) el.textContent = `${mins}:${secs}`;
             }, 1000);
         }
 
@@ -1654,36 +2082,22 @@
                     osc.stop(now + idx * 0.16 + 0.36);
                 });
             } catch (e) {
-                // Ignore if device audio context is restricted
+                // Safe fallback if audio context is blocked
             }
         }
 
         // =====================================================================
         // SPLIT TEMPLATES MANAGEMENT & EDITOR MODAL
         // =====================================================================
-        function renderSplitTemplateDropdown() {
-            const select = document.getElementById('template-select');
-            const current = (activeWorkout && activeWorkout.split) || select.value || 'Chest & Tris';
-            const keys = Object.keys(splitTemplates);
-            select.innerHTML = keys.map(k => {
-                const count = splitTemplates[k].length;
-                const label = k === 'Custom' && count === 0 ? 'Custom Empty Session' : `${k} (${count} exercises)`;
-                return `<option value="${escapeHTML(k)}">${escapeHTML(label)}</option>`;
-            }).join('');
-            if (keys.includes(current)) {
-                select.value = current;
-            }
-
-            // Synchronise History Split Filter dropdown
+        function syncHistorySplitFilter() {
             const historyFilter = document.getElementById('history-filter-split');
-            if (historyFilter) {
-                const prevFilter = historyFilter.value || 'ALL';
-                const allSplitNames = new Set([...keys, ...sessions.map(s => s.split)]);
-                historyFilter.innerHTML = `<option value="ALL">All Splits</option>` +
-                    Array.from(allSplitNames).map(name => `<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`).join('');
-                if (prevFilter === 'ALL' || allSplitNames.has(prevFilter)) {
-                    historyFilter.value = prevFilter;
-                }
+            if (!historyFilter) return;
+            const prevFilter = historyFilter.value || 'ALL';
+            const allSplitNames = new Set([...Object.keys(splitTemplates), ...sessions.map(s => s.split)]);
+            historyFilter.innerHTML = `<option value="ALL">All Splits</option>` +
+                Array.from(allSplitNames).map(name => `<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`).join('');
+            if (prevFilter === 'ALL' || allSplitNames.has(prevFilter)) {
+                historyFilter.value = prevFilter;
             }
         }
 
@@ -1707,6 +2121,7 @@
             }
             splitTemplates[name] = activeWorkout.exercises.map(e => e.name);
             activeWorkout.split = name;
+            document.getElementById('active-split-heading').textContent = name;
             saveTemplatesToStorage();
             saveActiveWorkoutToStorage();
             closeSaveTemplateModal();
@@ -1727,14 +2142,14 @@
                             <div class="text-xs text-slate-400 mt-0.5 leading-relaxed">${exList.length ? escapeHTML(exList.join(' • ')) : 'Empty blank workout template'}</div>
                         </div>
                         <div class="flex items-center gap-2 shrink-0 self-end sm:self-center">
-                            <button type="button" onclick="loadTemplateAndJumpToLog('${escapedKey}')" class="px-3 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-bold min-h-[38px]">
-                                Load
+                            <button type="button" onclick="selectTemplateAndJumpToSetup('${escapedKey}')" class="px-3 py-2 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-xs font-bold min-h-[40px]">
+                                Select
                             </button>
-                            <button type="button" onclick="openEditTemplateModal('${escapedKey}')" class="px-3 py-2 rounded-lg bg-slatecard hover:bg-slate-700 text-slate-200 border border-slateborder text-xs font-bold min-h-[38px]">
+                            <button type="button" onclick="openEditTemplateModal('${escapedKey}')" class="px-3 py-2 rounded-lg bg-slatecard hover:bg-slate-700 text-slate-200 border border-slateborder text-xs font-bold min-h-[40px]">
                                 Edit
                             </button>
                             ${!isProtected ? `
-                                <button type="button" onclick="deleteSplitTemplate('${escapedKey}')" class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition min-h-[38px]" title="Delete Split">
+                                <button type="button" onclick="deleteSplitTemplate('${escapedKey}')" class="p-2 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition min-h-[40px]" title="Delete Split">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                 </button>
                             ` : ''}
@@ -1742,6 +2157,15 @@
                     </div>
                 `;
             }).join('');
+        }
+
+        function selectTemplateAndJumpToSetup(splitName) {
+            selectedSetupSplit = splitName;
+            switchTab('log');
+            if (!activeWorkout || !activeWorkout.started) {
+                renderPreWorkoutSetupControls();
+            }
+            showToast(`Selected "${splitName}"`);
         }
 
         function openCreateNewSplitModal() {
@@ -1834,6 +2258,7 @@
 
             if (isCreatingNewTemplate) {
                 splitTemplates[newName] = [...editingTemplateDraftExercises];
+                selectedSetupSplit = newName;
             } else if (editingTemplateOriginalName) {
                 if (newName !== editingTemplateOriginalName) {
                     const updated = {};
@@ -1845,6 +2270,9 @@
                         }
                     });
                     splitTemplates = updated;
+                    if (selectedSetupSplit === editingTemplateOriginalName) {
+                        selectedSetupSplit = newName;
+                    }
                     if (activeWorkout && activeWorkout.split === editingTemplateOriginalName) {
                         activeWorkout.split = newName;
                         saveActiveWorkoutToStorage();
@@ -1857,13 +2285,6 @@
             saveTemplatesToStorage();
             closeEditTemplateModal();
             showToast(`Saved "${newName}" split!`);
-        }
-
-        function loadTemplateAndJumpToLog(splitName) {
-            initNewWorkoutFromTemplate(splitName);
-            renderActiveWorkout();
-            switchTab('log');
-            showToast(`Loaded "${splitName}"`);
         }
 
         function deleteSplitTemplate(splitName) {
@@ -1889,7 +2310,7 @@
                         <span class="text-xs sm:text-sm font-bold text-slate-200 truncate block">${escapeHTML(ex.name)}</span>
                         <span class="text-[11px] font-mono text-slate-400">${escapeHTML(ex.category)} • Step: ${ex.defaultStep}kg</span>
                     </div>
-                    <button type="button" onclick="deleteExerciseFromLibrary(${idx})" class="p-2 rounded-lg text-slate-500 hover:text-rose-400 text-xs" title="Remove from library">✕</button>
+                    <button type="button" onclick="deleteExerciseFromLibrary(${idx})" class="p-2 rounded-lg text-slate-500 hover:text-rose-400 text-xs min-h-[38px]" title="Remove from library">✕</button>
                 </div>
             `).join('');
         }
@@ -1949,9 +2370,9 @@
             ['e1rm', 'topWeight', 'volume'].forEach(k => {
                 const btn = document.getElementById(`metric-btn-${k}`);
                 if (k === metricKey) {
-                    btn.className = 'py-2 px-2 rounded-lg text-xs font-extrabold transition bg-emerald-500 text-zinc-950';
+                    btn.className = 'py-2 px-2 rounded-lg text-xs font-extrabold transition bg-emerald-500 text-zinc-950 min-h-[38px]';
                 } else {
-                    btn.className = 'py-2 px-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white';
+                    btn.className = 'py-2 px-2 rounded-lg text-xs font-bold transition text-slate-400 hover:text-white min-h-[38px]';
                 }
             });
             renderAnalytics();
@@ -1961,7 +2382,6 @@
             const exerciseName = document.getElementById('analytics-exercise-select').value;
             if (!exerciseName) return;
 
-            // Gather chronological data points for selected exercise
             const chronological = [...sessions]
                 .sort((a, b) => a.date.localeCompare(b.date))
                 .map(sess => {
@@ -1993,25 +2413,27 @@
                 })
                 .filter(Boolean);
 
-            // Update KPI Cards
             if (chronological.length === 0) {
                 document.getElementById('kpi-best-weight').textContent = '—';
                 document.getElementById('kpi-best-e1rm').textContent = '—';
-                document.getElementById('kpi-best-volume').textContent = '—';
-                document.getElementById('kpi-progress-delta').textContent = '—';
+                document.getElementById('kpi-total-sessions').textContent = '0';
+                document.getElementById('kpi-last-change').textContent = '—';
             } else {
                 const bestW = Math.max(...chronological.map(d => d.topWeight));
                 const bestE = Math.max(...chronological.map(d => d.e1rm));
-                const bestV = Math.max(...chronological.map(d => d.volume));
-                const firstVal = chronological[0][currentAnalyticsMetric];
-                const lastVal = chronological[chronological.length - 1][currentAnalyticsMetric];
-                const delta = Math.round((lastVal - firstVal) * 10) / 10;
-                const sign = delta > 0 ? '+' : '';
-
                 document.getElementById('kpi-best-weight').textContent = `${bestW} kg`;
                 document.getElementById('kpi-best-e1rm').textContent = `${bestE} kg`;
-                document.getElementById('kpi-best-volume').textContent = `${bestV.toLocaleString('en-GB')} kg`;
-                document.getElementById('kpi-progress-delta').textContent = `${sign}${delta} kg`;
+                document.getElementById('kpi-total-sessions').textContent = `${chronological.length}`;
+
+                if (chronological.length >= 2) {
+                    const prevVal = chronological[chronological.length - 2][currentAnalyticsMetric];
+                    const lastVal = chronological[chronological.length - 1][currentAnalyticsMetric];
+                    const pct = prevVal > 0 ? Math.round(((lastVal - prevVal) / prevVal) * 1000) / 10 : 0;
+                    const sign = pct > 0 ? '+' : '';
+                    document.getElementById('kpi-last-change').textContent = `${sign}${pct}%`;
+                } else {
+                    document.getElementById('kpi-last-change').textContent = 'Baseline';
+                }
             }
 
             drawOfflineCanvasChart(chronological, currentAnalyticsMetric);
@@ -2060,7 +2482,6 @@
                 maxVal = maxVal + span * 0.15;
             }
 
-            // Horizontal Gridlines & Y-Axis Labels
             const gridSteps = 4;
             ctx.strokeStyle = '#1e222d';
             ctx.lineWidth = 1;
@@ -2079,7 +2500,6 @@
                 ctx.fillText(`${valLabel}kg`, pad.left - 8, y + 3);
             }
 
-            // Calculate point coordinates
             const coords = dataPoints.map((d, idx) => {
                 const x = dataPoints.length === 1
                     ? pad.left + plotW / 2
@@ -2089,7 +2509,6 @@
                 return { x, y, point: d };
             });
 
-            // Gradient Area Fill under curve
             if (coords.length > 1) {
                 const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
                 grad.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
@@ -2103,7 +2522,6 @@
                 ctx.fill();
             }
 
-            // Progression Line
             ctx.beginPath();
             ctx.strokeStyle = '#10b981';
             ctx.lineWidth = 3;
@@ -2115,15 +2533,12 @@
             });
             ctx.stroke();
 
-            // Data Nodes & Labels
             coords.forEach((c, idx) => {
-                // Outer halo
                 ctx.beginPath();
                 ctx.arc(c.x, c.y, 6, 0, Math.PI * 2);
                 ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
                 ctx.fill();
 
-                // Core dot
                 ctx.beginPath();
                 ctx.arc(c.x, c.y, 4, 0, Math.PI * 2);
                 ctx.fillStyle = '#34d399';
@@ -2132,13 +2547,11 @@
                 ctx.lineWidth = 1.5;
                 ctx.stroke();
 
-                // Value label above node
                 ctx.fillStyle = '#f8fafc';
                 ctx.font = '700 10px ui-monospace, monospace';
                 ctx.textAlign = 'center';
                 ctx.fillText(`${c.point[metricKey]}`, c.x, c.y - 10);
 
-                // X-Axis Date label (skip crowded labels if > 7 points)
                 if (coords.length <= 7 || idx === 0 || idx === coords.length - 1 || idx % Math.ceil(coords.length / 5) === 0) {
                     const shortDate = formatDateUK(c.point.date).replace(/\s\d{4}$/, '');
                     ctx.fillStyle = '#94a3b8';
@@ -2179,6 +2592,7 @@
         // HISTORY LOGBOOK
         // =====================================================================
         function renderHistory() {
+            syncHistorySplitFilter();
             const filterSplit = document.getElementById('history-filter-split').value || 'ALL';
             const sorted = [...sessions].sort((a, b) => b.date.localeCompare(a.date));
             const filtered = filterSplit === 'ALL' ? sorted : sorted.filter(s => s.split === filterSplit);
@@ -2230,10 +2644,10 @@
                                 ${sess.notes ? `<p class="text-xs text-slate-400 italic mt-1">"${escapeHTML(sess.notes)}"</p>` : ''}
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
-                                <button type="button" onclick="duplicateSessionToActive('${sess.id}')" class="px-2.5 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-bold text-emerald-300" title="Repeat this exact workout">
+                                <button type="button" onclick="duplicateSessionToActive('${sess.id}')" class="px-2.5 py-2 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-bold text-emerald-300 min-h-[38px]" title="Repeat this exact workout">
                                     Repeat
                                 </button>
-                                <button type="button" onclick="confirmDeleteHistorySession('${sess.id}')" class="p-2 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10" title="Delete Session">
+                                <button type="button" onclick="confirmDeleteHistorySession('${sess.id}')" class="p-2 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-rose-500/10 min-h-[38px]" title="Delete Session">
                                     ✕
                                 </button>
                             </div>
@@ -2251,6 +2665,7 @@
             if (!found) return;
             workoutStartTime = Date.now();
             activeWorkout = {
+                started: true,
                 split: found.split,
                 date: getTodayISO(),
                 notes: '',
@@ -2270,10 +2685,8 @@
                 })
             };
             saveActiveWorkoutToStorage();
-            renderSplitTemplateDropdown();
-            renderActiveWorkout();
             switchTab('log');
-            showToast(`Loaded "${found.split}" from ${formatDateUK(found.date)}`);
+            showToast(`Started repeat of "${found.split}" from ${formatDateUK(found.date)}`);
         }
 
         function confirmDeleteHistorySession(sessionId) {
@@ -2292,7 +2705,7 @@
         }
 
         // =====================================================================
-        // DEMO DATA, CLEAR DATA, CSV EXPORT & JSON BACKUP/RESTORE
+        // DEMO DATA, CLEAR DATA, CSV EXPORT, JSON FILE & CLIPBOARD BACKUP
         // =====================================================================
         function generateRealisticDemoSessions() {
             return [
@@ -2327,7 +2740,7 @@
                     id: 'demo_3',
                     date: getTodayISO(-31),
                     split: 'Back & Bis',
-                    notes: 'Neutral grip throughout — zero elbow/tendon flare-up',
+                    notes: 'Neutral grip throughout — smooth elbow & biceps feel',
                     exercises: [
                         { name: 'Neutral-Grip Lat Pulldown', sets: [{ weight: 60, reps: 10 }, { weight: 60, reps: 10 }, { weight: 60, reps: 9 }] },
                         { name: 'Chest-Supported Row', sets: [{ weight: 50, reps: 10 }, { weight: 50, reps: 10 }, { weight: 50, reps: 9 }] },
@@ -2422,8 +2835,7 @@
             sessions = generateRealisticDemoSessions();
             localStorage.setItem(STORAGE_KEY_DEMO_FLAG, 'loaded');
             saveSessionsToStorage();
-            initNewWorkoutFromTemplate('Chest & Tris');
-            renderActiveWorkout();
+            renderPreWorkoutSetupControls();
             populateAnalyticsSelector();
             renderAnalytics();
             renderHistory();
@@ -2438,8 +2850,7 @@
                     sessions = [];
                     localStorage.setItem(STORAGE_KEY_DEMO_FLAG, 'cleared');
                     saveSessionsToStorage();
-                    initNewWorkoutFromTemplate('Chest & Tris');
-                    renderActiveWorkout();
+                    renderPreWorkoutSetupControls();
                     populateAnalyticsSelector();
                     renderAnalytics();
                     renderHistory();
@@ -2461,6 +2872,16 @@
             if (summaryEl) {
                 summaryEl.textContent = `${sessions.length} workout session${sessions.length === 1 ? '' : 's'} & ${Object.keys(splitTemplates).length} split templates stored locally.`;
             }
+        }
+
+        function buildBackupPayloadObject() {
+            return {
+                version: 2,
+                exportedAt: new Date().toISOString(),
+                sessions,
+                splitTemplates,
+                exerciseLibrary
+            };
         }
 
         function exportSessionsCSV() {
@@ -2487,20 +2908,28 @@
                 });
             });
             const csvString = rows.map(r => r.join(',')).join('\n');
-            triggerFileDownload(csvString, `irontrack-metric-${getTodayISO()}.csv`, 'text/csv;charset=utf-8;');
+            triggerFileDownload(csvString, `sambos-slambo-${getTodayISO()}.csv`, 'text/csv;charset=utf-8;');
             showToast('Exported workout log to CSV');
         }
 
         function exportBackupJSON() {
-            const payload = {
-                version: 3,
-                exportedAt: new Date().toISOString(),
-                sessions,
-                splitTemplates,
-                exerciseLibrary
-            };
-            triggerFileDownload(JSON.stringify(payload, null, 2), `irontrack-backup-${getTodayISO()}.json`, 'application/json');
+            const payload = buildBackupPayloadObject();
+            triggerFileDownload(JSON.stringify(payload, null, 2), `sambos-slambo-backup-${getTodayISO()}.json`, 'application/json');
             showToast('Downloaded full JSON backup');
+        }
+
+        function applyParsedBackupObject(parsed) {
+            if (Array.isArray(parsed.sessions)) sessions = parsed.sessions;
+            if (parsed.splitTemplates && typeof parsed.splitTemplates === 'object') splitTemplates = parsed.splitTemplates;
+            if (Array.isArray(parsed.exerciseLibrary)) exerciseLibrary = parsed.exerciseLibrary;
+
+            saveSessionsToStorage();
+            saveTemplatesToStorage();
+            saveLibraryToStorage();
+            renderLogTabView();
+            populateAnalyticsSelector();
+            renderAnalytics();
+            renderHistory();
         }
 
         function importBackupJSON(event) {
@@ -2510,17 +2939,7 @@
             reader.onload = (e) => {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    if (Array.isArray(parsed.sessions)) sessions = parsed.sessions;
-                    if (parsed.splitTemplates && typeof parsed.splitTemplates === 'object') splitTemplates = parsed.splitTemplates;
-                    if (Array.isArray(parsed.exerciseLibrary)) exerciseLibrary = parsed.exerciseLibrary;
-
-                    saveSessionsToStorage();
-                    saveTemplatesToStorage();
-                    saveLibraryToStorage();
-                    renderActiveWorkout();
-                    populateAnalyticsSelector();
-                    renderAnalytics();
-                    renderHistory();
+                    applyParsedBackupObject(parsed);
                     showToast('Backup restored successfully!');
                 } catch (err) {
                     showToast('Invalid JSON backup file.');
@@ -2528,6 +2947,34 @@
                 event.target.value = '';
             };
             reader.readAsText(file);
+        }
+
+        function copyJsonBackupToClipboard() {
+            const textarea = document.getElementById('quick-json-textarea');
+            textarea.value = JSON.stringify(buildBackupPayloadObject());
+            textarea.select();
+            textarea.setSelectionRange(0, textarea.value.length);
+            try {
+                document.execCommand('copy');
+                showToast('JSON backup copied to clipboard!');
+            } catch (e) {
+                showToast('JSON generated in box — copy manually.');
+            }
+        }
+
+        function restoreFromPastedJson() {
+            const raw = document.getElementById('quick-json-textarea').value.trim();
+            if (!raw) {
+                showToast('Paste your JSON backup text first.');
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                applyParsedBackupObject(parsed);
+                showToast('Restored from pasted JSON!');
+            } catch (e) {
+                showToast('Invalid JSON text.');
+            }
         }
 
         function triggerFileDownload(content, filename, mimeType) {
