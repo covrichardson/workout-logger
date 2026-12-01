@@ -584,24 +584,24 @@
     <!-- Bottom Navigation Bar -->
     <nav class="fixed bottom-0 inset-x-0 z-30 bg-obsidian/95 backdrop-blur-md border-t border-slateborder px-2 py-1.5">
         <div class="max-w-2xl mx-auto grid grid-cols-5 gap-1">
-            <button type="button" onclick="switchTab('log')" id="nav-btn-log" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-400 bg-emerald-500/10 font-extrabold text-[10px]">
-                <span class="text-base leading-none mb-0.5">🏋️</span>
+            <button type="button" onclick="switchTab('log')" id="nav-btn-log" class="nav-tab-btn flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-emerald-400 bg-emerald-500/10 font-extrabold text-[10px] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>
                 <span>Workout</span>
             </button>
-            <button type="button" onclick="switchTab('analytics')" id="nav-btn-analytics" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 font-bold text-[10px]">
-                <span class="text-base leading-none mb-0.5">📈</span>
+            <button type="button" onclick="switchTab('analytics')" id="nav-btn-analytics" class="nav-tab-btn flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-slate-400 font-bold text-[10px] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M14 7h7v7"/></svg>
                 <span>Progress</span>
             </button>
-            <button type="button" onclick="switchTab('history')" id="nav-btn-history" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 font-bold text-[10px]">
-                <span class="text-base leading-none mb-0.5">📅</span>
+            <button type="button" onclick="switchTab('history')" id="nav-btn-history" class="nav-tab-btn flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-slate-400 font-bold text-[10px] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                 <span>History</span>
             </button>
-            <button type="button" onclick="switchTab('splits')" id="nav-btn-splits" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 font-bold text-[10px]">
-                <span class="text-base leading-none mb-0.5">📋</span>
+            <button type="button" onclick="switchTab('splits')" id="nav-btn-splits" class="nav-tab-btn flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-slate-400 font-bold text-[10px] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
                 <span>Splits</span>
             </button>
-            <button type="button" onclick="switchTab('settings')" id="nav-btn-settings" class="nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 font-bold text-[10px]">
-                <span class="text-base leading-none mb-0.5">⚙️</span>
+            <button type="button" onclick="switchTab('settings')" id="nav-btn-settings" class="nav-tab-btn flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-slate-400 font-bold text-[10px] transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                 <span>Settings</span>
             </button>
         </div>
@@ -1083,9 +1083,9 @@
                 if (sec) sec.classList.toggle('hidden', t !== tabName);
                 if (btn) {
                     if (t === tabName) {
-                        btn.className = 'nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-400 bg-emerald-500/10 font-extrabold text-[10px]';
+                        btn.className = 'nav-tab-btn flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-emerald-400 bg-emerald-500/10 font-extrabold text-[10px] transition';
                     } else {
-                        btn.className = 'nav-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 font-bold text-[10px]';
+                        btn.className = 'nav-tab-btn flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-slate-400 font-bold text-[10px] transition';
                     }
                 }
             });
