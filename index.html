@@ -11,7 +11,10 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icon.png">
     <link rel="icon" type="image/png" sizes="512x512" href="icon.png">
     <link rel="apple-touch-icon" href="icon.png">
-    <title>Sambo's Slambo — Progressive Overload Logger</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <title>SAMBO'S SLAMBO — Progressive Overload Logger</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -20,6 +23,7 @@
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                        display: ['Anton', 'Impact', 'Arial Black', 'sans-serif'],
                         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
                     },
                     colors: {
@@ -182,6 +186,18 @@
             from { opacity: 0; transform: translateY(4px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
+        /* Aggressive Heavy Display Title Styling */
+        .slambo-brand-title {
+            font-family: 'Anton', 'Impact', 'Arial Black', sans-serif;
+            text-transform: uppercase;
+            font-weight: 900;
+            line-height: 0.95;
+            letter-spacing: 0.04em;
+            font-style: italic;
+            transform: skewX(-4deg);
+            display: inline-block;
+        }
     </style>
 </head>
 <body class="bg-obsidian text-slate-100 min-h-screen flex flex-col selection:bg-emerald-500 selection:text-zinc-950">
@@ -191,11 +207,11 @@
     <!-- =================================================================== -->
     <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-slateborder">
         <div class="max-w-3xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
-            <!-- Brand & Session Status -->
-            <div class="flex items-center gap-2.5 min-w-0">
+            <!-- Brand Title Only (Full-Height Aggressive Display Typography) -->
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                 <!-- Sambo's Slambo Custom App Icon (uses icon.png directly with offline SVG fallback) -->
-                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden shadow-lg shadow-black/40 border border-slateborder shrink-0 bg-[#1e2229] flex items-center justify-center">
-                    <img id="header-custom-logo-img" src="icon.png" alt="Sambo's Slambo" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('header-svg-logo').classList.remove('hidden');">
+                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden shadow-lg shadow-black/40 border border-slateborder shrink-0 bg-[#1e2229] flex items-center justify-center">
+                    <img id="header-custom-logo-img" src="icon.png" alt="SAMBO'S SLAMBO" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('header-svg-logo').classList.remove('hidden');">
                     <svg id="header-svg-logo" viewBox="0 0 200 200" class="w-full h-full hidden" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sambo's Slambo Logo">
                         <defs>
                             <linearGradient id="slamboBadgeBg" x1="0" y1="0" x2="0" y2="1">
@@ -224,21 +240,16 @@
                             <rect x="43" y="-19" width="11" height="38" rx="4.5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
                             <rect x="54" y="-7" width="7" height="14" rx="2.5" fill="#cbd5e1" stroke="#0b0d11" stroke-width="2"/>
                         </g>
-                        <text x="100" y="152" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="900" font-size="25" letter-spacing="-0.5" text-anchor="middle" fill="#ffffff">SAMBO&#8217;S</text>
-                        <text x="100" y="177" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="900" font-size="26" letter-spacing="-0.5" text-anchor="middle" fill="#ffffff">SLAMBO</text>
+                        <text x="100" y="152" font-family="Anton, Impact, Arial Black, sans-serif" font-weight="900" font-size="27" letter-spacing="1" text-anchor="middle" fill="#ffffff">SAMBO&#8217;S</text>
+                        <text x="100" y="178" font-family="Anton, Impact, Arial Black, sans-serif" font-weight="900" font-size="28" letter-spacing="1" text-anchor="middle" fill="#ffffff">SLAMBO</text>
                     </svg>
                 </div>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                        <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white truncate">Sambo&#8217;s Slambo</h1>
-                        <span id="wake-lock-badge" class="hidden text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Awake</span>
-                        <button type="button" id="header-install-app-btn" onclick="triggerPwaInstallPrompt()" class="hidden items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 shadow-sm transition">
-                            Install App
-                        </button>
-                    </div>
-                    <div id="header-status-line" class="flex items-center gap-2 text-[11px] text-slate-400 font-mono">
-                        <span class="text-slate-400">Ready to train • Metric (kg)</span>
-                    </div>
+                <div class="min-w-0 flex items-center gap-2 flex-1">
+                    <h1 class="slambo-brand-title text-white truncate" style="font-size: clamp(1.45rem, 5.2vw, 2.05rem);">SAMBO&#8217;S SLAMBO</h1>
+                    <span id="wake-lock-badge" class="hidden shrink-0 text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Awake</span>
+                    <button type="button" id="header-install-app-btn" onclick="triggerPwaInstallPrompt()" class="hidden shrink-0 items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 shadow-sm transition">
+                        Install
+                    </button>
                 </div>
             </div>
 
@@ -323,13 +334,13 @@
                                         <rect x="43" y="-19" width="11" height="38" rx="4.5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
                                         <rect x="54" y="-7" width="7" height="14" rx="2.5" fill="#cbd5e1" stroke="#0b0d11" stroke-width="2"/>
                                     </g>
-                                    <text x="100" y="152" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="900" font-size="25" letter-spacing="-0.5" text-anchor="middle" fill="#ffffff">SAMBO&#8217;S</text>
-                                    <text x="100" y="177" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="900" font-size="26" letter-spacing="-0.5" text-anchor="middle" fill="#ffffff">SLAMBO</text>
+                                    <text x="100" y="152" font-family="Anton, Impact, Arial Black, sans-serif" font-weight="900" font-size="27" letter-spacing="1" text-anchor="middle" fill="#ffffff">SAMBO&#8217;S</text>
+                                    <text x="100" y="178" font-family="Anton, Impact, Arial Black, sans-serif" font-weight="900" font-size="28" letter-spacing="1" text-anchor="middle" fill="#ffffff">SLAMBO</text>
                                 </svg>
                             </div>
                             <div class="min-w-0">
-                                <h2 class="text-lg sm:text-xl font-black text-white tracking-tight">Start New Workout</h2>
-                                <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Choose your training date and workout split before starting the session clock.</p>
+                                <h2 class="slambo-brand-title text-2xl sm:text-3xl text-white">SAMBO&#8217;S SLAMBO</h2>
+                                <p class="text-xs sm:text-sm text-slate-400 mt-1">Choose your training date and workout split before starting the session clock.</p>
                             </div>
                         </div>
                         <button type="button" id="setup-install-app-btn" onclick="triggerPwaInstallPrompt()" class="hidden shrink-0 px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold items-center gap-1.5 min-h-[44px]">
@@ -1971,7 +1982,6 @@
         function renderLogTabView() {
             const setupView = document.getElementById('pre-workout-setup-view');
             const activeView = document.getElementById('active-workout-view');
-            const headerStatus = document.getElementById('header-status-line');
 
             if (activeWorkout && activeWorkout.started) {
                 setupView.classList.add('hidden');
@@ -1988,8 +1998,6 @@
             } else {
                 activeView.classList.add('hidden');
                 setupView.classList.remove('hidden');
-
-                headerStatus.innerHTML = `<span class="text-slate-400">Select date &amp; split to begin • Metric (kg)</span>`;
 
                 const resumeBanner = document.getElementById('resume-workout-banner');
                 if (storedInProgressWorkout && storedInProgressWorkout.started) {
@@ -2287,11 +2295,6 @@
             document.getElementById('live-stat-sets').textContent = `${doneSets} / ${totalSets}`;
             document.getElementById('live-stat-volume').textContent = `${Math.round(totalVol).toLocaleString('en-GB')} kg`;
             document.getElementById('live-stat-prs').textContent = prCount;
-            document.getElementById('header-status-line').innerHTML = `
-                <span class="text-emerald-400 font-bold">${escapeHTML(activeWorkout.split)}</span>
-                <span>•</span>
-                <span>${Math.round(totalVol).toLocaleString('en-GB')} kg vol</span>
-            `;
         }
 
         // =====================================================================
