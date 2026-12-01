@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#191c22">
+    <meta id="meta-theme-color" name="theme-color" content="#09090b">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Sambo's Slambo">
@@ -23,23 +23,124 @@
                         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
                     },
                     colors: {
-                        obsidian: '#09090b',
-                        charcoal: '#121317',
-                        slatecard: '#181a20',
-                        slateborder: '#272a34'
+                        obsidian: 'rgb(var(--bg-app) / <alpha-value>)',
+                        charcoal: 'rgb(var(--bg-card) / <alpha-value>)',
+                        slatecard: 'rgb(var(--bg-elevated) / <alpha-value>)',
+                        slateborder: 'rgb(var(--border-subtle) / <alpha-value>)',
+                        emerald: {
+                            300: 'rgb(var(--accent-300) / <alpha-value>)',
+                            400: 'rgb(var(--accent-400) / <alpha-value>)',
+                            500: 'rgb(var(--accent-500) / <alpha-value>)',
+                            600: 'rgb(var(--accent-600) / <alpha-value>)'
+                        }
                     }
                 }
             }
         };
     </script>
     <style>
-        /* Core Dark Slate Gym-Floor Theme & Touch Ergonomics */
+        /* Dynamic Theme & Colour Palette Tokens */
+        :root {
+            /* Dark Mode Surface Tokens (Default) */
+            --bg-app: 9 9 11;
+            --bg-card: 18 19 23;
+            --bg-elevated: 24 26 32;
+            --border-subtle: 39 42 52;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --canvas-grid: #1e222d;
+            --canvas-label: #94a3b8;
+            --canvas-point-ring: #09090b;
+
+            /* Default Palette: Emerald Iron */
+            --accent-300: 110 231 183;
+            --accent-400: 52 211 153;
+            --accent-500: 16 185 129;
+            --accent-600: 5 150 105;
+            --accent-hex: #10b981;
+            --accent-light-hex: #34d399;
+            --accent-rgba-top: rgba(16, 185, 129, 0.28);
+            --accent-rgba-bot: rgba(16, 185, 129, 0.0);
+            --accent-rgba-halo: rgba(16, 185, 129, 0.25);
+        }
+
+        html.light-theme {
+            --bg-app: 241 245 249;
+            --bg-card: 255 255 255;
+            --bg-elevated: 248 250 252;
+            --border-subtle: 203 213 225;
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #64748b;
+            --canvas-grid: #e2e8f0;
+            --canvas-label: #475569;
+            --canvas-point-ring: #ffffff;
+        }
+
         html, body {
-            background-color: #09090b;
-            color: #f8fafc;
+            background-color: rgb(var(--bg-app));
+            color: var(--text-primary);
             -webkit-tap-highlight-color: transparent;
             overscroll-behavior-y: none;
             font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        /* Light mode readability overrides for hardcoded slate/white text utilities */
+        html.light-theme .text-white {
+            color: #0f172a !important;
+        }
+        html.light-theme .text-slate-100,
+        html.light-theme .text-slate-200 {
+            color: #1e293b !important;
+        }
+        html.light-theme .text-slate-300 {
+            color: #334155 !important;
+        }
+        html.light-theme .text-slate-400 {
+            color: #64748b !important;
+        }
+        html.light-theme .bg-slate-900\/95 {
+            background-color: rgba(255, 255, 255, 0.96) !important;
+            border-color: #cbd5e1 !important;
+            color: #0f172a !important;
+        }
+        html.light-theme .hover\:bg-slate-800:hover,
+        html.light-theme .hover\:bg-slate-700:hover {
+            background-color: #e2e8f0 !important;
+        }
+        html.light-theme .text-emerald-300 {
+            color: rgb(var(--accent-600)) !important;
+        }
+        html.light-theme .text-emerald-400 {
+            color: rgb(var(--accent-600)) !important;
+        }
+        html.light-theme .text-amber-300,
+        html.light-theme .text-amber-400 {
+            color: #b45309 !important;
+        }
+        html.light-theme .text-sky-300,
+        html.light-theme .text-sky-400 {
+            color: #0369a1 !important;
+        }
+        html.light-theme .text-rose-300,
+        html.light-theme .text-rose-400 {
+            color: #be123c !important;
+        }
+        /* Keep primary accent buttons crisp */
+        html.light-theme .bg-emerald-500.text-zinc-950,
+        html.light-theme .from-emerald-500.text-zinc-950 {
+            color: #ffffff !important;
+        }
+
+        /* Compact Gym-Floor Mode */
+        body.compact-mode .set-row-box {
+            padding: 0.35rem !important;
+        }
+        body.compact-mode .set-control-btn {
+            min-height: 36px !important;
+            height: 36px !important;
         }
 
         /* Hide numeric input spinners for clean mobile keypad entry */
@@ -58,14 +159,11 @@
             height: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #09090b;
+            background: rgb(var(--bg-app));
         }
         ::-webkit-scrollbar-thumb {
-            background: #272a34;
+            background: rgb(var(--border-subtle));
             border-radius: 9999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #3f4454;
         }
 
         /* Safe area padding for modern smartphones */
@@ -96,7 +194,7 @@
             <!-- Brand & Session Status -->
             <div class="flex items-center gap-2.5 min-w-0">
                 <!-- Sambo's Slambo Custom App Icon (uses icon.png directly with offline SVG fallback) -->
-                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden shadow-lg shadow-black/50 border border-slate-700/80 shrink-0 bg-[#1e2229] flex items-center justify-center">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden shadow-lg shadow-black/40 border border-slateborder shrink-0 bg-[#1e2229] flex items-center justify-center">
                     <img id="header-custom-logo-img" src="icon.png" alt="Sambo's Slambo" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('header-svg-logo').classList.remove('hidden');">
                     <svg id="header-svg-logo" viewBox="0 0 200 200" class="w-full h-full hidden" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sambo's Slambo Logo">
                         <defs>
@@ -106,15 +204,12 @@
                             </linearGradient>
                         </defs>
                         <rect width="200" height="200" rx="44" fill="url(#slamboBadgeBg)"/>
-                        <!-- Impact Motion Arc & Ground Splashes -->
                         <path d="M56 96 C46 56, 86 30, 128 38 C100 44, 78 62, 82 94 Z" fill="#ffffff"/>
                         <path d="M92 46 C106 38, 122 38, 134 43 C120 44, 106 47, 92 54 Z" fill="#ffffff"/>
                         <path d="M36 122 L62 117 L44 106 L72 111 L96 108 L108 86 L114 108 L138 78 L126 111 L156 104 L132 117 L154 122 Z" fill="#ffffff"/>
                         <polygon points="44,96 34,84 50,91" fill="#ffffff"/>
                         <polygon points="154,95 166,85 158,100" fill="#ffffff"/>
-                        <!-- Angled Slammed Dumbbell -->
                         <g transform="translate(100, 74) rotate(-28)">
-                            <!-- Knurled Handle -->
                             <rect x="-34" y="-5.5" width="68" height="11" rx="2" fill="#e2e8f0" stroke="#0b0d11" stroke-width="3"/>
                             <line x1="-22" y1="-4" x2="-16" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
                             <line x1="-14" y1="-4" x2="-8" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
@@ -122,16 +217,13 @@
                             <line x1="2" y1="-4" x2="8" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
                             <line x1="10" y1="-4" x2="16" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
                             <line x1="18" y1="-4" x2="24" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
-                            <!-- Left Weight Plates -->
                             <rect x="-43" y="-23" width="11" height="46" rx="5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
                             <rect x="-54" y="-19" width="11" height="38" rx="4.5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
                             <rect x="-61" y="-7" width="7" height="14" rx="2.5" fill="#cbd5e1" stroke="#0b0d11" stroke-width="2"/>
-                            <!-- Right Weight Plates -->
                             <rect x="32" y="-23" width="11" height="46" rx="5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
                             <rect x="43" y="-19" width="11" height="38" rx="4.5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
                             <rect x="54" y="-7" width="7" height="14" rx="2.5" fill="#cbd5e1" stroke="#0b0d11" stroke-width="2"/>
                         </g>
-                        <!-- Stacked Bold Typography -->
                         <text x="100" y="152" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="900" font-size="25" letter-spacing="-0.5" text-anchor="middle" fill="#ffffff">SAMBO&#8217;S</text>
                         <text x="100" y="177" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="900" font-size="26" letter-spacing="-0.5" text-anchor="middle" fill="#ffffff">SLAMBO</text>
                     </svg>
@@ -139,7 +231,7 @@
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
                         <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white truncate">Sambo&#8217;s Slambo</h1>
-                        <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">100% Offline</span>
+                        <span id="wake-lock-badge" class="hidden text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Awake</span>
                         <button type="button" id="header-install-app-btn" onclick="triggerPwaInstallPrompt()" class="hidden items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 shadow-sm transition">
                             Install App
                         </button>
@@ -161,7 +253,7 @@
 
                 <div id="rest-timer-presets" class="flex items-center gap-1">
                     <button type="button" onclick="startRestTimer(60)" class="px-2 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-mono font-semibold text-slate-300 min-h-[36px]">60s</button>
-                    <button type="button" onclick="startRestTimer(90)" class="px-2 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-mono font-semibold text-emerald-400 min-h-[36px]">90s</button>
+                    <button type="button" onclick="startDefaultRestTimer()" id="header-default-rest-btn" class="px-2 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-mono font-semibold text-emerald-400 min-h-[36px]">90s</button>
                     <button type="button" onclick="startRestTimer(120)" class="px-2 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-mono font-semibold text-slate-300 min-h-[36px]">2m</button>
                     <button type="button" onclick="startRestTimer(180)" class="hidden sm:inline-flex items-center px-2 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-mono font-semibold text-slate-300 min-h-[36px]">3m</button>
                     <button type="button" onclick="openCustomRestModal()" class="px-2 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-mono font-semibold text-sky-400 min-h-[36px]" title="Custom rest timer">...</button>
@@ -180,7 +272,7 @@
         <!-- =============================================================== -->
         <section id="tab-log" class="tab-panel space-y-4">
 
-            <!-- VIEW A: PRE-WORKOUT SETUP SCREEN (Shown when no active workout is started) -->
+            <!-- VIEW A: PRE-WORKOUT SETUP SCREEN -->
             <div id="pre-workout-setup-view" class="space-y-4">
                 <!-- Optional Resume Banner if an active session exists in storage -->
                 <div id="resume-workout-banner" class="hidden bg-emerald-500/10 border border-emerald-500/40 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -201,30 +293,36 @@
                     <div class="flex items-center justify-between gap-3.5">
                         <div class="flex items-center gap-3.5 min-w-0">
                             <!-- Hero Sambo's Slambo Emblem (uses icon.png directly with offline SVG fallback) -->
-                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shadow-xl shadow-black/60 border border-slate-700/80 shrink-0 bg-[#1e2229] flex items-center justify-center">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shadow-xl shadow-black/40 border border-slateborder shrink-0 bg-[#1e2229] flex items-center justify-center">
                                 <img id="hero-custom-logo-img" src="icon.png" alt="Sambo's Slambo" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('hero-svg-logo').classList.remove('hidden');">
                                 <svg id="hero-svg-logo" viewBox="0 0 200 200" class="w-full h-full hidden" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sambo's Slambo Emblem">
                                     <defs>
                                         <linearGradient id="slamboHeroBg" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="100%" stop-color="#121418"/>
-                                    </linearGradient>
-                                </defs>
-                                <rect width="200" height="200" rx="44" fill="url(#slamboHeroBg)"/>
-                                <path d="M56 96 C46 56, 86 30, 128 38 C100 44, 78 62, 82 94 Z" fill="#ffffff"/>
-                                <path d="M92 46 C106 38, 122 38, 134 43 C120 44, 106 47, 92 54 Z" fill="#ffffff"/>
-                                <path d="M36 122 L62 117 L44 106 L72 111 L96 108 L108 86 L114 108 L138 78 L126 111 L156 104 L132 117 L154 122 Z" fill="#ffffff"/>
-                                <polygon points="44,96 34,84 50,91" fill="#ffffff"/>
-                                <polygon points="154,95 166,85 158,100" fill="#ffffff"/>
-                                <g transform="translate(100, 74) rotate(-28)">
-                                    <rect x="-34" y="-5.5" width="68" height="11" rx="2" fill="#e2e8f0" stroke="#0b0d11" stroke-width="3"/>
-                                    <line x1="-22" y1="-4" x2="-16" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
-                                    <line x1="-14" y1="-4" x2="-8" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
-                                    <line x1="-6" y1="-4" x2="0" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
-                                    <line x1="2" y1="-4" x2="8" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
-                                    <line x1="10" y1="-4" x2="16" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
-                                    <line x1="18" y1="-4" x2="24" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
-                                    <rect x="-43" y="-23" width="11" height="46" rx="5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
-                                    <rect x="-54" y="-19" width="11" height="38" rx="4.5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
+                                            <stop offset="0%" stop-color="#1e2229"/>
+                                            <stop offset="100%" stop-color="#121418"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <rect width="200" height="200" rx="44" fill="url(#slamboHeroBg)"/>
+                                    <path d="M56 96 C46 56, 86 30, 128 38 C100 44, 78 62, 82 94 Z" fill="#ffffff"/>
+                                    <path d="M92 46 C106 38, 122 38, 134 43 C120 44, 106 47, 92 54 Z" fill="#ffffff"/>
+                                    <path d="M36 122 L62 117 L44 106 L72 111 L96 108 L108 86 L114 108 L138 78 L126 111 L156 104 L132 117 L154 122 Z" fill="#ffffff"/>
+                                    <polygon points="44,96 34,84 50,91" fill="#ffffff"/>
+                                    <polygon points="154,95 166,85 158,100" fill="#ffffff"/>
+                                    <g transform="translate(100, 74) rotate(-28)">
+                                        <rect x="-34" y="-5.5" width="68" height="11" rx="2" fill="#e2e8f0" stroke="#0b0d11" stroke-width="3"/>
+                                        <line x1="-22" y1="-4" x2="-16" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
+                                        <line x1="-14" y1="-4" x2="-8" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
+                                        <line x1="-6" y1="-4" x2="0" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
+                                        <line x1="2" y1="-4" x2="8" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
+                                        <line x1="10" y1="-4" x2="16" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
+                                        <line x1="18" y1="-4" x2="24" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
+                                        <rect x="-43" y="-23" width="11" height="46" rx="5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
+                                        <rect x="-54" y="-19" width="11" height="38" rx="4.5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
+                                        <rect x="-61" y="-7" width="7" height="14" rx="2.5" fill="#cbd5e1" stroke="#0b0d11" stroke-width="2"/>
+                                        <rect x="32" y="-23" width="11" height="46" rx="5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
+                                        <rect x="43" y="-19" width="11" height="38" rx="4.5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
+                                        <rect x="54" y="-7" width="7" height="14" rx="2.5" fill="#cbd5e1" stroke="#0b0d11" stroke-width="2"/>
+                                    </g>
                                     <text x="100" y="152" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="900" font-size="25" letter-spacing="-0.5" text-anchor="middle" fill="#ffffff">SAMBO&#8217;S</text>
                                     <text x="100" y="177" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="900" font-size="26" letter-spacing="-0.5" text-anchor="middle" fill="#ffffff">SLAMBO</text>
                                 </svg>
@@ -378,7 +476,7 @@
                         </div>
 
                         <!-- Live Filtered Dropdown List -->
-                        <div id="inline-exercise-dropdown" class="hidden mt-1.5 max-h-72 overflow-y-auto rounded-xl bg-obsidian border border-slate-600 shadow-2xl divide-y divide-slateborder/60 z-20">
+                        <div id="inline-exercise-dropdown" class="hidden mt-1.5 max-h-72 overflow-y-auto rounded-xl bg-obsidian border border-slateborder shadow-2xl divide-y divide-slateborder/60 z-20">
                             <!-- Populated dynamically -->
                         </div>
                     </div>
@@ -401,7 +499,7 @@
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                         <h2 class="text-base sm:text-lg font-extrabold text-white">Progressive Overload Analytics</h2>
-                        <p class="text-xs text-slate-400">100% offline metric trend tracking (kg &amp; Epley Est. 1RM)</p>
+                        <p id="analytics-formula-subtitle" class="text-xs text-slate-400">100% offline metric trend tracking (kg &amp; Epley Est. 1RM)</p>
                     </div>
                     <select id="analytics-exercise-select" onchange="renderAnalytics()" class="bg-slatecard border border-slateborder rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[44px]">
                         <!-- Populated dynamically -->
@@ -478,7 +576,7 @@
         </section>
 
         <!-- =============================================================== -->
-        <!-- TAB 4: SPLITS, EXERCISE LIBRARY & DATA BACKUP                   -->
+        <!-- TAB 4: SPLITS & EXERCISE LIBRARY                                -->
         <!-- =============================================================== -->
         <section id="tab-data" class="tab-panel hidden space-y-4">
             <!-- Split Templates Manager -->
@@ -579,6 +677,204 @@
                 </div>
             </div>
         </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 5: SETTINGS (APPEARANCE, PALETTES, TIMER & GYM ERGONOMICS)  -->
+        <!-- =============================================================== -->
+        <section id="tab-settings" class="tab-panel hidden space-y-4">
+
+            <!-- 1. Theme Mode & Preset Colour Palettes -->
+            <div class="bg-charcoal border border-slateborder rounded-2xl p-4 sm:p-5 space-y-4 shadow-lg">
+                <div>
+                    <h2 class="text-base sm:text-lg font-extrabold text-white">Appearance &amp; Colour Theme</h2>
+                    <p class="text-xs text-slate-400">Personalise light/dark mode and accent colours for the gym floor</p>
+                </div>
+
+                <!-- Light / Dark / System Segmented Switcher -->
+                <div class="space-y-1.5">
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300">Display Mode</label>
+                    <div class="grid grid-cols-3 gap-2 bg-obsidian p-1.5 rounded-xl border border-slateborder">
+                        <button type="button" onclick="setThemeMode('dark')" id="theme-mode-dark" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition min-h-[42px]">
+                            <span>🌙</span> Dark
+                        </button>
+                        <button type="button" onclick="setThemeMode('light')" id="theme-mode-light" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition min-h-[42px]">
+                            <span>☀️</span> Light
+                        </button>
+                        <button type="button" onclick="setThemeMode('system')" id="theme-mode-system" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition min-h-[42px]">
+                            <span>📱</span> System
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Preset Accent Colour Palettes -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300">Accent Colour Palette</label>
+                    <div id="palette-swatches-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                        <!-- Rendered dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Rest Timer & Audio Alerts -->
+            <div class="bg-charcoal border border-slateborder rounded-2xl p-4 sm:p-5 space-y-4 shadow-lg">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-base font-extrabold text-white">Rest Timer &amp; Alerts</h3>
+                        <p class="text-xs text-slate-400">Configure countdown behaviour when completing working sets</p>
+                    </div>
+                    <button type="button" onclick="testChimeAndVibration()" class="px-3 py-2 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-bold text-emerald-400 min-h-[40px]">
+                        🔊 Test Chime
+                    </button>
+                </div>
+
+                <!-- Default Rest Duration -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+                    <div>
+                        <div class="text-xs sm:text-sm font-bold text-white">Default Rest Countdown</div>
+                        <div class="text-[11px] text-slate-400">Used when auto-starting rest or tapping the primary rest button</div>
+                    </div>
+                    <select id="setting-default-rest" onchange="updateSetting('defaultRestSeconds', parseInt(this.value, 10))" class="bg-slatecard border border-slateborder rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[44px]">
+                        <option value="60">60 seconds (1:00)</option>
+                        <option value="90">90 seconds (1:30)</option>
+                        <option value="120">120 seconds (2:00)</option>
+                        <option value="150">150 seconds (2:30)</option>
+                        <option value="180">180 seconds (3:00)</option>
+                        <option value="240">240 seconds (4:00)</option>
+                    </select>
+                </div>
+
+                <!-- Toggle: Auto-Start Rest Timer on Set Check -->
+                <div class="flex items-center justify-between gap-3 pt-3 border-t border-slateborder/70">
+                    <div>
+                        <div class="text-xs sm:text-sm font-bold text-white">Auto-Start Rest on Set Check</div>
+                        <div class="text-[11px] text-slate-400">Starts countdown automatically when you tick ✓ on a set</div>
+                    </div>
+                    <button type="button" id="toggle-auto-rest" onclick="toggleBooleanSetting('autoStartRest')" class="w-12 h-7 rounded-full transition-colors p-1 bg-emerald-500 flex items-center shrink-0" aria-label="Toggle auto-start rest">
+                        <span class="w-5 h-5 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
+                    </button>
+                </div>
+
+                <!-- Toggle: End-of-Rest Audio Chime -->
+                <div class="flex items-center justify-between gap-3 pt-3 border-t border-slateborder/70">
+                    <div>
+                        <div class="text-xs sm:text-sm font-bold text-white">Audio Chime Alert</div>
+                        <div class="text-[11px] text-slate-400">Plays a clean offline synth chime when rest reaches 00:00</div>
+                    </div>
+                    <button type="button" id="toggle-sound-chime" onclick="toggleBooleanSetting('soundChime')" class="w-12 h-7 rounded-full transition-colors p-1 bg-emerald-500 flex items-center shrink-0" aria-label="Toggle audio chime">
+                        <span class="w-5 h-5 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
+                    </button>
+                </div>
+
+                <!-- Toggle: Haptic Vibration -->
+                <div class="flex items-center justify-between gap-3 pt-3 border-t border-slateborder/70">
+                    <div>
+                        <div class="text-xs sm:text-sm font-bold text-white">Haptic Vibration</div>
+                        <div class="text-[11px] text-slate-400">Vibrates phone gently on set completion and timer end</div>
+                    </div>
+                    <button type="button" id="toggle-haptics" onclick="toggleBooleanSetting('hapticsEnabled')" class="w-12 h-7 rounded-full transition-colors p-1 bg-emerald-500 flex items-center shrink-0" aria-label="Toggle haptics">
+                        <span class="w-5 h-5 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. Gym-Floor Ergonomics & Progressive Overload Rules -->
+            <div class="bg-charcoal border border-slateborder rounded-2xl p-4 sm:p-5 space-y-4 shadow-lg">
+                <div>
+                    <h3 class="text-base font-extrabold text-white">Gym-Floor Ergonomics &amp; Analytics</h3>
+                    <p class="text-xs text-slate-400">Fine-tune weight increments, screen wake lock, and 1RM calculations</p>
+                </div>
+
+                <!-- Default Weight Increment Step -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <div class="text-xs sm:text-sm font-bold text-white">Default Weight Step (− / + kg)</div>
+                        <div class="text-[11px] text-slate-400">Quick-adjust increment for custom exercises</div>
+                    </div>
+                    <select id="setting-default-step" onchange="updateSetting('defaultWeightStep', parseFloat(this.value))" class="bg-slatecard border border-slateborder rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-mono font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[44px]">
+                        <option value="1">1.0 kg (Micro plates)</option>
+                        <option value="1.25">1.25 kg (Standard micro)</option>
+                        <option value="2">2.0 kg (Dumbbell jump)</option>
+                        <option value="2.5">2.5 kg (Standard barbell)</option>
+                        <option value="5">5.0 kg (Heavy compound)</option>
+                    </select>
+                </div>
+
+                <!-- Estimated 1RM Formula -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-3 border-t border-slateborder/70">
+                    <div>
+                        <div class="text-xs sm:text-sm font-bold text-white">Estimated 1RM Formula</div>
+                        <div class="text-[11px] text-slate-400">Used for PR detection and Progress chart curves</div>
+                    </div>
+                    <select id="setting-e1rm-formula" onchange="updateSetting('e1rmFormula', this.value)" class="bg-slatecard border border-slateborder rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[44px]">
+                        <option value="epley">Epley: w × (1 + reps ÷ 30)</option>
+                        <option value="brzycki">Brzycki: w × (36 ÷ (37 − reps))</option>
+                    </select>
+                </div>
+
+                <!-- Toggle: Keep Screen Awake During Workout -->
+                <div class="flex items-center justify-between gap-3 pt-3 border-t border-slateborder/70">
+                    <div>
+                        <div class="text-xs sm:text-sm font-bold text-white">Keep Screen Awake During Workout</div>
+                        <div class="text-[11px] text-slate-400">Prevents screen sleep between sets while logging</div>
+                    </div>
+                    <button type="button" id="toggle-wake-lock" onclick="toggleBooleanSetting('keepScreenAwake')" class="w-12 h-7 rounded-full transition-colors p-1 bg-slate-700 flex items-center shrink-0" aria-label="Toggle keep screen awake">
+                        <span class="w-5 h-5 rounded-full bg-white shadow transform translate-x-0 transition-transform"></span>
+                    </button>
+                </div>
+
+                <!-- Toggle: Show RPE Column by Default -->
+                <div class="flex items-center justify-between gap-3 pt-3 border-t border-slateborder/70">
+                    <div>
+                        <div class="text-xs sm:text-sm font-bold text-white">Show RPE Column by Default</div>
+                        <div class="text-[11px] text-slate-400">Display Rate of Perceived Exertion input on set rows</div>
+                    </div>
+                    <button type="button" id="toggle-default-rpe" onclick="toggleBooleanSetting('defaultShowRpe')" class="w-12 h-7 rounded-full transition-colors p-1 bg-slate-700 flex items-center shrink-0" aria-label="Toggle default RPE">
+                        <span class="w-5 h-5 rounded-full bg-white shadow transform translate-x-0 transition-transform"></span>
+                    </button>
+                </div>
+
+                <!-- Toggle: PR Celebration Toasts -->
+                <div class="flex items-center justify-between gap-3 pt-3 border-t border-slateborder/70">
+                    <div>
+                        <div class="text-xs sm:text-sm font-bold text-white">Personal Record (PR) Pop-up Alerts</div>
+                        <div class="text-[11px] text-slate-400">Show instant banner notification when you beat a record</div>
+                    </div>
+                    <button type="button" id="toggle-pr-toasts" onclick="toggleBooleanSetting('prToasts')" class="w-12 h-7 rounded-full transition-colors p-1 bg-emerald-500 flex items-center shrink-0" aria-label="Toggle PR notifications">
+                        <span class="w-5 h-5 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
+                    </button>
+                </div>
+
+                <!-- Toggle: Compact Gym-Floor Density -->
+                <div class="flex items-center justify-between gap-3 pt-3 border-t border-slateborder/70">
+                    <div>
+                        <div class="text-xs sm:text-sm font-bold text-white">Compact Set Row Density</div>
+                        <div class="text-[11px] text-slate-400">Tighter vertical spacing to view more sets at once</div>
+                    </div>
+                    <button type="button" id="toggle-compact-mode" onclick="toggleBooleanSetting('compactMode')" class="w-12 h-7 rounded-full transition-colors p-1 bg-slate-700 flex items-center shrink-0" aria-label="Toggle compact mode">
+                        <span class="w-5 h-5 rounded-full bg-white shadow transform translate-x-0 transition-transform"></span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. Quick Backup & Settings Reset -->
+            <div class="bg-charcoal border border-slateborder rounded-2xl p-4 sm:p-5 space-y-3 shadow-lg">
+                <div>
+                    <h3 class="text-base font-extrabold text-white">Data Safety &amp; Reset</h3>
+                    <p class="text-xs text-slate-400">Export your workout history or reset visual preferences</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="exportBackupJSON()" class="px-3.5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold min-h-[42px]">
+                        Download JSON Backup
+                    </button>
+                    <button type="button" onclick="exportSessionsCSV()" class="px-3.5 py-2.5 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-slate-200 text-xs font-bold min-h-[42px]">
+                        Export CSV
+                    </button>
+                    <button type="button" onclick="confirmResetSettings()" class="px-3.5 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 text-xs font-bold min-h-[42px]">
+                        Reset Settings to Default
+                    </button>
+                </div>
+            </div>
+        </section>
     </main>
 
     <!-- =================================================================== -->
@@ -595,25 +891,29 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- STICKY BOTTOM MOBILE NAVIGATION BAR                                 -->
+    <!-- STICKY BOTTOM MOBILE NAVIGATION BAR (5 TABS)                        -->
     <!-- =================================================================== -->
     <nav class="fixed bottom-0 inset-x-0 z-30 bg-obsidian/95 backdrop-blur-md border-t border-slateborder nav-safe">
-        <div class="max-w-3xl mx-auto grid grid-cols-4">
+        <div class="max-w-3xl mx-auto grid grid-cols-5">
             <button type="button" id="nav-btn-log" onclick="switchTab('log')" class="py-2.5 flex flex-col items-center justify-center gap-1 text-emerald-400 font-extrabold transition min-h-[56px]">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
-                <span class="text-[11px] tracking-tight">Log Workout</span>
+                <span class="text-[10px] sm:text-[11px] tracking-tight">Log</span>
             </button>
             <button type="button" id="nav-btn-progress" onclick="switchTab('progress')" class="py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 font-semibold hover:text-slate-200 transition min-h-[56px]">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
-                <span class="text-[11px] tracking-tight">Progress</span>
+                <span class="text-[10px] sm:text-[11px] tracking-tight">Progress</span>
             </button>
             <button type="button" id="nav-btn-history" onclick="switchTab('history')" class="py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 font-semibold hover:text-slate-200 transition min-h-[56px]">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                <span class="text-[11px] tracking-tight">History</span>
+                <span class="text-[10px] sm:text-[11px] tracking-tight">History</span>
             </button>
             <button type="button" id="nav-btn-data" onclick="switchTab('data')" class="py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 font-semibold hover:text-slate-200 transition min-h-[56px]">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-                <span class="text-[11px] tracking-tight">Splits &amp; Data</span>
+                <span class="text-[10px] sm:text-[11px] tracking-tight">Splits</span>
+            </button>
+            <button type="button" id="nav-btn-settings" onclick="switchTab('settings')" class="py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 font-semibold hover:text-slate-200 transition min-h-[56px]">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                <span class="text-[10px] sm:text-[11px] tracking-tight">Settings</span>
             </button>
         </div>
     </nav>
@@ -633,7 +933,6 @@
                 </button>
             </div>
 
-            <!-- Swap Option Toggle -->
             <div id="swap-options-bar" class="hidden bg-slatecard/80 border border-slateborder rounded-xl p-2.5 flex items-center justify-between gap-2">
                 <span class="text-xs text-slate-300 font-semibold">Load new movement's previous kg × reps?</span>
                 <label class="inline-flex items-center gap-2 cursor-pointer">
@@ -642,20 +941,16 @@
                 </label>
             </div>
 
-            <!-- Search Input -->
             <input type="text" id="picker-search-input" oninput="renderPickerExerciseList()" placeholder="Search exercises (e.g., Bench, Lateral, Hammer)..." class="w-full bg-slatecard border border-slateborder rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[44px]">
 
-            <!-- Muscle Group Filter Pills -->
             <div id="picker-category-pills" class="flex items-center gap-1.5 overflow-x-auto pb-1">
                 <!-- Category pills rendered dynamically -->
             </div>
 
-            <!-- Filtered Exercise List -->
             <div id="picker-exercise-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1 min-h-[180px]">
                 <!-- Exercise buttons rendered dynamically -->
             </div>
 
-            <!-- Quick Create Custom Movement On The Spot -->
             <div class="pt-2.5 border-t border-slateborder space-y-2">
                 <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Or Create Custom Exercise On The Fly</div>
                 <div class="flex gap-2">
@@ -806,6 +1101,100 @@
         const STORAGE_KEY_TEMPLATES = 'irontrack_metric_templates_v2';
         const STORAGE_KEY_ACTIVE = 'irontrack_metric_active_v2';
         const STORAGE_KEY_DEMO_FLAG = 'irontrack_metric_demo_flag_v2';
+        const STORAGE_KEY_SETTINGS = 'sambos_slambo_settings_v1';
+
+        // =====================================================================
+        // PRESET COLOUR PALETTES & DEFAULT SETTINGS
+        // =====================================================================
+        const COLOR_PALETTES = {
+            emerald: {
+                name: 'Emerald Iron',
+                tagline: 'Classic high-contrast gym green',
+                c300: '110 231 183',
+                c400: '52 211 153',
+                c500: '16 185 129',
+                c600: '5 150 105',
+                hex: '#10b981',
+                lightHex: '#34d399',
+                rgbaTop: 'rgba(16, 185, 129, 0.28)',
+                rgbaHalo: 'rgba(16, 185, 129, 0.25)'
+            },
+            crimson: {
+                name: 'Slambo Crimson',
+                tagline: 'Heavy-lifting power red',
+                c300: '253 164 175',
+                c400: '251 113 133',
+                c500: '244 63 94',
+                c600: '225 29 72',
+                hex: '#f43f5e',
+                lightHex: '#fb7185',
+                rgbaTop: 'rgba(244, 63, 94, 0.28)',
+                rgbaHalo: 'rgba(244, 63, 94, 0.25)'
+            },
+            bystronic: {
+                name: 'Bystronic Red',
+                tagline: 'Precision laser scarlet',
+                c300: '252 165 165',
+                c400: '248 113 113',
+                c500: '220 38 38',
+                c600: '185 28 28',
+                hex: '#dc2626',
+                lightHex: '#f87171',
+                rgbaTop: 'rgba(220, 38, 38, 0.28)',
+                rgbaHalo: 'rgba(220, 38, 38, 0.25)'
+            },
+            cobalt: {
+                name: 'Cobalt Steel',
+                tagline: 'Electric athletic blue',
+                c300: '125 211 252',
+                c400: '56 189 248',
+                c500: '14 165 233',
+                c600: '2 132 199',
+                hex: '#0ea5e9',
+                lightHex: '#38bdf8',
+                rgbaTop: 'rgba(14, 165, 233, 0.28)',
+                rgbaHalo: 'rgba(14, 165, 233, 0.25)'
+            },
+            amber: {
+                name: 'Amber Gold',
+                tagline: 'Championship trophy gold',
+                c300: '252 211 77',
+                c400: '251 191 36',
+                c500: '245 158 11',
+                c600: '217 119 6',
+                hex: '#f59e0b',
+                lightHex: '#fbbf24',
+                rgbaTop: 'rgba(245, 158, 11, 0.28)',
+                rgbaHalo: 'rgba(245, 158, 11, 0.25)'
+            },
+            violet: {
+                name: 'Violet Pulse',
+                tagline: 'Neon purple intensity',
+                c300: '196 181 253',
+                c400: '167 139 250',
+                c500: '139 92 246',
+                c600: '124 58 237',
+                hex: '#8b5cf6',
+                lightHex: '#a78bfa',
+                rgbaTop: 'rgba(139, 92, 246, 0.28)',
+                rgbaHalo: 'rgba(139, 92, 246, 0.25)'
+            }
+        };
+
+        const DEFAULT_USER_SETTINGS = {
+            themeMode: 'dark',
+            paletteKey: 'emerald',
+            defaultRestSeconds: 90,
+            autoStartRest: true,
+            soundChime: true,
+            hapticsEnabled: true,
+            defaultWeightStep: 2.5,
+            e1rmFormula: 'epley',
+            keepScreenAwake: false,
+            defaultShowRpe: false,
+            prToasts: true,
+            compactMode: false
+        };
 
         // =====================================================================
         // DEFAULT EXERCISE LIBRARY & USER'S EXACT 5 TRAINING SPLITS
@@ -897,6 +1286,7 @@
         // =====================================================================
         // APPLICATION STATE
         // =====================================================================
+        let userSettings = { ...DEFAULT_USER_SETTINGS };
         let sessions = [];
         let exerciseLibrary = [];
         let splitTemplates = {};
@@ -925,6 +1315,7 @@
         let toastTimeout = null;
         let pendingConfirmAction = null;
         let deferredInstallPrompt = null;
+        let wakeLockSentinel = null;
 
         // =====================================================================
         // INITIALISATION & NATIVE PWA INSTALL PROMPT HANDLER
@@ -965,7 +1356,27 @@
             }
         }
 
+        // Listen for OS system dark/light changes when themeMode === 'system'
+        if (window.matchMedia) {
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+                if (userSettings.themeMode === 'system') {
+                    applyThemeAndPalette();
+                }
+            });
+        }
+
+        // Re-acquire screen wake lock if page returns to visibility during workout
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && userSettings.keepScreenAwake && activeWorkout && activeWorkout.started) {
+                requestScreenWakeLock();
+            }
+        });
+
         window.onload = function () {
+            loadSettingsFromStorage();
+            applyThemeAndPalette();
+            showRpeColumn = Boolean(userSettings.defaultShowRpe);
+
             loadAllDataFromStorage();
             initPreWorkoutSetupScreen();
             renderLogTabView();
@@ -974,6 +1385,7 @@
             renderHistory();
             renderSplitTemplatesManager();
             renderLibraryManager();
+            renderSettingsTab();
             updateStorageStats();
             startWorkoutElapsedClock();
 
@@ -984,6 +1396,255 @@
                 }
             });
         };
+
+        // =====================================================================
+        // SETTINGS, THEME & COLOUR PALETTE MANAGEMENT
+        // =====================================================================
+        function loadSettingsFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_SETTINGS);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    userSettings = { ...DEFAULT_USER_SETTINGS, ...parsed };
+                }
+            } catch (e) {
+                userSettings = { ...DEFAULT_USER_SETTINGS };
+            }
+        }
+
+        function saveSettingsToStorage() {
+            localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(userSettings));
+        }
+
+        function applyThemeAndPalette() {
+            const root = document.documentElement;
+            let effectiveTheme = userSettings.themeMode || 'dark';
+            if (effectiveTheme === 'system') {
+                const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                effectiveTheme = prefersDark ? 'dark' : 'light';
+            }
+
+            if (effectiveTheme === 'light') {
+                root.classList.remove('dark');
+                root.classList.add('light-theme');
+                document.getElementById('meta-theme-color').setAttribute('content', '#f1f5f9');
+            } else {
+                root.classList.add('dark');
+                root.classList.remove('light-theme');
+                document.getElementById('meta-theme-color').setAttribute('content', '#09090b');
+            }
+
+            const pal = COLOR_PALETTES[userSettings.paletteKey] || COLOR_PALETTES.emerald;
+            root.style.setProperty('--accent-300', pal.c300);
+            root.style.setProperty('--accent-400', pal.c400);
+            root.style.setProperty('--accent-500', pal.c500);
+            root.style.setProperty('--accent-600', pal.c600);
+            root.style.setProperty('--accent-hex', pal.hex);
+            root.style.setProperty('--accent-light-hex', pal.lightHex);
+            root.style.setProperty('--accent-rgba-top', pal.rgbaTop);
+            root.style.setProperty('--accent-rgba-halo', pal.rgbaHalo);
+
+            // Compact density class
+            if (userSettings.compactMode) {
+                document.body.classList.add('compact-mode');
+            } else {
+                document.body.classList.remove('compact-mode');
+            }
+
+            // Update default rest button label in header
+            const defaultRestBtn = document.getElementById('header-default-rest-btn');
+            if (defaultRestBtn) {
+                const sec = userSettings.defaultRestSeconds || 90;
+                defaultRestBtn.textContent = sec >= 60 && sec % 60 === 0 ? `${sec / 60}m` : `${sec}s`;
+            }
+
+            // Re-render chart if progress tab is open
+            const progressTab = document.getElementById('tab-progress');
+            if (progressTab && !progressTab.classList.contains('hidden')) {
+                renderAnalytics();
+            }
+        }
+
+        function setThemeMode(mode) {
+            userSettings.themeMode = mode;
+            saveSettingsToStorage();
+            applyThemeAndPalette();
+            renderSettingsTab();
+            showToast(`Display mode set to ${mode.charAt(0).toUpperCase() + mode.slice(1)}`);
+        }
+
+        function setAccentPalette(paletteKey) {
+            if (!COLOR_PALETTES[paletteKey]) return;
+            userSettings.paletteKey = paletteKey;
+            saveSettingsToStorage();
+            applyThemeAndPalette();
+            renderSettingsTab();
+            showToast(`Palette switched to ${COLOR_PALETTES[paletteKey].name}`);
+        }
+
+        function updateSetting(key, value) {
+            userSettings[key] = value;
+            saveSettingsToStorage();
+            applyThemeAndPalette();
+
+            if (key === 'defaultWeightStep' && activeWorkout && activeWorkout.started) {
+                renderActiveWorkout();
+            }
+            if (key === 'e1rmFormula') {
+                populateAnalyticsSelector();
+                renderAnalytics();
+                if (activeWorkout && activeWorkout.started) renderActiveWorkout();
+            }
+            renderSettingsTab();
+            showToast('Setting updated');
+        }
+
+        function toggleBooleanSetting(key) {
+            userSettings[key] = !userSettings[key];
+            saveSettingsToStorage();
+            applyThemeAndPalette();
+
+            if (key === 'defaultShowRpe') {
+                showRpeColumn = userSettings.defaultShowRpe;
+                const rpeBtn = document.getElementById('toggle-rpe-btn');
+                if (rpeBtn) {
+                    rpeBtn.textContent = showRpeColumn ? 'RPE: On' : 'RPE: Off';
+                }
+                if (activeWorkout && activeWorkout.started) renderActiveWorkout();
+            }
+
+            if (key === 'keepScreenAwake') {
+                if (userSettings.keepScreenAwake) {
+                    requestScreenWakeLock();
+                } else {
+                    releaseScreenWakeLock();
+                }
+            }
+
+            renderSettingsTab();
+        }
+
+        function renderSettingsTab() {
+            // 1. Update Theme Mode Buttons
+            ['dark', 'light', 'system'].forEach(m => {
+                const btn = document.getElementById(`theme-mode-${m}`);
+                if (!btn) return;
+                if (userSettings.themeMode === m) {
+                    btn.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 transition bg-emerald-500 text-zinc-950 shadow-sm min-h-[42px]';
+                } else {
+                    btn.className = 'py-2.5 px-3 rounded-lg text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition text-slate-400 hover:text-white min-h-[42px]';
+                }
+            });
+
+            // 2. Render Colour Palette Swatches
+            const paletteGrid = document.getElementById('palette-swatches-grid');
+            if (paletteGrid) {
+                paletteGrid.innerHTML = Object.keys(COLOR_PALETTES).map(key => {
+                    const p = COLOR_PALETTES[key];
+                    const isSelected = userSettings.paletteKey === key;
+                    return `
+                        <button type="button" onclick="setAccentPalette('${key}')"
+                            class="p-3 rounded-xl border text-left transition flex items-center gap-3 min-h-[56px] ${isSelected ? 'bg-emerald-500/15 border-emerald-500 shadow-md' : 'bg-slatecard hover:bg-slate-800 border-slateborder'}">
+                            <span class="w-7 h-7 rounded-full shrink-0 border-2 border-white/30 shadow-inner" style="background-color: ${p.hex};"></span>
+                            <div class="min-w-0">
+                                <div class="text-xs sm:text-sm font-extrabold text-white truncate">${escapeHTML(p.name)}</div>
+                                <div class="text-[10px] text-slate-400 truncate">${escapeHTML(p.tagline)}</div>
+                            </div>
+                        </button>
+                    `;
+                }).join('');
+            }
+
+            // 3. Dropdowns
+            const restSelect = document.getElementById('setting-default-rest');
+            if (restSelect) restSelect.value = String(userSettings.defaultRestSeconds);
+
+            const stepSelect = document.getElementById('setting-default-step');
+            if (stepSelect) stepSelect.value = String(userSettings.defaultWeightStep);
+
+            const formulaSelect = document.getElementById('setting-e1rm-formula');
+            if (formulaSelect) formulaSelect.value = userSettings.e1rmFormula;
+
+            // 4. Boolean Toggle Switches
+            setSwitchVisual('toggle-auto-rest', userSettings.autoStartRest);
+            setSwitchVisual('toggle-sound-chime', userSettings.soundChime);
+            setSwitchVisual('toggle-haptics', userSettings.hapticsEnabled);
+            setSwitchVisual('toggle-wake-lock', userSettings.keepScreenAwake);
+            setSwitchVisual('toggle-default-rpe', userSettings.defaultShowRpe);
+            setSwitchVisual('toggle-pr-toasts', userSettings.prToasts);
+            setSwitchVisual('toggle-compact-mode', userSettings.compactMode);
+        }
+
+        function setSwitchVisual(elId, isOn) {
+            const btn = document.getElementById(elId);
+            if (!btn) return;
+            const knob = btn.querySelector('span');
+            if (isOn) {
+                btn.classList.remove('bg-slate-700');
+                btn.classList.add('bg-emerald-500');
+                if (knob) {
+                    knob.classList.remove('translate-x-0');
+                    knob.classList.add('translate-x-5');
+                }
+            } else {
+                btn.classList.remove('bg-emerald-500');
+                btn.classList.add('bg-slate-700');
+                if (knob) {
+                    knob.classList.remove('translate-x-5');
+                    knob.classList.add('translate-x-0');
+                }
+            }
+        }
+
+        async function requestScreenWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    wakeLockSentinel = await navigator.wakeLock.request('screen');
+                    const badge = document.getElementById('wake-lock-badge');
+                    if (badge) badge.classList.remove('hidden');
+                }
+            } catch (e) {
+                // Safe ignore if battery saver or browser blocks wakeLock
+            }
+        }
+
+        function releaseScreenWakeLock() {
+            try {
+                if (wakeLockSentinel) {
+                    wakeLockSentinel.release();
+                    wakeLockSentinel = null;
+                }
+                const badge = document.getElementById('wake-lock-badge');
+                if (badge) badge.classList.add('hidden');
+            } catch (e) {}
+        }
+
+        function triggerHapticPulse(pattern = [25]) {
+            if (!userSettings.hapticsEnabled) return;
+            try {
+                if (navigator.vibrate) navigator.vibrate(pattern);
+            } catch (e) {}
+        }
+
+        function testChimeAndVibration() {
+            playRestCompleteChime(true);
+            triggerHapticPulse([40, 60, 40]);
+            showToast('Played test chime & vibration!');
+        }
+
+        function confirmResetSettings() {
+            openConfirmModal(
+                'Reset Settings to Default?',
+                'This restores default theme, palette, rest timer, and increment settings. Your workout logs and splits will not be touched.',
+                () => {
+                    userSettings = { ...DEFAULT_USER_SETTINGS };
+                    saveSettingsToStorage();
+                    applyThemeAndPalette();
+                    renderSettingsTab();
+                    showToast('Settings restored to defaults');
+                }
+            );
+        }
 
         // =====================================================================
         // STORAGE MANAGEMENT
@@ -1009,7 +1670,6 @@
                     sessions = [];
                 }
 
-                // Check if an active workout was previously started and saved in storage
                 const rawActive = localStorage.getItem(STORAGE_KEY_ACTIVE);
                 if (rawActive) {
                     const parsedActive = JSON.parse(rawActive);
@@ -1057,10 +1717,11 @@
             localStorage.removeItem(STORAGE_KEY_ACTIVE);
             activeWorkout = null;
             storedInProgressWorkout = null;
+            releaseScreenWakeLock();
         }
 
         // =====================================================================
-        // UTILITY HELPERS (UK DATES, ESCAPING, EPLEY 1RM, HISTORY LOOKUPS)
+        // UTILITY HELPERS (UK DATES, ESCAPING, EPLEY / BRZYCKI 1RM)
         // =====================================================================
         function escapeHTML(str) {
             if (str === null || str === undefined) return '';
@@ -1091,17 +1752,27 @@
             return `${day} ${monthName} ${parts[0]}`;
         }
 
-        function calcEpley1RM(weightKg, reps) {
+        function calcEstimated1RM(weightKg, reps) {
             const w = parseFloat(weightKg) || 0;
             const r = parseInt(reps, 10) || 0;
             if (w <= 0 || r <= 0) return 0;
             if (r === 1) return w;
+
+            if (userSettings.e1rmFormula === 'brzycki' && r < 37) {
+                return Math.round((w * (36 / (37 - r))) * 10) / 10;
+            }
+            // Default Epley formula
             return Math.round(w * (1 + r / 30) * 10) / 10;
         }
 
         function getLibraryMeta(exerciseName) {
             const found = exerciseLibrary.find(e => e.name.toLowerCase() === exerciseName.toLowerCase());
-            return found || { name: exerciseName, category: 'Custom', defaultStep: 2.5, targetRange: '3×8-12' };
+            return found || {
+                name: exerciseName,
+                category: 'Custom',
+                defaultStep: userSettings.defaultWeightStep || 2.5,
+                targetRange: '3×8-12'
+            };
         }
 
         function getPreviousExercisePerformance(exerciseName) {
@@ -1133,7 +1804,7 @@
                     const r = parseInt(s.reps, 10) || 0;
                     if (w > 0 && r > 0) {
                         if (w > maxWeight) maxWeight = w;
-                        const e1 = calcEpley1RM(w, r);
+                        const e1 = calcEstimated1RM(w, r);
                         if (e1 > maxE1RM) maxE1RM = e1;
                         sessVol += w * r;
                         const wKey = String(w);
@@ -1151,10 +1822,11 @@
         // TAB NAVIGATION
         // =====================================================================
         function switchTab(tabName) {
-            const tabs = ['log', 'progress', 'history', 'data'];
+            const tabs = ['log', 'progress', 'history', 'data', 'settings'];
             tabs.forEach(t => {
                 const panel = document.getElementById(`tab-${t}`);
                 const btn = document.getElementById(`nav-btn-${t}`);
+                if (!panel || !btn) return;
                 if (t === tabName) {
                     panel.classList.remove('hidden');
                     btn.classList.remove('text-slate-400', 'font-semibold');
@@ -1178,6 +1850,8 @@
                 renderSplitTemplatesManager();
                 renderLibraryManager();
                 updateStorageStats();
+            } else if (tabName === 'settings') {
+                renderSettingsTab();
             }
         }
 
@@ -1225,7 +1899,6 @@
                 selectedSetupSplit = keys[0] || 'Custom';
             }
 
-            // 1. Render quick-select pills
             const pillsContainer = document.getElementById('setup-split-pills');
             pillsContainer.innerHTML = keys.map(k => {
                 const isSelected = k === selectedSetupSplit;
@@ -1239,7 +1912,6 @@
                 `;
             }).join('');
 
-            // 2. Render dropdown
             const selectEl = document.getElementById('setup-split-select');
             selectEl.innerHTML = keys.map(k => {
                 const label = k === 'Custom' ? 'Custom / Empty Session' : k;
@@ -1258,7 +1930,7 @@
             const chosenSplit = selectedSetupSplit || 'Chest & Tris';
             const templateExercises = splitTemplates[chosenSplit] || [];
 
-            // Only load the FIRST exercise of the split so the user adds subsequent exercises on the fly
+            // Only load the FIRST exercise of the split so subsequent exercises are added on the fly
             const initialExercises = templateExercises.length > 0
                 ? [buildExerciseEntryFromHistory(templateExercises[0], 3)]
                 : [];
@@ -1273,6 +1945,10 @@
                 exercises: initialExercises
             };
 
+            if (userSettings.keepScreenAwake) {
+                requestScreenWakeLock();
+            }
+
             saveActiveWorkoutToStorage();
             renderLogTabView();
             if (initialExercises.length === 0) {
@@ -1285,6 +1961,9 @@
             if (!storedInProgressWorkout) return;
             activeWorkout = storedInProgressWorkout;
             workoutStartTime = activeWorkout.startTime || Date.now();
+            if (userSettings.keepScreenAwake) {
+                requestScreenWakeLock();
+            }
             renderLogTabView();
             showToast(`Resumed "${activeWorkout.split}"`);
         }
@@ -1295,7 +1974,6 @@
             const headerStatus = document.getElementById('header-status-line');
 
             if (activeWorkout && activeWorkout.started) {
-                // Show Active Workout View
                 setupView.classList.add('hidden');
                 activeView.classList.remove('hidden');
 
@@ -1308,13 +1986,11 @@
                 clearInlineExerciseSearch(false);
                 renderActiveWorkout();
             } else {
-                // Show Pre-Workout Setup View
                 activeView.classList.add('hidden');
                 setupView.classList.remove('hidden');
 
                 headerStatus.innerHTML = `<span class="text-slate-400">Select date &amp; split to begin • Metric (kg)</span>`;
 
-                // Show Resume Banner if an active workout exists in storage
                 const resumeBanner = document.getElementById('resume-workout-banner');
                 if (storedInProgressWorkout && storedInProgressWorkout.started) {
                     const doneCount = (storedInProgressWorkout.exercises || []).reduce((acc, ex) => acc + ex.sets.filter(s => s.done).length, 0);
@@ -1412,7 +2088,7 @@
             } else if (records.bestRepsAtWeight[String(w)] && r > records.bestRepsAtWeight[String(w)]) {
                 badges.push('Rep PR');
             }
-            const e1 = calcEpley1RM(w, r);
+            const e1 = calcEstimated1RM(w, r);
             if (e1 > records.maxE1RM && !badges.includes('Weight PR')) {
                 badges.push('1RM PR');
             }
@@ -1437,12 +2113,12 @@
                 const prev = getPreviousExercisePerformance(ex.name);
                 const records = getAllTimeExerciseRecords(ex.name);
                 const meta = getLibraryMeta(ex.name);
-                const stepVal = meta.defaultStep || 2.5;
+                const stepVal = meta.defaultStep || userSettings.defaultWeightStep || 2.5;
 
                 let prevBannerHTML = `<span class="text-slate-500">First logged session — establish your baseline</span>`;
                 if (prev) {
                     const setsStr = prev.sets.map(s => `${s.weight}kg×${s.reps}`).join(', ');
-                    const prevTopE1RM = Math.max(...prev.sets.map(s => calcEpley1RM(s.weight, s.reps)));
+                    const prevTopE1RM = Math.max(...prev.sets.map(s => calcEstimated1RM(s.weight, s.reps)));
                     prevBannerHTML = `
                         <span class="text-slate-400">Last (${formatDateUK(prev.date)}):</span>
                         <span class="font-mono text-slate-200 font-semibold">${escapeHTML(setsStr)}</span>
@@ -1467,7 +2143,7 @@
                         : 'bg-slatecard/60 border-slateborder';
 
                     return `
-                        <div class="rounded-xl border ${rowBg} p-2 transition">
+                        <div class="set-row-box rounded-xl border ${rowBg} p-2 transition">
                             <div class="grid ${showRpeColumn ? 'grid-cols-12' : 'grid-cols-11'} gap-1.5 items-center">
                                 <!-- Set Number -->
                                 <div class="col-span-1 text-center font-mono text-xs font-extrabold ${s.done ? 'text-emerald-400' : 'text-slate-400'}">
@@ -1476,20 +2152,20 @@
 
                                 <!-- Weight (kg) Input with quick -/+ step -->
                                 <div class="col-span-4 flex items-center bg-obsidian border border-slateborder rounded-lg overflow-hidden">
-                                    <button type="button" onclick="stepSetWeight(${exIdx}, ${setIdx}, -${stepVal})" class="px-2 py-2 text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold min-h-[44px]">−</button>
+                                    <button type="button" onclick="stepSetWeight(${exIdx}, ${setIdx}, -${stepVal})" class="set-control-btn px-2 py-2 text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold min-h-[44px]">−</button>
                                     <input type="number" inputmode="decimal" step="0.25" value="${escapeHTML(s.weight)}" placeholder="kg"
                                         onchange="updateSetField(${exIdx}, ${setIdx}, 'weight', this.value)"
-                                        class="w-full bg-transparent text-center font-mono text-sm font-extrabold text-white focus:outline-none min-h-[44px]">
-                                    <button type="button" onclick="stepSetWeight(${exIdx}, ${setIdx}, ${stepVal})" class="px-2 py-2 text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold min-h-[44px]">+</button>
+                                        class="set-control-btn w-full bg-transparent text-center font-mono text-sm font-extrabold text-white focus:outline-none min-h-[44px]">
+                                    <button type="button" onclick="stepSetWeight(${exIdx}, ${setIdx}, ${stepVal})" class="set-control-btn px-2 py-2 text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold min-h-[44px]">+</button>
                                 </div>
 
                                 <!-- Reps Input -->
                                 <div class="col-span-3 flex items-center bg-obsidian border border-slateborder rounded-lg overflow-hidden">
-                                    <button type="button" onclick="stepSetReps(${exIdx}, ${setIdx}, -1)" class="px-1.5 py-2 text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold min-h-[44px]">−</button>
+                                    <button type="button" onclick="stepSetReps(${exIdx}, ${setIdx}, -1)" class="set-control-btn px-1.5 py-2 text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold min-h-[44px]">−</button>
                                     <input type="number" inputmode="numeric" step="1" value="${escapeHTML(s.reps)}" placeholder="reps"
                                         onchange="updateSetField(${exIdx}, ${setIdx}, 'reps', this.value)"
-                                        class="w-full bg-transparent text-center font-mono text-sm font-extrabold text-white focus:outline-none min-h-[44px]">
-                                    <button type="button" onclick="stepSetReps(${exIdx}, ${setIdx}, 1)" class="px-1.5 py-2 text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold min-h-[44px]">+</button>
+                                        class="set-control-btn w-full bg-transparent text-center font-mono text-sm font-extrabold text-white focus:outline-none min-h-[44px]">
+                                    <button type="button" onclick="stepSetReps(${exIdx}, ${setIdx}, 1)" class="set-control-btn px-1.5 py-2 text-slate-400 hover:text-white hover:bg-slate-800 text-xs font-bold min-h-[44px]">+</button>
                                 </div>
 
                                 <!-- Optional RPE Input -->
@@ -1497,18 +2173,18 @@
                                     <div class="col-span-2">
                                         <input type="number" inputmode="decimal" step="0.5" min="5" max="10" value="${escapeHTML(s.rpe || '')}" placeholder="RPE"
                                             onchange="updateSetField(${exIdx}, ${setIdx}, 'rpe', this.value)"
-                                            class="w-full bg-obsidian border border-slateborder rounded-lg text-center font-mono text-xs font-bold text-amber-300 focus:outline-none min-h-[44px]">
+                                            class="set-control-btn w-full bg-obsidian border border-slateborder rounded-lg text-center font-mono text-xs font-bold text-amber-300 focus:outline-none min-h-[44px]">
                                     </div>
                                 ` : ''}
 
                                 <!-- Complete Set Toggle & Remove Set -->
                                 <div class="${showRpeColumn ? 'col-span-2' : 'col-span-3'} flex items-center justify-end gap-1">
                                     <button type="button" onclick="toggleSetDone(${exIdx}, ${setIdx})"
-                                        class="flex-1 h-[44px] rounded-lg font-black text-xs flex items-center justify-center transition ${s.done ? 'bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-500/20' : 'bg-obsidian border border-slateborder text-slate-400 hover:text-white'}">
+                                        class="set-control-btn flex-1 h-[44px] rounded-lg font-black text-xs flex items-center justify-center transition ${s.done ? 'bg-emerald-500 text-zinc-950 shadow-md shadow-emerald-500/20' : 'bg-obsidian border border-slateborder text-slate-400 hover:text-white'}">
                                         ✓
                                     </button>
                                     ${ex.sets.length > 1 ? `
-                                        <button type="button" onclick="removeSetFromExercise(${exIdx}, ${setIdx})" class="w-8 h-[44px] rounded-lg text-slate-500 hover:text-rose-400 text-xs flex items-center justify-center" title="Delete set">
+                                        <button type="button" onclick="removeSetFromExercise(${exIdx}, ${setIdx})" class="set-control-btn w-8 h-[44px] rounded-lg text-slate-500 hover:text-rose-400 text-xs flex items-center justify-center" title="Delete set">
                                             ✕
                                         </button>
                                     ` : ''}
@@ -1529,7 +2205,6 @@
 
                 return `
                     <div class="bg-charcoal border ${hasAnyPR ? 'border-emerald-500/50' : 'border-slateborder'} rounded-2xl p-3.5 sm:p-4 shadow-md space-y-3">
-                        <!-- Exercise Card Header & On-The-Fly Controls -->
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <div class="flex items-center gap-2 flex-wrap">
@@ -1543,7 +2218,6 @@
                                 </div>
                             </div>
 
-                            <!-- Reorder, Swap, Edit, Remove Buttons -->
                             <div class="flex items-center gap-1 shrink-0">
                                 <button type="button" onclick="moveExerciseInWorkout(${exIdx}, -1)" ${exIdx === 0 ? 'disabled' : ''} class="w-9 h-9 rounded-lg bg-slatecard hover:bg-slate-800 disabled:opacity-30 border border-slateborder text-slate-300 text-xs font-bold" title="Move Up">↑</button>
                                 <button type="button" onclick="moveExerciseInWorkout(${exIdx}, 1)" ${exIdx === activeWorkout.exercises.length - 1 ? 'disabled' : ''} class="w-9 h-9 rounded-lg bg-slatecard hover:bg-slate-800 disabled:opacity-30 border border-slateborder text-slate-300 text-xs font-bold" title="Move Down">↓</button>
@@ -1553,7 +2227,6 @@
                             </div>
                         </div>
 
-                        <!-- Column Labels -->
                         <div class="grid ${showRpeColumn ? 'grid-cols-12' : 'grid-cols-11'} gap-1.5 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                             <div class="col-span-1 text-center">Set</div>
                             <div class="col-span-4 text-center">Load (kg)</div>
@@ -1562,12 +2235,10 @@
                             <div class="${showRpeColumn ? 'col-span-2' : 'col-span-3'} text-right pr-2">Done</div>
                         </div>
 
-                        <!-- Set Rows -->
                         <div class="space-y-2">
                             ${setsRowsHTML}
                         </div>
 
-                        <!-- Add Set Footer -->
                         <div class="flex items-center justify-between pt-1">
                             <button type="button" onclick="addSetToExercise(${exIdx})" class="px-3.5 py-2 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-bold text-emerald-400 transition min-h-[40px]">
                                 + Add Set
@@ -1658,13 +2329,26 @@
         }
 
         function toggleSetDone(exIdx, setIdx) {
-            const setObj = activeWorkout.exercises[exIdx].sets[setIdx];
+            const ex = activeWorkout.exercises[exIdx];
+            const setObj = ex.sets[setIdx];
             setObj.done = !setObj.done;
             saveActiveWorkoutToStorage();
             renderActiveWorkout();
 
             if (setObj.done) {
-                startRestTimer(90);
+                triggerHapticPulse([25]);
+
+                if (userSettings.prToasts) {
+                    const records = getAllTimeExerciseRecords(ex.name);
+                    const badges = evaluateSetPRBadges(ex.name, setObj.weight, setObj.reps, records);
+                    if (badges.length > 0) {
+                        showToast(`★ New ${badges[0]} on ${ex.name} (${setObj.weight}kg × ${setObj.reps})!`);
+                    }
+                }
+
+                if (userSettings.autoStartRest) {
+                    startRestTimer(userSettings.defaultRestSeconds || 90);
+                }
             }
         }
 
@@ -1796,7 +2480,6 @@
                 ((activeWorkout && activeWorkout.exercises) || []).map(e => e.name.toLowerCase())
             );
 
-            // Build combined unique list starting with split movements, then full library
             const orderedItems = [];
             const seen = new Set();
 
@@ -1874,7 +2557,6 @@
                 }).join('');
             }
 
-            // If user typed something that isn't an exact match, offer instant creation inside dropdown
             const exactMatchExists = items.some(i => i.name.toLowerCase() === queryLower);
             if (rawQuery.length > 0 && !exactMatchExists) {
                 const escapedRaw = escapeHTML(rawQuery).replace(/'/g, "\\'");
@@ -1910,7 +2592,7 @@
                 exerciseLibrary.unshift({
                     name: cleanName,
                     category: 'Custom',
-                    defaultStep: 2.5,
+                    defaultStep: userSettings.defaultWeightStep || 2.5,
                     targetRange: '3×8-12'
                 });
                 saveLibraryToStorage();
@@ -1918,7 +2600,6 @@
             selectInlineExerciseToAdd(cleanName);
         }
 
-        // Close inline exercise dropdown when tapping outside
         document.addEventListener('click', (event) => {
             const wrapper = document.getElementById('inline-combobox-wrapper');
             if (wrapper && !wrapper.contains(event.target)) {
@@ -2052,7 +2733,7 @@
                 exerciseLibrary.unshift({
                     name,
                     category: catInput.value,
-                    defaultStep: 2.5,
+                    defaultStep: userSettings.defaultWeightStep || 2.5,
                     targetRange: '3×8-12'
                 });
                 saveLibraryToStorage();
@@ -2088,7 +2769,12 @@
             activeWorkout.exercises[editTargetExerciseIdx].targetRange = newTarget || '3×8-12';
 
             if (!exerciseLibrary.some(e => e.name.toLowerCase() === newName.toLowerCase())) {
-                exerciseLibrary.unshift({ name: newName, category: 'Custom', defaultStep: 2.5, targetRange: newTarget || '3×8-12' });
+                exerciseLibrary.unshift({
+                    name: newName,
+                    category: 'Custom',
+                    defaultStep: userSettings.defaultWeightStep || 2.5,
+                    targetRange: newTarget || '3×8-12'
+                });
                 saveLibraryToStorage();
             }
 
@@ -2142,6 +2828,7 @@
             saveSessionsToStorage();
             clearActiveWorkoutFromStorage();
             stopRestTimer();
+            triggerHapticPulse([40, 50, 80]);
 
             selectedSetupSplit = finishedSplit;
             renderLogTabView();
@@ -2164,6 +2851,10 @@
                 const el = document.getElementById('workout-elapsed-timer');
                 if (el) el.textContent = `${mins}:${secs}`;
             }, 1000);
+        }
+
+        function startDefaultRestTimer() {
+            startRestTimer(userSettings.defaultRestSeconds || 90);
         }
 
         function openCustomRestModal() {
@@ -2195,6 +2886,7 @@
                 if (restSecondsRemaining <= 0) {
                     stopRestTimer();
                     playRestCompleteChime();
+                    triggerHapticPulse([80, 60, 80]);
                     showToast('Rest complete — ready for next working set!');
                 } else {
                     updateRestTimerDisplay();
@@ -2222,7 +2914,8 @@
             document.getElementById('rest-timer-display').textContent = `${m}:${s}`;
         }
 
-        function playRestCompleteChime() {
+        function playRestCompleteChime(forcePlay = false) {
+            if (!forcePlay && !userSettings.soundChime) return;
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 if (!AudioCtx) return;
@@ -2240,9 +2933,7 @@
                     osc.start(now + idx * 0.16);
                     osc.stop(now + idx * 0.16 + 0.36);
                 });
-            } catch (e) {
-                // Safe fallback if audio context is blocked
-            }
+            } catch (e) {}
         }
 
         // =====================================================================
@@ -2489,7 +3180,7 @@
             exerciseLibrary.unshift({
                 name,
                 category: catEl.value,
-                defaultStep: 2.5,
+                defaultStep: userSettings.defaultWeightStep || 2.5,
                 targetRange: '3×8-12'
             });
             nameEl.value = '';
@@ -2521,6 +3212,12 @@
                 select.value = currentVal;
             } else if (sortedNames.includes('Flat Barbell Bench Press')) {
                 select.value = 'Flat Barbell Bench Press';
+            }
+
+            const formulaLabel = userSettings.e1rmFormula === 'brzycki' ? 'Brzycki' : 'Epley';
+            const subEl = document.getElementById('analytics-formula-subtitle');
+            if (subEl) {
+                subEl.textContent = `100% offline metric trend tracking (kg & ${formulaLabel} Est. 1RM)`;
             }
         }
 
@@ -2555,7 +3252,7 @@
                         const r = parseInt(s.reps, 10) || 0;
                         if (w > 0 && r > 0) {
                             if (w > topWeight) topWeight = w;
-                            const e1 = calcEpley1RM(w, r);
+                            const e1 = calcEstimated1RM(w, r);
                             if (e1 > topE1RM) topE1RM = e1;
                             totalVol += w * r;
                         }
@@ -2604,6 +3301,16 @@
             const wrapper = document.getElementById('chart-wrapper');
             if (!canvas || !wrapper) return;
 
+            const styles = getComputedStyle(document.documentElement);
+            const gridColor = styles.getPropertyValue('--canvas-grid').trim() || '#1e222d';
+            const labelColor = styles.getPropertyValue('--canvas-label').trim() || '#94a3b8';
+            const ringColor = styles.getPropertyValue('--canvas-point-ring').trim() || '#09090b';
+            const textPrimary = styles.getPropertyValue('--text-primary').trim() || '#f8fafc';
+            const accentHex = styles.getPropertyValue('--accent-hex').trim() || '#10b981';
+            const accentLightHex = styles.getPropertyValue('--accent-light-hex').trim() || '#34d399';
+            const accentRgbaTop = styles.getPropertyValue('--accent-rgba-top').trim() || 'rgba(16, 185, 129, 0.28)';
+            const accentRgbaHalo = styles.getPropertyValue('--accent-rgba-halo').trim() || 'rgba(16, 185, 129, 0.25)';
+
             const dpr = window.devicePixelRatio || 1;
             const rect = wrapper.getBoundingClientRect();
             const width = Math.max(280, rect.width);
@@ -2616,7 +3323,7 @@
             ctx.clearRect(0, 0, width, height);
 
             if (!dataPoints || dataPoints.length === 0) {
-                ctx.fillStyle = '#64748b';
+                ctx.fillStyle = labelColor;
                 ctx.font = '600 13px Inter, system-ui, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText('No logged sessions for this movement yet.', width / 2, height / 2 - 6);
@@ -2642,10 +3349,10 @@
             }
 
             const gridSteps = 4;
-            ctx.strokeStyle = '#1e222d';
+            ctx.strokeStyle = gridColor;
             ctx.lineWidth = 1;
             ctx.font = '600 10px ui-monospace, monospace';
-            ctx.fillStyle = '#94a3b8';
+            ctx.fillStyle = labelColor;
             ctx.textAlign = 'right';
 
             for (let i = 0; i <= gridSteps; i++) {
@@ -2670,8 +3377,8 @@
 
             if (coords.length > 1) {
                 const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
-                grad.addColorStop(0, 'rgba(16, 185, 129, 0.28)');
-                grad.addColorStop(1, 'rgba(16, 185, 129, 0.0)');
+                grad.addColorStop(0, accentRgbaTop);
+                grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
                 ctx.beginPath();
                 ctx.moveTo(coords[0].x, pad.top + plotH);
                 coords.forEach(c => ctx.lineTo(c.x, c.y));
@@ -2682,7 +3389,7 @@
             }
 
             ctx.beginPath();
-            ctx.strokeStyle = '#10b981';
+            ctx.strokeStyle = accentHex;
             ctx.lineWidth = 3;
             ctx.lineJoin = 'round';
             ctx.lineCap = 'round';
@@ -2695,25 +3402,25 @@
             coords.forEach((c, idx) => {
                 ctx.beginPath();
                 ctx.arc(c.x, c.y, 6, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(16, 185, 129, 0.25)';
+                ctx.fillStyle = accentRgbaHalo;
                 ctx.fill();
 
                 ctx.beginPath();
                 ctx.arc(c.x, c.y, 4, 0, Math.PI * 2);
-                ctx.fillStyle = '#34d399';
+                ctx.fillStyle = accentLightHex;
                 ctx.fill();
-                ctx.strokeStyle = '#09090b';
+                ctx.strokeStyle = ringColor;
                 ctx.lineWidth = 1.5;
                 ctx.stroke();
 
-                ctx.fillStyle = '#f8fafc';
+                ctx.fillStyle = textPrimary;
                 ctx.font = '700 10px ui-monospace, monospace';
                 ctx.textAlign = 'center';
                 ctx.fillText(`${c.point[metricKey]}`, c.x, c.y - 10);
 
                 if (coords.length <= 7 || idx === 0 || idx === coords.length - 1 || idx % Math.ceil(coords.length / 5) === 0) {
                     const shortDate = formatDateUK(c.point.date).replace(/\s\d{4}$/, '');
-                    ctx.fillStyle = '#94a3b8';
+                    ctx.fillStyle = labelColor;
                     ctx.font = '600 10px Inter, system-ui, sans-serif';
                     ctx.fillText(shortDate, c.x, height - 12);
                 }
@@ -2763,7 +3470,7 @@
                 container.innerHTML = `
                     <div class="bg-charcoal border border-dashed border-slateborder rounded-2xl p-8 text-center space-y-2">
                         <div class="text-sm font-bold text-slate-300">No workouts found for this filter</div>
-                        <p class="text-xs text-slate-500">Complete a session in "Log Workout" to build your history.</p>
+                        <p class="text-xs text-slate-500">Complete a session in "Log" to build your history.</p>
                     </div>
                 `;
                 return;
@@ -3035,11 +3742,12 @@
 
         function buildBackupPayloadObject() {
             return {
-                version: 2,
+                version: 3,
                 exportedAt: new Date().toISOString(),
                 sessions,
                 splitTemplates,
-                exerciseLibrary
+                exerciseLibrary,
+                userSettings
             };
         }
 
@@ -3059,7 +3767,7 @@
                             idx + 1,
                             s.weight,
                             s.reps,
-                            calcEpley1RM(s.weight, s.reps),
+                            calcEstimated1RM(s.weight, s.reps),
                             s.rpe || '',
                             `"${String(sess.notes || '').replace(/"/g, '""')}"`
                         ]);
@@ -3081,6 +3789,11 @@
             if (Array.isArray(parsed.sessions)) sessions = parsed.sessions;
             if (parsed.splitTemplates && typeof parsed.splitTemplates === 'object') splitTemplates = parsed.splitTemplates;
             if (Array.isArray(parsed.exerciseLibrary)) exerciseLibrary = parsed.exerciseLibrary;
+            if (parsed.userSettings && typeof parsed.userSettings === 'object') {
+                userSettings = { ...DEFAULT_USER_SETTINGS, ...parsed.userSettings };
+                saveSettingsToStorage();
+                applyThemeAndPalette();
+            }
 
             saveSessionsToStorage();
             saveTemplatesToStorage();
@@ -3089,6 +3802,7 @@
             populateAnalyticsSelector();
             renderAnalytics();
             renderHistory();
+            renderSettingsTab();
         }
 
         function importBackupJSON(event) {
