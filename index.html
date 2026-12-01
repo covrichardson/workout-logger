@@ -91,12 +91,50 @@
         <div class="max-w-3xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
             <!-- Brand & Session Status -->
             <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-zinc-950 font-black text-base shadow-lg shadow-emerald-500/20 shrink-0">
-                    kg
+                <!-- Sambo's Slambo Custom App Emblem (with optional logo.png override) -->
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden shadow-lg shadow-black/50 border border-slate-700/80 shrink-0 bg-[#232730] flex items-center justify-center">
+                    <img id="header-custom-logo-img" src="./logo.png" alt="Sambo's Slambo Logo" class="w-full h-full object-cover hidden" onload="this.classList.remove('hidden'); document.getElementById('header-svg-logo').classList.add('hidden');" onerror="this.remove();">
+                    <svg id="header-svg-logo" viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sambo's Slambo Logo">
+                        <defs>
+                            <linearGradient id="slamboBadgeBg" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#323743"/>
+                                <stop offset="100%" stop-color="#191c22"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="200" height="200" rx="44" fill="url(#slamboBadgeBg)"/>
+                        <!-- Impact Motion Arc & Ground Splashes -->
+                        <path d="M56 96 C46 56, 86 30, 128 38 C100 44, 78 62, 82 94 Z" fill="#ffffff"/>
+                        <path d="M92 46 C106 38, 122 38, 134 43 C120 44, 106 47, 92 54 Z" fill="#ffffff"/>
+                        <path d="M36 122 L62 117 L44 106 L72 111 L96 108 L108 86 L114 108 L138 78 L126 111 L156 104 L132 117 L154 122 Z" fill="#ffffff"/>
+                        <polygon points="44,96 34,84 50,91" fill="#ffffff"/>
+                        <polygon points="154,95 166,85 158,100" fill="#ffffff"/>
+                        <!-- Angled Slammed Dumbbell -->
+                        <g transform="translate(100, 74) rotate(-28)">
+                            <!-- Knurled Handle -->
+                            <rect x="-34" y="-5.5" width="68" height="11" rx="2" fill="#e2e8f0" stroke="#0b0d11" stroke-width="3"/>
+                            <line x1="-22" y1="-4" x2="-16" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
+                            <line x1="-14" y1="-4" x2="-8" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
+                            <line x1="-6" y1="-4" x2="0" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
+                            <line x1="2" y1="-4" x2="8" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
+                            <line x1="10" y1="-4" x2="16" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
+                            <line x1="18" y1="-4" x2="24" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
+                            <!-- Left Weight Plates -->
+                            <rect x="-43" y="-23" width="11" height="46" rx="5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
+                            <rect x="-54" y="-19" width="11" height="38" rx="4.5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
+                            <rect x="-61" y="-7" width="7" height="14" rx="2.5" fill="#cbd5e1" stroke="#0b0d11" stroke-width="2"/>
+                            <!-- Right Weight Plates -->
+                            <rect x="32" y="-23" width="11" height="46" rx="5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
+                            <rect x="43" y="-19" width="11" height="38" rx="4.5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
+                            <rect x="54" y="-7" width="7" height="14" rx="2.5" fill="#cbd5e1" stroke="#0b0d11" stroke-width="2"/>
+                        </g>
+                        <!-- Stacked Bold Typography -->
+                        <text x="100" y="152" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="900" font-size="25" letter-spacing="-0.5" text-anchor="middle" fill="#ffffff">SAMBO&#8217;S</text>
+                        <text x="100" y="177" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="900" font-size="26" letter-spacing="-0.5" text-anchor="middle" fill="#ffffff">SLAMBO</text>
+                    </svg>
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white truncate">Sambo's Slambo</h1>
+                        <h1 class="font-extrabold text-sm sm:text-base tracking-tight text-white truncate">Sambo&#8217;s Slambo</h1>
                         <span class="hidden sm:inline-block text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">100% Offline</span>
                     </div>
                     <div id="header-status-line" class="flex items-center gap-2 text-[11px] text-slate-400 font-mono">
@@ -152,9 +190,46 @@
 
                 <!-- Main Pre-Workout Setup Card -->
                 <div class="bg-charcoal border border-slateborder rounded-2xl p-4 sm:p-6 shadow-xl space-y-5">
-                    <div>
-                        <h2 class="text-lg sm:text-xl font-black text-white tracking-tight">Start New Workout</h2>
-                        <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Choose your training date and workout split before starting the session clock.</p>
+                    <div class="flex items-center gap-3.5">
+                        <!-- Hero Sambo's Slambo Emblem -->
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shadow-xl shadow-black/60 border border-slate-700/80 shrink-0 bg-[#232730] flex items-center justify-center">
+                            <img id="hero-custom-logo-img" src="./logo.png" alt="Sambo's Slambo Emblem" class="w-full h-full object-cover hidden" onload="this.classList.remove('hidden'); document.getElementById('hero-svg-logo').classList.add('hidden');" onerror="this.remove();">
+                            <svg id="hero-svg-logo" viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sambo's Slambo Emblem">
+                                <defs>
+                                    <linearGradient id="slamboHeroBg" x1="0" y1="0" x2="0" y2="1">
+                                        <stop offset="0%" stop-color="#323743"/>
+                                        <stop offset="100%" stop-color="#191c22"/>
+                                    </linearGradient>
+                                </defs>
+                                <rect width="200" height="200" rx="44" fill="url(#slamboHeroBg)"/>
+                                <path d="M56 96 C46 56, 86 30, 128 38 C100 44, 78 62, 82 94 Z" fill="#ffffff"/>
+                                <path d="M92 46 C106 38, 122 38, 134 43 C120 44, 106 47, 92 54 Z" fill="#ffffff"/>
+                                <path d="M36 122 L62 117 L44 106 L72 111 L96 108 L108 86 L114 108 L138 78 L126 111 L156 104 L132 117 L154 122 Z" fill="#ffffff"/>
+                                <polygon points="44,96 34,84 50,91" fill="#ffffff"/>
+                                <polygon points="154,95 166,85 158,100" fill="#ffffff"/>
+                                <g transform="translate(100, 74) rotate(-28)">
+                                    <rect x="-34" y="-5.5" width="68" height="11" rx="2" fill="#e2e8f0" stroke="#0b0d11" stroke-width="3"/>
+                                    <line x1="-22" y1="-4" x2="-16" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
+                                    <line x1="-14" y1="-4" x2="-8" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
+                                    <line x1="-6" y1="-4" x2="0" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
+                                    <line x1="2" y1="-4" x2="8" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
+                                    <line x1="10" y1="-4" x2="16" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
+                                    <line x1="18" y1="-4" x2="24" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
+                                    <rect x="-43" y="-23" width="11" height="46" rx="5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
+                                    <rect x="-54" y="-19" width="11" height="38" rx="4.5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
+                                    <rect x="-61" y="-7" width="7" height="14" rx="2.5" fill="#cbd5e1" stroke="#0b0d11" stroke-width="2"/>
+                                    <rect x="32" y="-23" width="11" height="46" rx="5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
+                                    <rect x="43" y="-19" width="11" height="38" rx="4.5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
+                                    <rect x="54" y="-7" width="7" height="14" rx="2.5" fill="#cbd5e1" stroke="#0b0d11" stroke-width="2"/>
+                                </g>
+                                <text x="100" y="152" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="900" font-size="25" letter-spacing="-0.5" text-anchor="middle" fill="#ffffff">SAMBO&#8217;S</text>
+                                <text x="100" y="177" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="900" font-size="26" letter-spacing="-0.5" text-anchor="middle" fill="#ffffff">SLAMBO</text>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <h2 class="text-lg sm:text-xl font-black text-white tracking-tight">Start New Workout</h2>
+                            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Choose your training date and workout split before starting the session clock.</p>
+                        </div>
                     </div>
 
                     <!-- Step 1: Session Date Picker + Quick Today Button -->
@@ -660,175 +735,175 @@
     <!-- =================================================================== -->
     <!-- APPLICATION JAVASCRIPT (100% SELF-CONTAINED & OFFLINE)              -->
     <!-- =================================================================== -->
-    <script>
-        'use strict';
+        function buildSamboSlamboIconPngDataUrl(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const s = size / 200;
 
-        // EXACT LocalStorage Keys preserved so all existing user data on GitHub Pages remains 100% intact
-        const STORAGE_KEY_SESSIONS = 'irontrack_metric_sessions_v2';
-        const STORAGE_KEY_LIBRARY = 'irontrack_metric_library_v3';
-        const STORAGE_KEY_TEMPLATES = 'irontrack_metric_templates_v2';
-        const STORAGE_KEY_ACTIVE = 'irontrack_metric_active_v2';
-        const STORAGE_KEY_DEMO_FLAG = 'irontrack_metric_demo_flag_v2';
+            ctx.save();
+            ctx.scale(s, s);
 
-        // Default Master Exercise Library tailored to your 5 splits
-        const DEFAULT_EXERCISE_LIBRARY = [
-            // Chest
-            { name: 'Flat Barbell Bench Press', category: 'Chest', defaultStep: 2.5, targetRange: '3×6-10' },
-            { name: 'Incline Dumbbell Press', category: 'Chest', defaultStep: 2.0, targetRange: '3×8-12' },
-            { name: 'Incline Barbell / Machine Press', category: 'Chest', defaultStep: 2.5, targetRange: '3×8-10' },
-            { name: 'Flat Dumbbell Press', category: 'Chest', defaultStep: 2.0, targetRange: '3×8-12' },
-            { name: 'Pec Deck / Cable Flye', category: 'Chest', defaultStep: 1.25, targetRange: '3×12-15' },
-            { name: 'Weighted Dips', category: 'Chest', defaultStep: 2.5, targetRange: '3×8-12' },
-            // Back
-            { name: 'Neutral-Grip Lat Pulldown', category: 'Back', defaultStep: 2.5, targetRange: '3×8-12' },
-            { name: 'Chest-Supported Row', category: 'Back', defaultStep: 2.5, targetRange: '3×8-12' },
-            { name: 'Seated Cable Row (Neutral Grip)', category: 'Back', defaultStep: 2.5, targetRange: '3×10-12' },
-            { name: 'Barbell Bent-Over Row', category: 'Back', defaultStep: 2.5, targetRange: '3×6-10' },
-            { name: 'Neutral-Grip Pull-Ups', category: 'Back', defaultStep: 1.25, targetRange: '3×6-10' },
-            // Shoulders
-            { name: 'Overhead Barbell Press', category: 'Shoulders', defaultStep: 1.25, targetRange: '3×6-10' },
-            { name: 'Seated Dumbbell Shoulder Press', category: 'Shoulders', defaultStep: 2.0, targetRange: '3×8-12' },
-            { name: 'Dumbbell Lateral Raise', category: 'Shoulders', defaultStep: 1.0, targetRange: '4×12-15' },
-            { name: 'Cable Lateral Raise', category: 'Shoulders', defaultStep: 1.25, targetRange: '3×12-15' },
-            { name: 'Reverse Pec Deck / Rear Delt Flye', category: 'Shoulders', defaultStep: 2.5, targetRange: '3×12-15' },
-            { name: 'Machine Shoulder Press', category: 'Shoulders', defaultStep: 2.5, targetRange: '3×8-12' },
-            // Legs
-            { name: 'Barbell Back Squat', category: 'Legs', defaultStep: 2.5, targetRange: '3×6-10' },
-            { name: 'Romanian Deadlift', category: 'Legs', defaultStep: 2.5, targetRange: '3×8-10' },
-            { name: 'Leg Press', category: 'Legs', defaultStep: 5.0, targetRange: '3×10-12' },
-            { name: 'Seated Leg Curl', category: 'Legs', defaultStep: 2.5, targetRange: '3×10-15' },
-            { name: 'Bulgarian Split Squat', category: 'Legs', defaultStep: 2.0, targetRange: '3×8-12' },
-            { name: 'Seated Calf Raise', category: 'Legs', defaultStep: 2.5, targetRange: '3×12-15' },
-            // Arms
-            { name: 'Overhead Cable Triceps Extension', category: 'Arms', defaultStep: 1.25, targetRange: '3×10-15' },
-            { name: 'Rope Triceps Pushdown', category: 'Arms', defaultStep: 2.5, targetRange: '3×12-15' },
-            { name: 'Incline Dumbbell Curl', category: 'Arms', defaultStep: 1.0, targetRange: '3×10-12' },
-            { name: 'Hammer Curl', category: 'Arms', defaultStep: 1.0, targetRange: '3×10-12' },
-            { name: 'EZ-Bar Bicep Curl', category: 'Arms', defaultStep: 1.25, targetRange: '3×8-12' },
-            // Core
-            { name: 'Hanging Leg Raises', category: 'Core', defaultStep: 1.25, targetRange: '3×10-15' },
-            { name: 'Cable Woodchoppers', category: 'Core', defaultStep: 2.5, targetRange: '3×12-15' },
-            { name: 'Ab Wheel Rollouts', category: 'Core', defaultStep: 2.5, targetRange: '3×10-15' },
-            // Custom / Rehab
-            { name: 'Cable External Rotation (Shoulder Rehab)', category: 'Custom', defaultStep: 1.25, targetRange: '3×12-15' },
-            { name: 'Reverse Wrist / Pronation Curl (Elbow Rehab)', category: 'Custom', defaultStep: 1.0, targetRange: '3×15-20' }
-        ];
+            // 1. Dark Charcoal/Slate Rounded Square Badge
+            const r = 44;
+            ctx.beginPath();
+            ctx.moveTo(r, 0);
+            ctx.lineTo(200 - r, 0);
+            ctx.quadraticCurveTo(200, 0, 200, r);
+            ctx.lineTo(200, 200 - r);
+            ctx.quadraticCurveTo(200, 200, 200 - r, 200);
+            ctx.lineTo(r, 200);
+            ctx.quadraticCurveTo(0, 200, 0, 200 - r);
+            ctx.lineTo(0, r);
+            ctx.quadraticCurveTo(0, 0, r, 0);
+            ctx.closePath();
 
-        // User's Exact 5 Training Splits + Custom / Empty Option
-        const DEFAULT_SPLIT_TEMPLATES = {
-            'Chest & Tris': [
-                'Flat Barbell Bench Press',
-                'Incline Dumbbell Press',
-                'Pec Deck / Cable Flye',
-                'Overhead Cable Triceps Extension',
-                'Rope Triceps Pushdown'
-            ],
-            'Legs & Shoulders': [
-                'Barbell Back Squat',
-                'Romanian Deadlift',
-                'Leg Press',
-                'Seated Dumbbell Shoulder Press',
-                'Dumbbell Lateral Raise',
-                'Seated Calf Raise'
-            ],
-            'Back & Bis': [
-                'Neutral-Grip Lat Pulldown',
-                'Chest-Supported Row',
-                'Seated Cable Row (Neutral Grip)',
-                'Incline Dumbbell Curl',
-                'Hammer Curl'
-            ],
-            'Shoulders': [
-                'Overhead Barbell Press',
-                'Seated Dumbbell Shoulder Press',
-                'Dumbbell Lateral Raise',
-                'Cable Lateral Raise',
-                'Reverse Pec Deck / Rear Delt Flye'
-            ],
-            'General Push Session': [
-                'Incline Barbell / Machine Press',
-                'Flat Dumbbell Press',
-                'Weighted Dips',
-                'Dumbbell Lateral Raise',
-                'Rope Triceps Pushdown'
-            ],
-            'Custom': []
-        };
+            const grad = ctx.createLinearGradient(0, 0, 0, 200);
+            grad.addColorStop(0, '#323743');
+            grad.addColorStop(1, '#191c22');
+            ctx.fillStyle = grad;
+            ctx.fill();
 
-        // Application State
-        let sessions = [];
-        let exerciseLibrary = [];
-        let splitTemplates = {};
-        let activeWorkout = null; // null until user presses 'Start Workout'
-        let storedInProgressWorkout = null; // holds saved active session from storage if user hasn't resumed yet
-        let selectedSetupSplit = 'Chest & Tris';
-        let showRpeColumn = false;
-        let currentAnalyticsMetric = 'e1rm';
-        let selectedPickerCategory = 'ALL';
+            // 2. Motion Arc & Ground Impact Splashes
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.moveTo(56, 96);
+            ctx.bezierCurveTo(46, 56, 86, 30, 128, 38);
+            ctx.bezierCurveTo(100, 44, 78, 62, 82, 94);
+            ctx.closePath();
+            ctx.fill();
 
-        // Picker, Swap & Inline Edit State
-        let pickerMode = 'add';
-        let swapTargetExerciseIdx = null;
-        let editTargetExerciseIdx = null;
-        let lastRemovedExerciseBackup = null;
+            ctx.beginPath();
+            ctx.moveTo(92, 46);
+            ctx.bezierCurveTo(106, 38, 122, 38, 134, 43);
+            ctx.bezierCurveTo(120, 44, 106, 47, 92, 54);
+            ctx.closePath();
+            ctx.fill();
 
-        // Split Template Modal State
-        let editingTemplateOriginalName = null;
-        let editingTemplateDraftExercises = [];
-        let isCreatingNewTemplate = false;
+            // Jagged impact burst beneath dumbbell
+            ctx.beginPath();
+            ctx.moveTo(36, 122);
+            ctx.lineTo(62, 117);
+            ctx.lineTo(44, 106);
+            ctx.lineTo(72, 111);
+            ctx.lineTo(96, 108);
+            ctx.lineTo(108, 86);
+            ctx.lineTo(114, 108);
+            ctx.lineTo(138, 78);
+            ctx.lineTo(126, 111);
+            ctx.lineTo(156, 104);
+            ctx.lineTo(132, 117);
+            ctx.lineTo(154, 122);
+            ctx.closePath();
+            ctx.fill();
 
-        // Confirm Modal Callback
-        let pendingConfirmAction = null;
+            // Flying impact shards
+            ctx.beginPath();
+            ctx.moveTo(44, 96);
+            ctx.lineTo(34, 84);
+            ctx.lineTo(50, 91);
+            ctx.closePath();
+            ctx.fill();
 
-        // Timers
-        let workoutStartTime = Date.now();
-        let workoutElapsedInterval = null;
-        let restTimerInterval = null;
-        let restSecondsRemaining = 0;
-        let toastTimeout = null;
+            ctx.beginPath();
+            ctx.moveTo(154, 95);
+            ctx.lineTo(166, 85);
+            ctx.lineTo(158, 100);
+            ctx.closePath();
+            ctx.fill();
 
-        // =====================================================================
-        // INITIALISATION & PWA MANIFEST REGISTRATION
-        // =====================================================================
-        window.addEventListener('DOMContentLoaded', () => {
-            registerOfflinePWAManifest();
-            loadAllDataFromStorage();
-            initPreWorkoutSetupScreen();
-            renderLogTabView();
-            populateAnalyticsSelector();
-            renderAnalytics();
-            renderHistory();
-            renderSplitTemplatesManager();
-            renderLibraryManager();
-            updateStorageStats();
-            startWorkoutElapsedClock();
+            // 3. Angled Slammed Dumbbell
+            ctx.save();
+            ctx.translate(100, 74);
+            ctx.rotate((-28 * Math.PI) / 180);
 
-            window.addEventListener('resize', () => {
-                if (!document.getElementById('tab-progress').classList.contains('hidden')) {
-                    renderAnalytics();
+            // Knurled Bar
+            ctx.fillStyle = '#e2e8f0';
+            ctx.strokeStyle = '#0b0d11';
+            ctx.lineWidth = 3;
+            ctx.fillRect(-34, -5.5, 68, 11);
+            ctx.strokeRect(-34, -5.5, 68, 11);
+
+            ctx.lineWidth = 1.6;
+            for (let x = -22; x <= 20; x += 8) {
+                ctx.beginPath();
+                ctx.moveTo(x, -4);
+                ctx.lineTo(x + 6, 4);
+                ctx.stroke();
+            }
+
+            // Helper for rounded plates
+            function drawPlate(x, y, w, h, fill, stroke, lw) {
+                ctx.beginPath();
+                if (ctx.roundRect) {
+                    ctx.roundRect(x, y, w, h, 4);
+                } else {
+                    ctx.rect(x, y, w, h);
                 }
-            });
-        });
+                ctx.fillStyle = fill;
+                ctx.fill();
+                ctx.lineWidth = lw;
+                ctx.strokeStyle = stroke;
+                ctx.stroke();
+            }
+
+            // Left Plates & Collar
+            drawPlate(-43, -23, 11, 46, '#0b0d11', '#ffffff', 2.5);
+            drawPlate(-54, -19, 11, 38, '#0b0d11', '#ffffff', 2.5);
+            drawPlate(-61, -7, 7, 14, '#cbd5e1', '#0b0d11', 2);
+
+            // Right Plates & Collar
+            drawPlate(32, -23, 11, 46, '#0b0d11', '#ffffff', 2.5);
+            drawPlate(43, -19, 11, 38, '#0b0d11', '#ffffff', 2.5);
+            drawPlate(54, -7, 7, 14, '#cbd5e1', '#0b0d11', 2);
+
+            ctx.restore();
+
+            // 4. Stacked Bold Typography ("SAMBO'S" / "SLAMBO")
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'alphabetic';
+            ctx.font = '900 25px Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillText("SAMBO\u2019S", 100, 152);
+            ctx.font = '900 26px Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
+            ctx.fillText('SLAMBO', 100, 177);
+
+            ctx.restore();
+            return canvas.toDataURL('image/png');
+        }
 
         function registerOfflinePWAManifest() {
             try {
-                const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#09090b"/><rect x="32" y="32" width="448" height="448" rx="88" fill="#10b981"/><text x="256" y="310" font-family="system-ui, sans-serif" font-weight="900" font-size="210" text-anchor="middle" fill="#09090b">kg</text></svg>`;
-                const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+                const icon192Url = buildSamboSlamboIconPngDataUrl(192);
+                const icon512Url = buildSamboSlamboIconPngDataUrl(512);
 
+                // Standard Browser Favicon
+                const faviconLink = document.createElement('link');
+                faviconLink.rel = 'icon';
+                faviconLink.type = 'image/png';
+                faviconLink.sizes = '192x192';
+                faviconLink.href = icon192Url;
+                document.head.appendChild(faviconLink);
+
+                // Apple Touch Icon
                 const appleLink = document.createElement('link');
                 appleLink.rel = 'apple-touch-icon';
-                appleLink.href = iconUrl;
+                appleLink.sizes = '512x512';
+                appleLink.href = icon512Url;
                 document.head.appendChild(appleLink);
 
+                // Android / Chrome Installable PWA Manifest
                 const manifest = {
                     name: "Sambo's Slambo — Progressive Overload Logger",
                     short_name: "Sambo's Slambo",
                     start_url: '.',
                     display: 'standalone',
                     background_color: '#09090b',
-                    theme_color: '#09090b',
+                    theme_color: '#191c22',
                     icons: [
-                        { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+                        { src: icon192Url, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: icon512Url, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
                     ]
                 };
                 const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
