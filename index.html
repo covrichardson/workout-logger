@@ -207,50 +207,13 @@
     <!-- =================================================================== -->
     <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-slateborder">
         <div class="max-w-3xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
-            <!-- Brand Title Only (Full-Height Aggressive Display Typography) -->
-            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                <!-- Sambo's Slambo Custom App Icon (uses icon.png directly with offline SVG fallback) -->
-                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl overflow-hidden shadow-lg shadow-black/40 border border-slateborder shrink-0 bg-[#1e2229] flex items-center justify-center">
-                    <img id="header-custom-logo-img" src="icon.png" alt="SAMBO'S SLAMBO" class="w-full h-full object-cover" onerror="this.classList.add('hidden'); document.getElementById('header-svg-logo').classList.remove('hidden');">
-                    <svg id="header-svg-logo" viewBox="0 0 200 200" class="w-full h-full hidden" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sambo's Slambo Logo">
-                        <defs>
-                            <linearGradient id="slamboBadgeBg" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#1e2229"/>
-                                <stop offset="100%" stop-color="#121418"/>
-                            </linearGradient>
-                        </defs>
-                        <rect width="200" height="200" rx="44" fill="url(#slamboBadgeBg)"/>
-                        <path d="M56 96 C46 56, 86 30, 128 38 C100 44, 78 62, 82 94 Z" fill="#ffffff"/>
-                        <path d="M92 46 C106 38, 122 38, 134 43 C120 44, 106 47, 92 54 Z" fill="#ffffff"/>
-                        <path d="M36 122 L62 117 L44 106 L72 111 L96 108 L108 86 L114 108 L138 78 L126 111 L156 104 L132 117 L154 122 Z" fill="#ffffff"/>
-                        <polygon points="44,96 34,84 50,91" fill="#ffffff"/>
-                        <polygon points="154,95 166,85 158,100" fill="#ffffff"/>
-                        <g transform="translate(100, 74) rotate(-28)">
-                            <rect x="-34" y="-5.5" width="68" height="11" rx="2" fill="#e2e8f0" stroke="#0b0d11" stroke-width="3"/>
-                            <line x1="-22" y1="-4" x2="-16" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
-                            <line x1="-14" y1="-4" x2="-8" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
-                            <line x1="-6" y1="-4" x2="0" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
-                            <line x1="2" y1="-4" x2="8" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
-                            <line x1="10" y1="-4" x2="16" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
-                            <line x1="18" y1="-4" x2="24" y2="4" stroke="#0b0d11" stroke-width="1.5"/>
-                            <rect x="-43" y="-23" width="11" height="46" rx="5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
-                            <rect x="-54" y="-19" width="11" height="38" rx="4.5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
-                            <rect x="-61" y="-7" width="7" height="14" rx="2.5" fill="#cbd5e1" stroke="#0b0d11" stroke-width="2"/>
-                            <rect x="32" y="-23" width="11" height="46" rx="5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
-                            <rect x="43" y="-19" width="11" height="38" rx="4.5" fill="#0b0d11" stroke="#ffffff" stroke-width="2.5"/>
-                            <rect x="54" y="-7" width="7" height="14" rx="2.5" fill="#cbd5e1" stroke="#0b0d11" stroke-width="2"/>
-                        </g>
-                        <text x="100" y="152" font-family="Anton, Impact, Arial Black, sans-serif" font-weight="900" font-size="27" letter-spacing="1" text-anchor="middle" fill="#ffffff">SAMBO&#8217;S</text>
-                        <text x="100" y="178" font-family="Anton, Impact, Arial Black, sans-serif" font-weight="900" font-size="28" letter-spacing="1" text-anchor="middle" fill="#ffffff">SLAMBO</text>
-                    </svg>
-                </div>
-                <div class="min-w-0 flex items-center gap-2 flex-1">
-                    <h1 class="slambo-brand-title text-white truncate" style="font-size: clamp(1.45rem, 5.2vw, 2.05rem);">SAMBO&#8217;S SLAMBO</h1>
-                    <span id="wake-lock-badge" class="hidden shrink-0 text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Awake</span>
-                    <button type="button" id="header-install-app-btn" onclick="triggerPwaInstallPrompt()" class="hidden shrink-0 items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 shadow-sm transition">
-                        Install
-                    </button>
-                </div>
+            <!-- Full-Width Aggressive Display Brand Title (No Icon in Top Bar) -->
+            <div class="min-w-0 flex items-center gap-2 flex-1 pr-1">
+                <h1 class="slambo-brand-title text-white whitespace-nowrap" style="font-size: clamp(1.3rem, 5.6vw, 2.25rem);">SAMBO&#8217;S SLAMBO</h1>
+                <span id="wake-lock-badge" class="hidden shrink-0 text-[10px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Awake</span>
+                <button type="button" id="header-install-app-btn" onclick="triggerPwaInstallPrompt()" class="hidden shrink-0 items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider px-2 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 shadow-sm transition">
+                    Install
+                </button>
             </div>
 
             <!-- Rest Timer Controls -->
