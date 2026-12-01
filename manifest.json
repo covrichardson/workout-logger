@@ -1,0 +1,17 @@
+{
+  "name": "Sambo's Slambo",
+  "short_name": "Sambo's Slambo",
+  "start_url": "/workout-logger/",
+  "scope": "/workout-logger/",
+  "display": "standalone",
+  "background_color": "#09090b",
+  "theme_color": "#191c22",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
