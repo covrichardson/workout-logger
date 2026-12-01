@@ -217,7 +217,7 @@
             </div>
 
             <!-- Rest Timer Controls -->
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div id="rest-timer-wrapper" class="flex items-center gap-1.5 shrink-0">
                 <div id="rest-timer-active-pill" class="hidden items-center gap-1.5 bg-amber-500/15 border border-amber-500/40 text-amber-300 px-2.5 py-1.5 rounded-xl font-mono text-xs sm:text-sm font-bold">
                     <svg class="w-3.5 h-3.5 text-amber-400 animate-spin" style="animation-duration: 4s;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"></path></svg>
                     <span id="rest-timer-display">01:30</span>
@@ -717,6 +717,17 @@
                     </select>
                 </div>
 
+                <!-- Toggle: Show Rest Timer Buttons in Header -->
+                <div class="flex items-center justify-between gap-3 pt-3 border-t border-slateborder/70">
+                    <div>
+                        <div class="text-xs sm:text-sm font-bold text-white">Show Rest Timer Buttons</div>
+                        <div class="text-[11px] text-slate-400">Display quick rest timer buttons (60s, 90s, 2m, etc.) in the top bar</div>
+                    </div>
+                    <button type="button" id="toggle-show-rest-timers" onclick="toggleBooleanSetting('showRestTimers')" class="w-12 h-7 rounded-full transition-colors p-1 bg-emerald-500 flex items-center shrink-0" aria-label="Toggle show rest timer buttons">
+                        <span class="w-5 h-5 rounded-full bg-white shadow transform translate-x-5 transition-transform"></span>
+                    </button>
+                </div>
+
                 <!-- Toggle: Auto-Start Rest Timer on Set Check -->
                 <div class="flex items-center justify-between gap-3 pt-3 border-t border-slateborder/70">
                     <div>
@@ -1158,6 +1169,7 @@
         const DEFAULT_USER_SETTINGS = {
             themeMode: 'dark',
             paletteKey: 'emerald',
+            showRestTimers: true,
             defaultRestSeconds: 90,
             autoStartRest: true,
             soundChime: true,
@@ -1432,6 +1444,17 @@
                 defaultRestBtn.textContent = sec >= 60 && sec % 60 === 0 ? `${sec / 60}m` : `${sec}s`;
             }
 
+            // Show or hide top bar rest timer buttons based on setting
+            const restWrapper = document.getElementById('rest-timer-wrapper');
+            if (restWrapper) {
+                if (userSettings.showRestTimers === false) {
+                    restWrapper.classList.add('hidden');
+                    stopRestTimer();
+                } else {
+                    restWrapper.classList.remove('hidden');
+                }
+            }
+
             // Re-render chart if progress tab is open
             const progressTab = document.getElementById('tab-progress');
             if (progressTab && !progressTab.classList.contains('hidden')) {
@@ -1540,6 +1563,7 @@
             if (formulaSelect) formulaSelect.value = userSettings.e1rmFormula;
 
             // 4. Boolean Toggle Switches
+            setSwitchVisual('toggle-show-rest-timers', userSettings.showRestTimers !== false);
             setSwitchVisual('toggle-auto-rest', userSettings.autoStartRest);
             setSwitchVisual('toggle-sound-chime', userSettings.soundChime);
             setSwitchVisual('toggle-haptics', userSettings.hapticsEnabled);
@@ -2311,7 +2335,7 @@
                     }
                 }
 
-                if (userSettings.autoStartRest) {
+                if (userSettings.autoStartRest && userSettings.showRestTimers !== false) {
                     startRestTimer(userSettings.defaultRestSeconds || 90);
                 }
             }
