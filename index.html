@@ -92,13 +92,13 @@
             <!-- Brand & Session Status -->
             <div class="flex items-center gap-2.5 min-w-0">
                 <!-- Sambo's Slambo Custom App Emblem (with optional logo.png override) -->
-                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden shadow-lg shadow-black/50 border border-slate-700/80 shrink-0 bg-[#232730] flex items-center justify-center">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl overflow-hidden shadow-lg shadow-black/50 border border-slate-700/80 shrink-0 bg-[#1e2229] flex items-center justify-center">
                     <img id="header-custom-logo-img" src="./logo.png" alt="Sambo's Slambo Logo" class="w-full h-full object-cover hidden" onload="this.classList.remove('hidden'); document.getElementById('header-svg-logo').classList.add('hidden');" onerror="this.remove();">
                     <svg id="header-svg-logo" viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sambo's Slambo Logo">
                         <defs>
                             <linearGradient id="slamboBadgeBg" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stop-color="#323743"/>
-                                <stop offset="100%" stop-color="#191c22"/>
+                                <stop offset="0%" stop-color="#1e2229"/>
+                                <stop offset="100%" stop-color="#121418"/>
                             </linearGradient>
                         </defs>
                         <rect width="200" height="200" rx="44" fill="url(#slamboBadgeBg)"/>
@@ -157,6 +157,7 @@
                     <button type="button" onclick="startRestTimer(90)" class="px-2 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-mono font-semibold text-emerald-400 min-h-[36px]">90s</button>
                     <button type="button" onclick="startRestTimer(120)" class="px-2 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-mono font-semibold text-slate-300 min-h-[36px]">2m</button>
                     <button type="button" onclick="startRestTimer(180)" class="hidden sm:inline-flex items-center px-2 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-mono font-semibold text-slate-300 min-h-[36px]">3m</button>
+                    <button type="button" onclick="openCustomRestModal()" class="px-2 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-mono font-semibold text-sky-400 min-h-[36px]" title="Custom rest timer">...</button>
                 </div>
             </div>
         </div>
@@ -192,13 +193,13 @@
                 <div class="bg-charcoal border border-slateborder rounded-2xl p-4 sm:p-6 shadow-xl space-y-5">
                     <div class="flex items-center gap-3.5">
                         <!-- Hero Sambo's Slambo Emblem -->
-                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shadow-xl shadow-black/60 border border-slate-700/80 shrink-0 bg-[#232730] flex items-center justify-center">
+                        <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shadow-xl shadow-black/60 border border-slate-700/80 shrink-0 bg-[#1e2229] flex items-center justify-center">
                             <img id="hero-custom-logo-img" src="./logo.png" alt="Sambo's Slambo Emblem" class="w-full h-full object-cover hidden" onload="this.classList.remove('hidden'); document.getElementById('hero-svg-logo').classList.add('hidden');" onerror="this.remove();">
                             <svg id="hero-svg-logo" viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sambo's Slambo Emblem">
                                 <defs>
                                     <linearGradient id="slamboHeroBg" x1="0" y1="0" x2="0" y2="1">
-                                        <stop offset="0%" stop-color="#323743"/>
-                                        <stop offset="100%" stop-color="#191c22"/>
+                                        <stop offset="0%" stop-color="#1e2229"/>
+                                        <stop offset="100%" stop-color="#121418"/>
                                     </linearGradient>
                                 </defs>
                                 <rect width="200" height="200" rx="44" fill="url(#slamboHeroBg)"/>
@@ -574,13 +575,50 @@
     </main>
 
     <!-- =================================================================== -->
+    <!-- TOAST NOTIFICATION BANNER (WITH OPTIONAL UNDO BUTTON)               -->
+    <!-- =================================================================== -->
+    <div id="toast-banner" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md bg-slate-900/95 backdrop-blur-md border border-slate-700 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-3">
+        <span id="toast-message" class="text-xs sm:text-sm font-semibold">Saved</span>
+        <div class="flex items-center gap-2 shrink-0">
+            <button type="button" id="toast-undo-btn" onclick="triggerToastUndo()" class="hidden px-3 py-1.5 rounded-xl bg-emerald-500 text-zinc-950 font-black text-xs">
+                Undo
+            </button>
+            <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-white text-xs font-bold px-1.5 py-1">✕</button>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- STICKY BOTTOM MOBILE NAVIGATION BAR                                 -->
+    <!-- =================================================================== -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-obsidian/95 backdrop-blur-md border-t border-slateborder nav-safe">
+        <div class="max-w-3xl mx-auto grid grid-cols-4">
+            <button type="button" id="nav-btn-log" onclick="switchTab('log')" class="py-2.5 flex flex-col items-center justify-center gap-1 text-emerald-400 font-extrabold transition min-h-[56px]">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+                <span class="text-[11px] tracking-tight">Log Workout</span>
+            </button>
+            <button type="button" id="nav-btn-progress" onclick="switchTab('progress')" class="py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 font-semibold hover:text-slate-200 transition min-h-[56px]">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 12l3-3 3 3 4-4M8 21l4-4 4 4M3 4h18M4 4h16v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4z"></path></svg>
+                <span class="text-[11px] tracking-tight">Progress</span>
+            </button>
+            <button type="button" id="nav-btn-history" onclick="switchTab('history')" class="py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 font-semibold hover:text-slate-200 transition min-h-[56px]">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span class="text-[11px] tracking-tight">History</span>
+            </button>
+            <button type="button" id="nav-btn-data" onclick="switchTab('data')" class="py-2.5 flex flex-col items-center justify-center gap-1 text-slate-400 font-semibold hover:text-slate-200 transition min-h-[56px]">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                <span class="text-[11px] tracking-tight">Splits &amp; Data</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- =================================================================== -->
     <!-- MODAL 1: SWAP EXERCISE PICKER                                       -->
     <!-- =================================================================== -->
     <div id="exercise-picker-modal" class="hidden fixed inset-0 z-50 bg-zinc-950/85 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div class="bg-charcoal border border-slateborder w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 shadow-2xl max-h-[90vh] flex flex-col space-y-3.5">
             <div class="flex items-center justify-between pb-2.5 border-b border-slateborder">
                 <div>
-                    <h3 id="picker-modal-title" class="text-base font-extrabold text-white">Add Exercise</h3>
+                    <h3 id="picker-modal-title" class="text-base font-extrabold text-white">Swap Exercise</h3>
                     <p id="picker-modal-subtitle" class="text-xs text-slate-400">Choose from library or create a new movement</p>
                 </div>
                 <button type="button" onclick="closeExercisePickerModal()" class="p-2.5 rounded-xl bg-slatecard text-slate-400 hover:text-white min-w-[44px] min-h-[44px] flex items-center justify-center">
@@ -588,7 +626,7 @@
                 </button>
             </div>
 
-            <!-- Swap Option Toggle (visible only in swap mode) -->
+            <!-- Swap Option Toggle -->
             <div id="swap-options-bar" class="hidden bg-slatecard/80 border border-slateborder rounded-xl p-2.5 flex items-center justify-between gap-2">
                 <span class="text-xs text-slate-300 font-semibold">Load new movement's previous kg × reps?</span>
                 <label class="inline-flex items-center gap-2 cursor-pointer">
@@ -719,7 +757,24 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- MODAL 5: CUSTOM CONFIRMATION DIALOG (NO alert/confirm)              -->
+    <!-- MODAL 5: CUSTOM REST TIMER DURATION                                 -->
+    <!-- =================================================================== -->
+    <div id="custom-rest-modal" class="hidden fixed inset-0 z-50 bg-zinc-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-charcoal border border-slateborder w-full max-w-xs rounded-2xl p-5 shadow-2xl space-y-4">
+            <h3 class="text-base font-extrabold text-white">Custom Rest Timer</h3>
+            <div>
+                <label class="block text-xs font-semibold text-slate-400 mb-1">Rest Duration (seconds)</label>
+                <input type="number" inputmode="numeric" id="custom-rest-seconds-input" value="150" min="10" max="600" class="w-full bg-slatecard border border-slateborder rounded-xl px-3.5 py-2.5 text-base font-mono font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 min-h-[44px]">
+            </div>
+            <div class="flex items-center justify-end gap-2">
+                <button type="button" onclick="closeCustomRestModal()" class="px-4 py-2.5 rounded-xl bg-slatecard hover:bg-slate-800 text-slate-300 text-xs font-bold min-h-[44px]">Cancel</button>
+                <button type="button" onclick="startCustomRestFromModal()" class="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 text-xs font-extrabold min-h-[44px]">Start Timer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MODAL 6: CUSTOM CONFIRMATION DIALOG (NO alert/confirm)              -->
     <!-- =================================================================== -->
     <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-zinc-950/85 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-charcoal border border-slateborder w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4">
@@ -735,6 +790,158 @@
     <!-- =================================================================== -->
     <!-- APPLICATION JAVASCRIPT (100% SELF-CONTAINED & OFFLINE)              -->
     <!-- =================================================================== -->
+    <script>
+        // =====================================================================
+        // STORAGE KEYS (PRESERVED EXACTLY SO EXISTING GITHUB PAGES DATA STAYS INTACT)
+        // =====================================================================
+        const STORAGE_KEY_SESSIONS = 'irontrack_metric_sessions_v2';
+        const STORAGE_KEY_LIBRARY = 'irontrack_metric_library_v3';
+        const STORAGE_KEY_TEMPLATES = 'irontrack_metric_templates_v2';
+        const STORAGE_KEY_ACTIVE = 'irontrack_metric_active_v2';
+        const STORAGE_KEY_DEMO_FLAG = 'irontrack_metric_demo_flag_v2';
+
+        // =====================================================================
+        // DEFAULT EXERCISE LIBRARY & USER'S EXACT 5 TRAINING SPLITS
+        // =====================================================================
+        const DEFAULT_EXERCISE_LIBRARY = [
+            // Chest
+            { name: 'Flat Barbell Bench Press', category: 'Chest', defaultStep: 2.5, targetRange: '3×6-10' },
+            { name: 'Incline Dumbbell Press', category: 'Chest', defaultStep: 2.0, targetRange: '3×8-12' },
+            { name: 'Incline Barbell / Machine Press', category: 'Chest', defaultStep: 2.5, targetRange: '3×8-10' },
+            { name: 'Flat Dumbbell Press', category: 'Chest', defaultStep: 2.0, targetRange: '3×8-12' },
+            { name: 'Pec Deck / Cable Flye', category: 'Chest', defaultStep: 1.25, targetRange: '3×12-15' },
+            { name: 'Weighted Dips', category: 'Chest', defaultStep: 2.5, targetRange: '3×8-12' },
+
+            // Back
+            { name: 'Neutral-Grip Lat Pulldown', category: 'Back', defaultStep: 2.5, targetRange: '3×8-12' },
+            { name: 'Chest-Supported Row', category: 'Back', defaultStep: 2.5, targetRange: '3×8-12' },
+            { name: 'Seated Cable Row (Neutral Grip)', category: 'Back', defaultStep: 2.5, targetRange: '3×10-12' },
+            { name: 'Barbell Bent-Over Row', category: 'Back', defaultStep: 2.5, targetRange: '3×6-10' },
+            { name: 'Single-Arm Dumbbell Row', category: 'Back', defaultStep: 2.0, targetRange: '3×8-12' },
+
+            // Shoulders
+            { name: 'Overhead Barbell Press', category: 'Shoulders', defaultStep: 2.5, targetRange: '3×6-10' },
+            { name: 'Seated Dumbbell Shoulder Press', category: 'Shoulders', defaultStep: 2.0, targetRange: '3×8-12' },
+            { name: 'Dumbbell Lateral Raise', category: 'Shoulders', defaultStep: 1.0, targetRange: '3×12-16' },
+            { name: 'Cable Lateral Raise', category: 'Shoulders', defaultStep: 1.25, targetRange: '3×12-16' },
+            { name: 'Reverse Pec Deck / Rear Delt Flye', category: 'Shoulders', defaultStep: 1.25, targetRange: '3×12-16' },
+
+            // Legs
+            { name: 'Barbell Back Squat', category: 'Legs', defaultStep: 2.5, targetRange: '3×6-10' },
+            { name: 'Romanian Deadlift', category: 'Legs', defaultStep: 2.5, targetRange: '3×8-10' },
+            { name: 'Leg Press', category: 'Legs', defaultStep: 5.0, targetRange: '3×10-14' },
+            { name: 'Seated Leg Curl', category: 'Legs', defaultStep: 2.5, targetRange: '3×10-14' },
+            { name: 'Leg Extension', category: 'Legs', defaultStep: 2.5, targetRange: '3×12-15' },
+            { name: 'Seated Calf Raise', category: 'Legs', defaultStep: 2.5, targetRange: '3×12-16' },
+
+            // Arms
+            { name: 'Overhead Cable Triceps Extension', category: 'Arms', defaultStep: 1.25, targetRange: '3×10-14' },
+            { name: 'Rope Triceps Pushdown', category: 'Arms', defaultStep: 1.25, targetRange: '3×10-15' },
+            { name: 'EZ-Bar Skullcrusher', category: 'Arms', defaultStep: 2.5, targetRange: '3×8-12' },
+            { name: 'Incline Dumbbell Curl', category: 'Arms', defaultStep: 1.0, targetRange: '3×10-14' },
+            { name: 'Hammer Curl', category: 'Arms', defaultStep: 1.0, targetRange: '3×10-14' },
+            { name: 'Preacher / Cable Curl', category: 'Arms', defaultStep: 1.25, targetRange: '3×10-14' },
+
+            // Core & Rehab
+            { name: 'Hanging Leg Raise', category: 'Core', defaultStep: 1.0, targetRange: '3×10-15' },
+            { name: 'Cable Crunch', category: 'Core', defaultStep: 2.5, targetRange: '3×12-16' }
+        ];
+
+        const DEFAULT_SPLIT_TEMPLATES = {
+            'Chest & Tris': [
+                'Flat Barbell Bench Press',
+                'Incline Dumbbell Press',
+                'Pec Deck / Cable Flye',
+                'Overhead Cable Triceps Extension',
+                'Rope Triceps Pushdown'
+            ],
+            'Legs & Shoulders': [
+                'Barbell Back Squat',
+                'Romanian Deadlift',
+                'Leg Press',
+                'Seated Dumbbell Shoulder Press',
+                'Dumbbell Lateral Raise',
+                'Seated Calf Raise'
+            ],
+            'Back & Bis': [
+                'Neutral-Grip Lat Pulldown',
+                'Chest-Supported Row',
+                'Seated Cable Row (Neutral Grip)',
+                'Incline Dumbbell Curl',
+                'Hammer Curl'
+            ],
+            'Shoulders': [
+                'Overhead Barbell Press',
+                'Seated Dumbbell Shoulder Press',
+                'Dumbbell Lateral Raise',
+                'Cable Lateral Raise',
+                'Reverse Pec Deck / Rear Delt Flye'
+            ],
+            'General Push Session': [
+                'Incline Barbell / Machine Press',
+                'Flat Dumbbell Press',
+                'Weighted Dips',
+                'Dumbbell Lateral Raise',
+                'Rope Triceps Pushdown'
+            ],
+            'Custom': []
+        };
+
+        // =====================================================================
+        // APPLICATION STATE
+        // =====================================================================
+        let sessions = [];
+        let exerciseLibrary = [];
+        let splitTemplates = {};
+        let activeWorkout = null;
+        let storedInProgressWorkout = null;
+        let selectedSetupSplit = 'Chest & Tris';
+
+        let showRpeColumn = false;
+        let currentAnalyticsMetric = 'e1rm';
+        let workoutStartTime = Date.now();
+        let workoutElapsedInterval = null;
+
+        let restTimerInterval = null;
+        let restSecondsRemaining = 0;
+
+        let pickerMode = 'swap';
+        let swapTargetExerciseIdx = null;
+        let selectedPickerCategory = 'ALL';
+        let editTargetExerciseIdx = null;
+
+        let editingTemplateOriginalName = null;
+        let editingTemplateDraftExercises = [];
+        let isCreatingNewTemplate = false;
+
+        let lastRemovedExerciseBackup = null;
+        let toastTimeout = null;
+        let pendingConfirmAction = null;
+
+        // =====================================================================
+        // INITIALISATION & OFFLINE PWA MANIFEST / CUSTOM ICON GENERATOR
+        // =====================================================================
+        window.onload = function () {
+            registerOfflinePWAManifest();
+            loadAllDataFromStorage();
+            initPreWorkoutSetupScreen();
+            renderLogTabView();
+            populateAnalyticsSelector();
+            renderAnalytics();
+            renderHistory();
+            renderSplitTemplatesManager();
+            renderLibraryManager();
+            updateStorageStats();
+            startWorkoutElapsedClock();
+
+            window.addEventListener('resize', () => {
+                const progressTab = document.getElementById('tab-progress');
+                if (progressTab && !progressTab.classList.contains('hidden')) {
+                    renderAnalytics();
+                }
+            });
+        };
+
         function buildSamboSlamboIconPngDataUrl(size) {
             const canvas = document.createElement('canvas');
             canvas.width = size;
@@ -760,8 +967,8 @@
             ctx.closePath();
 
             const grad = ctx.createLinearGradient(0, 0, 0, 200);
-            grad.addColorStop(0, '#323743');
-            grad.addColorStop(1, '#191c22');
+            grad.addColorStop(0, '#1e2229');
+            grad.addColorStop(1, '#121418');
             ctx.fillStyle = grad;
             ctx.fill();
 
@@ -900,7 +1107,7 @@
                     start_url: '.',
                     display: 'standalone',
                     background_color: '#09090b',
-                    theme_color: '#191c22',
+                    theme_color: '#121418',
                     icons: [
                         { src: icon192Url, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
                         { src: icon512Url, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
@@ -1711,7 +1918,7 @@
                 event.preventDefault();
                 const rawQuery = (document.getElementById('inline-exercise-search').value || '').trim();
                 if (!rawQuery) return;
-                const matches = getFilteredExercisesForInlineDropdown(rawQuery);
+                const matches = getFilteredExercisesForInlineDropdown(rawQuery.toLowerCase());
                 if (matches.length > 0) {
                     selectInlineExerciseToAdd(matches[0].name);
                 } else {
@@ -1860,7 +2067,7 @@
         // =====================================================================
         // SWAP EXERCISE PICKER MODAL
         // =====================================================================
-        function openExercisePickerModal(mode = 'add', exIdx = null) {
+        function openExercisePickerModal(mode = 'swap', exIdx = null) {
             pickerMode = mode;
             swapTargetExerciseIdx = exIdx;
             selectedPickerCategory = 'ALL';
@@ -2095,6 +2302,21 @@
                 const el = document.getElementById('workout-elapsed-timer');
                 if (el) el.textContent = `${mins}:${secs}`;
             }, 1000);
+        }
+
+        function openCustomRestModal() {
+            document.getElementById('custom-rest-modal').classList.remove('hidden');
+            document.getElementById('custom-rest-seconds-input').focus();
+        }
+
+        function closeCustomRestModal() {
+            document.getElementById('custom-rest-modal').classList.add('hidden');
+        }
+
+        function startCustomRestFromModal() {
+            const sec = parseInt(document.getElementById('custom-rest-seconds-input').value, 10) || 90;
+            closeCustomRestModal();
+            startRestTimer(Math.max(5, Math.min(3600, sec)));
         }
 
         function startRestTimer(seconds) {
