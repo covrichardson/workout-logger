@@ -787,7 +787,7 @@
             if (!isoDateStr) return '';
             const parts = String(isoDateStr).split('-');
             if (parts.length === 3 && parts[0].length === 4) {
-                return `${parts[2]}:${parts[1]}:${parts[0]}`;
+                return `${parts[2]}/${parts[1]}/${parts[0]}`;
             }
             return isoDateStr;
         }
