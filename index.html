@@ -245,6 +245,11 @@
             border-color: rgb(var(--accent-rgb)) !important;
             box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.35) !important;
         }
+        .keypad-active-row {
+            border-color: rgb(var(--accent-rgb)) !important;
+            background-color: rgba(var(--accent-rgb), 0.14) !important;
+            box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.32), 0 8px 20px -6px rgba(var(--accent-rgb), 0.25) !important;
+        }
 
         /* Hide number input spinners */
         input[type="number"]::-webkit-inner-spin-button,
@@ -789,8 +794,8 @@
             <!-- Header Context Bar -->
             <div class="flex items-center justify-between gap-2 px-1">
                 <div class="min-w-0">
-                    <div id="gym-keypad-ex-title" class="text-[11px] font-extrabold text-white truncate">Flat Barbell Bench Press</div>
-                    <div id="gym-keypad-field-label" class="text-[10px] font-mono font-bold text-emerald-400">Set 1 • Weight (kg)</div>
+                    <div id="gym-keypad-ex-title" class="text-sm sm:text-base font-extrabold text-white leading-tight truncate">Flat Barbell Bench Press</div>
+                    <div id="gym-keypad-field-label" class="text-xs sm:text-sm font-mono font-extrabold text-emerald-400 leading-tight mt-0.5">Set 1 • Weight (kg)</div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                     <button type="button" id="gym-keypad-dec-btn" onclick="stepGymKeypadValue(-1)" class="h-8 px-2.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder font-mono font-extrabold text-xs text-slate-200">−2.5</button>
@@ -1474,7 +1479,9 @@
                     dumbbellMode: found.dumbbellMode === 'single' ? 'single' : 'both',
                     isBarbell: Boolean(found.isBarbell),
                     barType: found.barType || 'Olympic Bar',
-                    barWeight: parseFloat(found.barWeight) || 0
+                    barWeight: parseFloat(found.barWeight) || 0,
+                    barPlateMode: found.barPlateMode === 'per_side' ? 'per_side' : 'total',
+                    cue: found.cue || ''
                 };
             }
             return {
@@ -1489,6 +1496,7 @@
                 isBarbell: false,
                 barType: 'Olympic Bar',
                 barWeight: 0,
+                barPlateMode: 'total',
                 cue: ''
             };
         }
@@ -1579,6 +1587,7 @@
             const isBarbell = !isDumbbell && Boolean(meta.isBarbell);
             const barType = meta.barType || 'Olympic Bar';
             const barWeightKg = isBarbell ? (parseFloat(meta.barWeight) || 0) : 0;
+            const barPlateMode = isBarbell && meta.barPlateMode === 'per_side' ? 'per_side' : 'total';
             const useMachine = !isDumbbell && !isBarbell && Boolean(meta.hasMachineWeight || (prev && prev.machineWeight > 0));
             const machineKg = useMachine ? (meta.machineWeight || (prev ? prev.machineWeight : 0) || 0) : 0;
             const count = prev && prev.sets.length > 0 ? prev.sets.length : defaultSetCount;
@@ -1591,7 +1600,8 @@
                     if (prevSet.addedWeight !== undefined) {
                         initWeight = prevSet.addedWeight;
                     } else if (isBarbell && barWeightKg > 0) {
-                        initWeight = Math.max(0, (parseFloat(prevSet.weight) || 0) - barWeightKg);
+                        const rawPlates = Math.max(0, (parseFloat(prevSet.weight) || 0) - barWeightKg);
+                        initWeight = barPlateMode === 'per_side' ? Math.round((rawPlates / 2) * 100) / 100 : rawPlates;
                     } else if (useMachine && machineKg > 0) {
                         initWeight = Math.max(0, (parseFloat(prevSet.weight) || 0) - machineKg);
                     } else if (dbMultiplier === 2) {
@@ -1619,6 +1629,7 @@
                 isBarbell,
                 barType,
                 barWeight: barWeightKg,
+                barPlateMode,
                 cue: meta.cue || '',
                 linkedToNext: false,
                 collapsed: false,
@@ -1634,7 +1645,8 @@
             }
             if (ex.isBarbell) {
                 const barW = parseFloat(ex.barWeight) || 0;
-                return Math.round((entered + barW) * 100) / 100;
+                const platesTotal = ex.barPlateMode === 'per_side' ? (entered * 2) : entered;
+                return Math.round((platesTotal + barW) * 100) / 100;
             }
             const base = ex.hasMachineWeight ? (parseFloat(ex.machineWeight) || 0) : 0;
             return Math.round((entered + base) * 100) / 100;
@@ -1715,6 +1727,7 @@
                     const isBothArmsDb = isDumbbellEx && ex.dumbbellMode !== 'single';
                     const isBarbellEx = Boolean(ex.isBarbell);
                     const barWeightKg = isBarbellEx ? (parseFloat(ex.barWeight) || 0) : 0;
+                    const isBarPerSide = isBarbellEx && ex.barPlateMode === 'per_side';
                     const activeCue = ex.cue !== undefined ? ex.cue : (meta.cue || '');
                     const showPlateBtn = isBarbellOrPlateMovement(ex.name);
                     const canLinkNext = exIdx < activeWorkout.exercises.length - 1;
@@ -1774,6 +1787,7 @@
                         const isWeightFocused = gymKeypadState && gymKeypadState.exIdx === exIdx && gymKeypadState.setIdx === setIdx && gymKeypadState.field === 'weight';
                         const isRepsFocused = gymKeypadState && gymKeypadState.exIdx === exIdx && gymKeypadState.setIdx === setIdx && gymKeypadState.field === 'reps';
                         const isRpeFocused = gymKeypadState && gymKeypadState.exIdx === exIdx && gymKeypadState.setIdx === setIdx && gymKeypadState.field === 'rpe';
+                        const isRowFocused = isWeightFocused || isRepsFocused || isRpeFocused;
 
                         const tagBadgeClass = setTag === 'W'
                             ? 'bg-sky-500/20 border-sky-500/50 text-sky-400'
@@ -1784,12 +1798,12 @@
                                     : (s.done ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400' : 'bg-obsidian border-slateborder text-slate-400')));
 
                         const weightDisplay = s.weight !== '' ? s.weight : '';
-                        const weightPlaceholder = isDumbbellEx ? 'each db' : (isBarbellEx ? 'plates' : (ex.hasMachineWeight ? 'added' : 'kg'));
+                        const weightPlaceholder = isDumbbellEx ? 'each db' : (isBarbellEx ? (isBarPerSide ? 'per side' : 'plates') : (ex.hasMachineWeight ? 'added' : 'kg'));
                         const repsDisplay = s.reps !== '' ? s.reps : '';
                         const rpeDisplay = s.rpe !== '' && s.rpe !== undefined ? s.rpe : '';
 
                         return `
-                            <div data-set-row="${exIdx}-${setIdx}" class="set-row-box p-2 rounded-xl border transition ${s.done ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-slatecard/60 border-slateborder'} ${isJustChecked ? 'animate-set-flash' : ''} ${isJustAdded ? 'animate-set-enter' : ''}">
+                            <div data-set-row="${exIdx}-${setIdx}" class="set-row-box p-2 rounded-xl border transition ${isRowFocused ? 'keypad-active-row' : (s.done ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-slatecard/60 border-slateborder')} ${isJustChecked ? 'animate-set-flash' : ''} ${isJustAdded ? 'animate-set-enter' : ''}">
                                 <div class="grid ${showRpeColumn ? 'grid-cols-12' : 'grid-cols-11'} gap-1.5 items-center">
                                     <div class="col-span-1 flex flex-col items-center justify-center">
                                         <button type="button" onclick="cycleSetTag(${exIdx}, ${setIdx})" title="Tap to cycle set tag: Normal → Warm-up (W) → Drop Set (D) → Failure (F)"
@@ -1812,7 +1826,7 @@
                                             <div class="text-[10px] font-mono text-center text-emerald-400 font-bold">Total: ${effectiveW} kg</div>
                                         ` : ''}
                                         ${isBarbellEx && barWeightKg > 0 && s.weight !== '' ? `
-                                            <div class="text-[10px] font-mono text-center text-emerald-400 font-bold">Total (+${barWeightKg}kg bar): ${effectiveW} kg</div>
+                                            <div class="text-[10px] font-mono text-center text-emerald-400 font-bold">${isBarPerSide ? `Total (×2 + ${barWeightKg}kg bar): ${effectiveW} kg` : `Total (+${barWeightKg}kg bar): ${effectiveW} kg`}</div>
                                         ` : ''}
                                         ${isBothArmsDb && s.weight !== '' ? `
                                             <div class="text-[10px] font-mono text-center text-emerald-400 font-bold">Total (×2): ${effectiveW} kg</div>
@@ -1948,7 +1962,7 @@
                                 <div class="exercise-card-body space-y-3 ${isCollapsed ? 'hidden' : ''}">
                                     ${isBarbellEx && barWeightKg > 0 ? `
                                         <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30">
-                                            <span class="text-[11px] font-bold text-slate-300">${escapeHtml(ex.barType || 'Barbell')}</span>
+                                            <span class="text-[11px] font-bold text-slate-300">${escapeHtml(ex.barType || 'Barbell')}${isBarPerSide ? ' • Per Side' : ''}</span>
                                             <span class="text-xs font-mono font-extrabold text-emerald-400">Bar: ${barWeightKg} kg</span>
                                         </div>
                                     ` : ''}
@@ -1982,7 +1996,7 @@
 
                                     <div class="grid ${showRpeColumn ? 'grid-cols-12' : 'grid-cols-11'} gap-1.5 px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                                         <div class="col-span-1 text-center">Set</div>
-                                        <div class="col-span-4 text-center">${isDumbbellEx ? (isBothArmsDb ? '1 DB (kg) ×2' : '1 DB (kg)') : (isBarbellEx ? `Plates (+${barWeightKg}kg)` : (ex.hasMachineWeight ? 'Added (kg)' : 'Load (kg)'))}</div>
+                                        <div class="col-span-4 text-center">${isDumbbellEx ? (isBothArmsDb ? '1 DB (kg) ×2' : '1 DB (kg)') : (isBarbellEx ? (isBarPerSide ? `Side ×2 (+${barWeightKg}kg)` : `Plates (+${barWeightKg}kg)`) : (ex.hasMachineWeight ? 'Added (kg)' : 'Load (kg)'))}</div>
                                         <div class="col-span-3 text-center">Reps</div>
                                         ${showRpeColumn ? '<div class="col-span-2 text-center">RPE</div>' : ''}
                                         <div class="${showRpeColumn ? 'col-span-2' : 'col-span-3'} text-right pr-2">Done</div>
@@ -2208,17 +2222,23 @@
             updateGymKeypadHeaderUI();
             renderActiveWorkout();
 
-            requestAnimationFrame(() => {
+            const centerActiveSetRow = () => {
                 const rowEl = document.querySelector(`[data-set-row="${exIdx}-${setIdx}"]`);
-                if (rowEl) {
-                    const rect = rowEl.getBoundingClientRect();
-                    const keypadTop = drawer.getBoundingClientRect().top;
-                    if (rect.bottom > keypadTop - 16 || rect.top < 72) {
-                        const targetCenter = (72 + keypadTop) / 2;
-                        const delta = (rect.top + rect.height / 2) - targetCenter;
-                        window.scrollBy({ top: delta, behavior: 'smooth' });
-                    }
+                if (!rowEl) return;
+                const rect = rowEl.getBoundingClientRect();
+                const headerBottom = document.querySelector('header')?.getBoundingClientRect().bottom || 64;
+                const keypadTop = drawer.getBoundingClientRect().top || (window.innerHeight - 280);
+                const visibleMidY = (headerBottom + keypadTop) / 2;
+                const rowMidY = rect.top + rect.height / 2;
+                const delta = rowMidY - visibleMidY;
+                if (Math.abs(delta) > 6) {
+                    window.scrollBy({ top: delta, behavior: 'smooth' });
                 }
+            };
+
+            requestAnimationFrame(() => {
+                centerActiveSetRow();
+                setTimeout(centerActiveSetRow, 180);
             });
         }
 
@@ -2253,7 +2273,7 @@
             if (exTitleEl) exTitleEl.textContent = ex.name;
             if (fieldLabelEl) {
                 const labelName = field === 'weight'
-                    ? (ex.isDumbbell ? '1 Dumbbell (kg)' : (ex.isBarbell ? 'Plates (kg)' : 'Weight (kg)'))
+                    ? (ex.isDumbbell ? '1 Dumbbell (kg)' : (ex.isBarbell ? (ex.barPlateMode === 'per_side' ? 'Weight Per Side (kg)' : 'Total Plates (kg)') : 'Weight (kg)'))
                     : (field === 'rpe' ? 'RPE (1–10)' : 'Reps');
                 fieldLabelEl.textContent = `Set ${setIdx + 1} • ${labelName}`;
             }
@@ -4269,7 +4289,7 @@
                         ? ` • Dumbbell (${item.dumbbellMode === 'single' ? 'Single Arm' : 'Both Arms ×2'})`
                         : '';
                     const barLabel = !item.isDumbbell && item.isBarbell
-                        ? ` • ${escapeHtml(item.barType || 'Barbell')} (${parseFloat(item.barWeight) || 0}kg)`
+                        ? ` • ${escapeHtml(item.barType || 'Barbell')} (${parseFloat(item.barWeight) || 0}kg${item.barPlateMode === 'per_side' ? ', Per Side' : ', Total Plates'})`
                         : '';
                     return `
                     <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slatecard/60 border border-slateborder">
@@ -4527,16 +4547,28 @@
                             </div>
                             <input type="checkbox" id="lib-ex-is-barbell" onchange="toggleLibraryEquipmentOptions('new', 'barbell')" class="w-4 h-4 accent-emerald-500 rounded">
                         </label>
-                        <div id="lib-ex-barbell-mode-wrap" class="hidden grid grid-cols-3 gap-2 pt-1">
-                            <div class="col-span-2">
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Bar Type</label>
-                                <select id="new-lib-ex-bar-type" onchange="onBarTypePresetChange('new')" class="w-full h-9 px-2.5 rounded-lg bg-obsidian border border-slateborder text-xs font-bold text-white">
-                                    ${buildBarTypeOptionsHtml('Olympic Bar')}
-                                </select>
+                        <div id="lib-ex-barbell-mode-wrap" class="hidden space-y-2 pt-1">
+                            <div class="grid grid-cols-3 gap-2">
+                                <div class="col-span-2">
+                                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Bar Type</label>
+                                    <select id="new-lib-ex-bar-type" onchange="onBarTypePresetChange('new')" class="w-full h-9 px-2.5 rounded-lg bg-obsidian border border-slateborder text-xs font-bold text-white">
+                                        ${buildBarTypeOptionsHtml('Olympic Bar')}
+                                    </select>
+                                </div>
+                                <div class="col-span-1">
+                                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Bar (kg)</label>
+                                    <input type="number" id="new-lib-ex-bar-weight" value="20" step="0.5" min="0" class="w-full h-9 px-2 rounded-lg bg-obsidian border border-slateborder font-mono font-bold text-xs text-center text-white">
+                                </div>
                             </div>
-                            <div class="col-span-1">
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Bar (kg)</label>
-                                <input type="number" id="new-lib-ex-bar-weight" value="20" step="0.5" min="0" class="w-full h-9 px-2 rounded-lg bg-obsidian border border-slateborder font-mono font-bold text-xs text-center text-white">
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="flex items-center justify-center gap-1.5 p-2 rounded-lg bg-obsidian border border-slateborder text-xs font-bold text-slate-200 cursor-pointer">
+                                    <input type="radio" name="lib-ex-bar-plate-mode" value="total" checked class="accent-emerald-500">
+                                    <span>Total Plates</span>
+                                </label>
+                                <label class="flex items-center justify-center gap-1.5 p-2 rounded-lg bg-obsidian border border-slateborder text-xs font-bold text-slate-200 cursor-pointer">
+                                    <input type="radio" name="lib-ex-bar-plate-mode" value="per_side" class="accent-emerald-500">
+                                    <span>Per Side (×2)</span>
+                                </label>
                             </div>
                         </div>
                     </div>
@@ -4582,6 +4614,8 @@
             const isBarbell = !isDumbbell && Boolean(document.getElementById('lib-ex-is-barbell')?.checked);
             const barType = document.getElementById('new-lib-ex-bar-type')?.value || 'Olympic Bar';
             const barWeight = isBarbell ? (parseFloat(document.getElementById('new-lib-ex-bar-weight')?.value) || 0) : 0;
+            const selectedBarPlateMode = document.querySelector('input[name="lib-ex-bar-plate-mode"]:checked')?.value;
+            const barPlateMode = isBarbell ? (selectedBarPlateMode === 'per_side' ? 'per_side' : 'total') : 'total';
             const hasMachineWeight = !isDumbbell && !isBarbell && Boolean(document.getElementById('lib-ex-has-machine')?.checked);
             const machineWeight = hasMachineWeight ? (parseFloat(document.getElementById('lib-ex-machine-kg')?.value) || 0) : 0;
             if (!name) return;
@@ -4597,6 +4631,7 @@
                 isBarbell,
                 barType,
                 barWeight,
+                barPlateMode,
                 cue: ''
             });
             saveLibraryToStorage();
@@ -4619,6 +4654,7 @@
             const isBar = !isDb && Boolean(item.isBarbell);
             const barType = item.barType || 'Olympic Bar';
             const barWeight = item.barWeight !== undefined && item.barWeight !== '' ? item.barWeight : 20;
+            const isBarPerSide = item.barPlateMode === 'per_side';
             const hasMachine = !isDb && !isBar && Boolean(item.hasMachineWeight);
             const machineKg = hasMachine && item.machineWeight ? item.machineWeight : '';
 
@@ -4656,16 +4692,28 @@
                             </div>
                             <input type="checkbox" id="edit-lib-ex-is-barbell" ${isBar ? 'checked' : ''} onchange="toggleLibraryEquipmentOptions('edit', 'barbell')" class="w-4 h-4 accent-emerald-500 rounded">
                         </label>
-                        <div id="edit-lib-ex-barbell-mode-wrap" class="${isBar ? '' : 'hidden'} grid grid-cols-3 gap-2 pt-1">
-                            <div class="col-span-2">
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Bar Type</label>
-                                <select id="edit-lib-ex-bar-type" onchange="onBarTypePresetChange('edit')" class="w-full h-9 px-2.5 rounded-lg bg-obsidian border border-slateborder text-xs font-bold text-white">
-                                    ${buildBarTypeOptionsHtml(barType)}
-                                </select>
+                        <div id="edit-lib-ex-barbell-mode-wrap" class="${isBar ? '' : 'hidden'} space-y-2 pt-1">
+                            <div class="grid grid-cols-3 gap-2">
+                                <div class="col-span-2">
+                                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Bar Type</label>
+                                    <select id="edit-lib-ex-bar-type" onchange="onBarTypePresetChange('edit')" class="w-full h-9 px-2.5 rounded-lg bg-obsidian border border-slateborder text-xs font-bold text-white">
+                                        ${buildBarTypeOptionsHtml(barType)}
+                                    </select>
+                                </div>
+                                <div class="col-span-1">
+                                    <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Bar (kg)</label>
+                                    <input type="number" id="edit-lib-ex-bar-weight" value="${barWeight}" step="0.5" min="0" class="w-full h-9 px-2 rounded-lg bg-obsidian border border-slateborder font-mono font-bold text-xs text-center text-white">
+                                </div>
                             </div>
-                            <div class="col-span-1">
-                                <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Bar (kg)</label>
-                                <input type="number" id="edit-lib-ex-bar-weight" value="${barWeight}" step="0.5" min="0" class="w-full h-9 px-2 rounded-lg bg-obsidian border border-slateborder font-mono font-bold text-xs text-center text-white">
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="flex items-center justify-center gap-1.5 p-2 rounded-lg bg-obsidian border border-slateborder text-xs font-bold text-slate-200 cursor-pointer">
+                                    <input type="radio" name="edit-lib-ex-bar-plate-mode" value="total" ${!isBarPerSide ? 'checked' : ''} class="accent-emerald-500">
+                                    <span>Total Plates</span>
+                                </label>
+                                <label class="flex items-center justify-center gap-1.5 p-2 rounded-lg bg-obsidian border border-slateborder text-xs font-bold text-slate-200 cursor-pointer">
+                                    <input type="radio" name="edit-lib-ex-bar-plate-mode" value="per_side" ${isBarPerSide ? 'checked' : ''} class="accent-emerald-500">
+                                    <span>Per Side (×2)</span>
+                                </label>
                             </div>
                         </div>
                     </div>
@@ -4699,6 +4747,8 @@
             const isBarbell = !isDumbbell && Boolean(document.getElementById('edit-lib-ex-is-barbell')?.checked);
             const barType = document.getElementById('edit-lib-ex-bar-type')?.value || 'Olympic Bar';
             const barWeight = isBarbell ? (parseFloat(document.getElementById('edit-lib-ex-bar-weight')?.value) || 0) : 0;
+            const selectedBarPlateMode = document.querySelector('input[name="edit-lib-ex-bar-plate-mode"]:checked')?.value;
+            const barPlateMode = isBarbell ? (selectedBarPlateMode === 'per_side' ? 'per_side' : 'total') : 'total';
             const hasMachineWeight = !isDumbbell && !isBarbell && Boolean(document.getElementById('edit-lib-ex-has-machine')?.checked);
             const machineWeight = hasMachineWeight ? (parseFloat(document.getElementById('edit-lib-ex-machine-kg')?.value) || 0) : 0;
 
@@ -4711,6 +4761,7 @@
                 isBarbell,
                 barType,
                 barWeight,
+                barPlateMode,
                 hasMachineWeight,
                 machineWeight
             };
@@ -4732,6 +4783,7 @@
                         ex.isBarbell = isBarbell;
                         ex.barType = barType;
                         ex.barWeight = barWeight;
+                        ex.barPlateMode = barPlateMode;
                         ex.hasMachineWeight = hasMachineWeight;
                         ex.machineWeight = hasMachineWeight ? machineWeight : '';
                     }
