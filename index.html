@@ -2301,8 +2301,56 @@
 
             const showRpe = Boolean(userSettings.showRpe);
             const isLastField = (field === 'reps' && !showRpe) || field === 'rpe';
-            if (nextLabel) nextLabel.textContent = isLastField ? 'Done' : 'Next';
-            if (nextIcon) nextIcon.textContent = isLastField ? '✓' : '→';
+            const ssGroups = computeSupersetGroups(activeWorkout.exercises);
+            const currentSsGroup = ssGroups[exIdx];
+            const hasLinkedNextSet = Boolean(currentSsGroup && findNextSupersetSetTarget(exIdx, setIdx, ssGroups));
+
+            if (nextLabel) nextLabel.textContent = isLastField ? (hasLinkedNextSet ? 'Next Lift' : 'Done') : 'Next';
+            if (nextIcon) nextIcon.textContent = isLastField ? (hasLinkedNextSet ? '⇄' : '✓') : '→';
+        }
+
+        function findNextSupersetSetTarget(exIdx, setIdx, ssGroups) {
+            if (!activeWorkout) return null;
+            const groups = ssGroups || computeSupersetGroups(activeWorkout.exercises);
+            const grp = groups[exIdx];
+            if (!grp) return null;
+
+            const startIdx = exIdx - (grp.position - 1);
+            const endIdx = startIdx + grp.total - 1;
+
+            // 1. Check subsequent exercises in the same superset for the same set index (if incomplete)
+            for (let mIdx = exIdx + 1; mIdx <= endIdx; mIdx++) {
+                const targetEx = activeWorkout.exercises[mIdx];
+                if (targetEx && targetEx.sets[setIdx] && !targetEx.sets[setIdx].done) {
+                    return { exIdx: mIdx, setIdx };
+                }
+            }
+
+            // 2. Wrap back to the start of the superset for the next set index (setIdx + 1)
+            const nextSetIdx = setIdx + 1;
+            for (let mIdx = startIdx; mIdx <= endIdx; mIdx++) {
+                const targetEx = activeWorkout.exercises[mIdx];
+                if (targetEx && targetEx.sets[nextSetIdx] && !targetEx.sets[nextSetIdx].done) {
+                    return { exIdx: mIdx, setIdx: nextSetIdx };
+                }
+            }
+
+            // 3. Fallback: first incomplete set anywhere in this superset group (excluding current set)
+            for (let s = 0; s < 20; s++) {
+                let anyExists = false;
+                for (let mIdx = startIdx; mIdx <= endIdx; mIdx++) {
+                    const targetEx = activeWorkout.exercises[mIdx];
+                    if (targetEx && targetEx.sets[s]) {
+                        anyExists = true;
+                        if (!(mIdx === exIdx && s === setIdx) && !targetEx.sets[s].done) {
+                            return { exIdx: mIdx, setIdx: s };
+                        }
+                    }
+                }
+                if (!anyExists) break;
+            }
+
+            return null;
         }
 
         function commitGymKeypadBuffer() {
@@ -2412,9 +2460,20 @@
                 openGymKeypad(exIdx, setIdx, 'rpe');
             } else {
                 const setObj = activeWorkout.exercises[exIdx]?.sets[setIdx];
-                closeGymKeypad();
+                const nextSsTarget = findNextSupersetSetTarget(exIdx, setIdx);
+
                 if (setObj && !setObj.done && (parseInt(setObj.reps, 10) || 0) > 0) {
-                    toggleSetDone(exIdx, setIdx);
+                    toggleSetDone(exIdx, setIdx, Boolean(nextSsTarget));
+                }
+
+                if (nextSsTarget && activeWorkout?.exercises[nextSsTarget.exIdx]) {
+                    if (activeWorkout.exercises[nextSsTarget.exIdx].collapsed) {
+                        activeWorkout.exercises[nextSsTarget.exIdx].collapsed = false;
+                        saveActiveWorkoutToStorage();
+                    }
+                    openGymKeypad(nextSsTarget.exIdx, nextSsTarget.setIdx, 'weight');
+                } else {
+                    closeGymKeypad();
                 }
             }
         }
@@ -2511,7 +2570,7 @@
             closeModal();
         }
 
-        function toggleSetDone(exIdx, setIdx) {
+        function toggleSetDone(exIdx, setIdx, skipAutoScroll = false) {
             const ex = activeWorkout?.exercises[exIdx];
             if (!ex || !ex.sets[setIdx]) return;
             const setObj = ex.sets[setIdx];
@@ -2553,7 +2612,7 @@
             renderActiveWorkout();
 
             // 4. Auto-scroll smoothly to the next unfinished exercise card when a lift completes
-            if (autoCollapsedJustNow && activeWorkout) {
+            if (autoCollapsedJustNow && activeWorkout && !skipAutoScroll) {
                 const nextUnfinishedIdx = activeWorkout.exercises.findIndex((item, idx) =>
                     idx !== exIdx && Array.isArray(item.sets) && item.sets.some(s => !s.done)
                 );
