@@ -298,11 +298,19 @@
                 </h1>
             </div>
 
-            <!-- Right Controls: Install App + Locked Session Timer -->
+            <!-- Right Controls: Install App + Rest Timer Pill + Locked Session Timer -->
             <div class="flex items-center gap-1.5 shrink-0">
                 <button id="header-install-btn" type="button" onclick="triggerPWAInstall()" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/50 text-emerald-300 text-xs font-extrabold transition">
                     Install
                 </button>
+
+                <!-- Automatic Rest Timer Pill -->
+                <div id="header-rest-timer-wrap" class="hidden flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-500/15 border border-amber-500/50">
+                    <span class="text-[10px] font-extrabold text-amber-400">REST</span>
+                    <span id="header-rest-countdown" class="font-mono font-extrabold text-xs text-amber-300">01:30</span>
+                    <button type="button" onclick="adjustActiveRestTimer(30)" class="px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 font-mono text-[10px] font-extrabold text-amber-200">+30s</button>
+                    <button type="button" onclick="stopActiveRestTimer()" class="px-1 py-0.5 rounded text-[10px] font-extrabold text-slate-400 hover:text-white" title="Skip Rest">✕</button>
+                </div>
 
                 <!-- Locked Active Session Timer Badge -->
                 <div id="header-session-timer-wrap" class="hidden flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/40">
@@ -927,6 +935,7 @@
             paletteId: 'cobalt',
             vibrateEnabled: true,
             defaultWeightStep: 2.5,
+            defaultRestSeconds: 90,
             oneRmFormula: 'epley',
             showRpe: false,
             prToasts: true,
@@ -1032,6 +1041,9 @@
         let selectedSetupSplitId = 'chest-tris';
         let selectedSetupDate = '';
         let activeDurationInterval = null;
+        let restTimerRemainingSec = 0;
+        let restTimerInterval = null;
+        let lastCompletedReceiptText = '';
         const DEFAULT_PAGE_TITLE = "Sambo's Slambo — Progressive Overload Logger";
         let deferredInstallPrompt = null;
         let wakeLockSentinel = null;
@@ -2171,6 +2183,99 @@
             renderActiveWorkout();
         }
 
+        function getOverloadTargetForExercise(exName) {
+            const last = findLastSessionForExercise(exName);
+            if (!last || !Array.isArray(last.exercise.sets) || last.exercise.sets.length === 0) return null;
+            const meta = getExerciseMeta(exName);
+            const step = Number(meta.step || userSettings.defaultWeightStep || 2.5);
+            const firstSet = last.exercise.sets[0];
+            const prevW = parseFloat(firstSet.weight);
+            const prevR = parseInt(firstSet.reps, 10);
+            if (isNaN(prevW) || isNaN(prevR) || prevR <= 0) return null;
+
+            const targetReps = prevR + 1;
+            const targetWeight = Math.round((prevW + step) * 100) / 100;
+            return {
+                prevW,
+                prevR,
+                targetReps,
+                targetWeight,
+                step,
+                label: `${prevW}kg × ${targetReps} (+1 rep) or ${targetWeight}kg × ${prevR} (+${step}kg)`
+            };
+        }
+
+        function applyOverloadTargetToExercise(exIdx, mode) {
+            if (!activeWorkout || !activeWorkout.exercises[exIdx]) return;
+            const ex = activeWorkout.exercises[exIdx];
+            const target = getOverloadTargetForExercise(ex.name);
+            if (!target) return;
+
+            ex.sets.forEach((s, idx) => {
+                if (idx === 0 || s.weight === '' || s.reps === '') {
+                    s.weight = mode === 'weight' ? target.targetWeight : target.prevW;
+                    s.reps = mode === 'weight' ? target.prevR : target.targetReps;
+                }
+            });
+            triggerHaptic(16);
+            saveActiveWorkoutToStorage();
+            renderActiveWorkout();
+        }
+
+        function startActiveRestTimer(customSeconds = null) {
+            const duration = customSeconds !== null ? customSeconds : Number(userSettings.defaultRestSeconds ?? 90);
+            if (!duration || duration <= 0) return;
+
+            if (restTimerInterval) clearInterval(restTimerInterval);
+            restTimerRemainingSec = duration;
+
+            const wrap = document.getElementById('header-rest-timer-wrap');
+            const label = document.getElementById('header-rest-countdown');
+            const renderClock = () => {
+                if (!label) return;
+                const m = Math.floor(restTimerRemainingSec / 60);
+                const s = restTimerRemainingSec % 60;
+                label.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            };
+
+            if (wrap) wrap.classList.remove('hidden');
+            renderClock();
+
+            restTimerInterval = setInterval(() => {
+                restTimerRemainingSec--;
+                if (restTimerRemainingSec <= 0) {
+                    stopActiveRestTimer();
+                    triggerHaptic([60, 50, 60, 50, 90]);
+                } else {
+                    renderClock();
+                }
+            }, 1000);
+        }
+
+        function adjustActiveRestTimer(deltaSec) {
+            if (restTimerRemainingSec <= 0) {
+                startActiveRestTimer(Math.max(15, deltaSec));
+                return;
+            }
+            restTimerRemainingSec = Math.max(5, restTimerRemainingSec + deltaSec);
+            const label = document.getElementById('header-rest-countdown');
+            if (label) {
+                const m = Math.floor(restTimerRemainingSec / 60);
+                const s = restTimerRemainingSec % 60;
+                label.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+            }
+            triggerHaptic(10);
+        }
+
+        function stopActiveRestTimer() {
+            if (restTimerInterval) {
+                clearInterval(restTimerInterval);
+                restTimerInterval = null;
+            }
+            restTimerRemainingSec = 0;
+            document.getElementById('header-rest-timer-wrap')?.classList.add('hidden');
+        }
+
         function toggleLinkWithNextExercise(exIdx) {
             if (!activeWorkout || !activeWorkout.exercises[exIdx] || !activeWorkout.exercises[exIdx + 1]) return;
             const curr = activeWorkout.exercises[exIdx];
@@ -2216,6 +2321,17 @@
                 lastCheckedSetKey = `${exIdx}-${setIdx}`;
                 triggerHaptic([18, 30, 24]);
 
+                // Trigger automatic rest timer (for supersets, start when the final exercise in the group finishes that round)
+                let shouldStartRest = true;
+                if (ex.supersetGroup && activeWorkout) {
+                    const groupExercises = activeWorkout.exercises.filter(item => item.supersetGroup === ex.supersetGroup);
+                    const isLastInSuperset = groupExercises.length > 1 && groupExercises[groupExercises.length - 1] === ex;
+                    if (!isLastInSuperset) shouldStartRest = false;
+                }
+                if (shouldStartRest) {
+                    startActiveRestTimer();
+                }
+
                 const records = getAllTimeExerciseRecords(ex.name);
                 const effW = getEffectiveSetLoad(ex.name, set.weight);
                 const reps = Number(set.reps) || 0;
@@ -2224,10 +2340,26 @@
                     showToast(`★ NEW PR on ${ex.name}! (${effW} kg × ${reps})`);
                     launchCelebrationParticles();
                 }
+
+                // Automatically minimize exercise when all sets are complete
+                if (Array.isArray(ex.sets) && ex.sets.length > 0 && ex.sets.every(s => s.done)) {
+                    ex.collapsed = true;
+                    if (gymKeypadState && gymKeypadState.exIdx === exIdx) {
+                        closeGymKeypad();
+                    }
+                }
             } else {
                 triggerHaptic(10);
             }
 
+            saveActiveWorkoutToStorage();
+            renderActiveWorkout();
+        }
+
+        function toggleExerciseCollapsed(exIdx) {
+            if (!activeWorkout || !activeWorkout.exercises[exIdx]) return;
+            activeWorkout.exercises[exIdx].collapsed = !activeWorkout.exercises[exIdx].collapsed;
+            triggerHaptic(10);
             saveActiveWorkoutToStorage();
             renderActiveWorkout();
         }
@@ -2297,9 +2429,12 @@
                     ? `Last (${formatDisplayDate(last.session.date)}): ${last.exercise.sets.map(s => `${s.weight || 0}×${s.reps || 0}`).join(', ')}`
                     : 'No previous session logged';
 
+                const overloadTarget = getOverloadTargetForExercise(ex.name);
                 const modeSubtitle = getExerciseInputModeLabel(ex.name);
 
                 const isLinkedNext = Boolean(ex.supersetGroup && activeWorkout.exercises[exIdx + 1]?.supersetGroup === ex.supersetGroup);
+                const isExerciseAllDone = Array.isArray(ex.sets) && ex.sets.length > 0 && ex.sets.every(s => s.done);
+                const doneSetsCount = (ex.sets || []).filter(s => s.done).length;
 
                 const setsHtml = (ex.sets || []).map((s, setIdx) => {
                     const setKey = `${exIdx}-${setIdx}`;
@@ -2359,19 +2494,31 @@
                         <div data-swipe-swap-hint="true" style="opacity: 0;" class="pointer-events-none absolute inset-0 ${insideSupersetGroup ? 'rounded-xl' : 'rounded-2xl'} bg-sky-500/20 border border-sky-500/50 flex items-center justify-start px-5 text-xs font-extrabold text-sky-300 transition-opacity">
                             <span>⇄ Swap Lift</span>
                         </div>
-                        <div data-exercise-card="true" class="relative ${insideSupersetGroup ? 'bg-slatepanel p-3.5' : 'bg-slatepanel border border-slateborder rounded-2xl p-3.5 shadow'} space-y-2.5">
+                        <div data-exercise-card="true" class="relative ${insideSupersetGroup ? (isExerciseAllDone ? 'bg-slatepanel p-3.5 rounded-xl border-2 border-green-500' : 'bg-slatepanel p-3.5') : (isExerciseAllDone ? 'bg-slatepanel border-2 border-green-500 rounded-2xl p-3.5 shadow' : 'bg-slatepanel border border-slateborder rounded-2xl p-3.5 shadow')} space-y-2.5">
                             <div class="flex items-start justify-between gap-2">
-                                <div class="flex items-start gap-2 min-w-0">
+                                <div class="flex items-start gap-2 min-w-0 flex-1">
                                     <button type="button" onpointerdown="startExerciseDragImmediately(event, ${exIdx})" style="touch-action: none;" class="mt-0.5 px-2.5 py-2 rounded-lg bg-slatecard border border-slateborder text-slate-400 cursor-grab active:cursor-grabbing text-xs select-none shrink-0" title="Drag to reorder">☰</button>
-                                    <div class="min-w-0">
+                                    <div onclick="toggleExerciseCollapsed(${exIdx})" class="min-w-0 flex-1 cursor-pointer select-none">
                                         <div class="flex items-center gap-1.5 flex-wrap">
                                             <h3 class="text-sm sm:text-base font-extrabold text-white truncate">${escapeHtml(ex.name)}</h3>
+                                            ${isExerciseAllDone ? `<span class="px-2 py-0.5 rounded-md bg-green-500/20 border border-green-500/50 text-[10px] font-mono font-extrabold text-green-400">✓ ${doneSetsCount}/${ex.sets.length} Done</span>` : ''}
                                         </div>
                                         ${modeSubtitle ? `<div class="text-[10px] font-mono font-bold text-emerald-400 mt-0.5">${escapeHtml(modeSubtitle)}</div>` : ''}
                                         <div class="text-[11px] font-mono text-slate-400 mt-0.5 truncate">${escapeHtml(prevSummary)}</div>
+                                        ${!ex.collapsed && overloadTarget ? `
+                                            <div onclick="event.stopPropagation()" class="flex items-center gap-1.5 flex-wrap mt-1">
+                                                <button type="button" onclick="applyOverloadTargetToExercise(${exIdx}, 'reps')" class="px-2 py-0.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-mono font-extrabold text-emerald-400 transition" title="Tap to apply +1 rep target">
+                                                    🎯 ${overloadTarget.prevW}kg×${overloadTarget.targetReps}
+                                                </button>
+                                                <button type="button" onclick="applyOverloadTargetToExercise(${exIdx}, 'weight')" class="px-2 py-0.5 rounded-md bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-[10px] font-mono font-extrabold text-sky-400 transition" title="Tap to apply +${overloadTarget.step}kg target">
+                                                    +${overloadTarget.step}kg (${overloadTarget.targetWeight}kg×${overloadTarget.prevR})
+                                                </button>
+                                            </div>
+                                        ` : ''}
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-1 shrink-0">
+                                    ${ex.collapsed ? `<button type="button" onclick="toggleExerciseCollapsed(${exIdx})" class="px-2 py-1 rounded-lg bg-slatecard border border-slateborder text-[10px] font-bold text-slate-300 hover:text-white" title="Expand sets">▼</button>` : ''}
                                     <button type="button" onclick="removeExerciseFromActiveWorkout(${exIdx})" class="px-2 py-1 rounded-lg bg-slatecard border border-slateborder text-[10px] font-bold text-slate-400 hover:text-rose-400">✕</button>
                                 </div>
                             </div>
@@ -2646,6 +2793,7 @@
         function cancelActiveWorkoutConfirmed() {
             closeModal();
             closeGymKeypad();
+            stopActiveRestTimer();
             activeWorkout = null;
             if (activeDurationInterval) clearInterval(activeDurationInterval);
             saveActiveWorkoutToStorage();
@@ -2773,6 +2921,7 @@
             sessions.unshift(completedSession);
             saveSessionsToStorage();
 
+            stopActiveRestTimer();
             activeWorkout = null;
             if (activeDurationInterval) clearInterval(activeDurationInterval);
             saveActiveWorkoutToStorage();
@@ -2784,6 +2933,25 @@
             if (userSettings.gdriveAutoSync && userSettings.gdriveClientId) {
                 syncWorkoutBackupToGoogleDrive(true);
             }
+
+            const receiptLines = [
+                `🏋️ SAMBO'S SLAMBO — ${completedSession.splitName.toUpperCase()}`,
+                `📅 ${formatDisplayDate(completedSession.date)} • ⏱ ${durationMin} min`,
+                `📊 ${totalSets} Sets • ${Math.round(totalVolume).toLocaleString()} kg Lifted`,
+                ''
+            ];
+            cleanedExercises.forEach(ex => {
+                const setsStr = ex.sets.map(s => `${getEffectiveSetLoad(ex.name, s.weight)}kg×${s.reps}`).join(', ');
+                receiptLines.push(`• ${ex.name}: ${setsStr}`);
+            });
+            if (pbHighlights.length > 0) {
+                receiptLines.push('');
+                receiptLines.push(`★ PERSONAL BESTS (${pbHighlights.length}):`);
+                pbHighlights.forEach(pb => {
+                    receiptLines.push(`  - ${pb.name}: ${pb.detail} (${pb.tag})`);
+                });
+            }
+            lastCompletedReceiptText = receiptLines.join('\n');
 
             const pbSectionHtml = pbHighlights.length > 0
                 ? `
@@ -2830,10 +2998,45 @@
 
                 ${pbSectionHtml}
 
-                <div class="pt-1">
-                    <button type="button" onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">Done</button>
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" id="copy-slambo-receipt-btn" onclick="copySlamboReceiptToClipboard()" class="py-2.5 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-extrabold text-sky-400 transition">
+                        Copy / Share Recap
+                    </button>
+                    <button type="button" onclick="closeModal()" class="py-2.5 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">Done</button>
                 </div>
             `);
+        }
+
+        function copySlamboReceiptToClipboard() {
+            if (!lastCompletedReceiptText) return;
+            const btn = document.getElementById('copy-slambo-receipt-btn');
+            const markCopied = () => {
+                triggerHaptic(15);
+                if (btn) {
+                    btn.textContent = 'Copied Recap ✓';
+                    btn.classList.add('border-emerald-500', 'text-emerald-400');
+                }
+            };
+
+            if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent)) {
+                navigator.share({
+                    title: "Sambo's Slambo Workout Recap",
+                    text: lastCompletedReceiptText
+                }).then(markCopied).catch(() => {});
+                return;
+            }
+
+            const ta = document.createElement('textarea');
+            ta.value = lastCompletedReceiptText;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                markCopied();
+            } catch (e) {}
+            document.body.removeChild(ta);
         }
 
         // =====================================================================
@@ -3308,8 +3511,22 @@
         }
 
         function deleteHistorySession(sessionId) {
+            const sess = sessions.find(s => s.id === sessionId);
+            if (!sess) return;
+            openModal(`
+                <h3 class="text-base font-extrabold text-white">Delete Workout Log?</h3>
+                <p class="text-xs text-slate-400">Are you sure you want to delete <span class="text-white font-bold">${escapeHtml(sess.splitName || 'Workout')}</span> from <span class="text-white font-bold">${formatDisplayDate(sess.date)}</span>? This cannot be undone.</p>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slatecard border border-slateborder text-xs font-extrabold text-slate-300">Cancel</button>
+                    <button type="button" onclick="confirmDeleteHistorySession('${escapeJsString(sess.id)}')" class="px-4 py-2 rounded-xl bg-rose-500 text-white text-xs font-extrabold">Delete</button>
+                </div>
+            `);
+        }
+
+        function confirmDeleteHistorySession(sessionId) {
             sessions = sessions.filter(s => s.id !== sessionId);
             saveSessionsToStorage();
+            closeModal();
             renderHistoryView();
             showToast('Workout deleted');
             if (userSettings.gdriveAutoSync && userSettings.gdriveClientId) {
@@ -3866,6 +4083,7 @@
 
             setCheck('setting-vibrate', userSettings.vibrateEnabled);
             setVal('setting-weight-step', String(userSettings.defaultWeightStep || 2.5));
+            setVal('setting-rest-seconds', String(userSettings.defaultRestSeconds ?? 90));
             setVal('setting-1rm-formula', userSettings.oneRmFormula || 'epley');
             setCheck('setting-show-rpe', userSettings.showRpe);
             setCheck('setting-pr-toasts', userSettings.prToasts);
