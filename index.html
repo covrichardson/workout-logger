@@ -242,8 +242,16 @@
             animation: keypadSlideUp 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
         .keypad-active-field {
-            border-color: rgb(var(--accent-rgb)) !important;
-            box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.35) !important;
+            border-color: #3b82f6 !important;
+            border-width: 2px !important;
+            background-color: rgba(59, 130, 246, 0.24) !important;
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.28) !important;
+            transform: scale(1.02);
+        }
+        html.light-theme .keypad-active-field {
+            border-color: #2563eb !important;
+            background-color: #dbeafe !important;
+            box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.22) !important;
         }
         .keypad-active-row {
             border-color: rgb(var(--accent-rgb)) !important;
