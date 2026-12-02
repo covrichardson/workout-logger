@@ -1549,6 +1549,8 @@
             const startY = e.clientY;
             let currentTargetIdx = fromIdx;
 
+            const accentHex = getComputedStyle(document.documentElement).getPropertyValue('--accent-hex').trim() || '#3b82f6';
+
             supersetContainers.forEach(sc => {
                 sc.style.overflow = 'visible';
             });
@@ -1564,8 +1566,17 @@
             draggedWrapper.style.zIndex = '50';
             draggedWrapper.style.position = 'relative';
             draggedWrapper.style.transition = 'none';
-            draggedCardEl.style.transition = 'box-shadow 120ms ease';
-            draggedCardEl.style.boxShadow = '0 24px 48px -10px rgba(0, 0, 0, 0.55), 0 10px 20px -6px rgba(0, 0, 0, 0.35)';
+            draggedCardEl.style.setProperty('transition', 'box-shadow 120ms ease, border-color 120ms ease', 'important');
+            draggedCardEl.style.setProperty('border', `2.5px solid ${accentHex}`, 'important');
+            draggedCardEl.style.setProperty('outline', `2px solid ${accentHex}`, 'important');
+            draggedCardEl.style.setProperty('outline-offset', '0px', 'important');
+            draggedCardEl.style.setProperty('box-shadow', `0 24px 48px -10px rgba(0, 0, 0, 0.55), 0 10px 20px -6px rgba(0, 0, 0, 0.35), 0 0 0 3px ${accentHex}44`, 'important');
+
+            const triggerSlotCrossVibrate = () => {
+                if (navigator.vibrate) {
+                    try { navigator.vibrate(25); } catch (err) {}
+                }
+            };
 
             const onPointerMove = (moveEvt) => {
                 if (moveEvt.cancelable) moveEvt.preventDefault();
@@ -1582,7 +1593,10 @@
                         newTarget = Math.min(newTarget, i);
                     }
                 }
-                currentTargetIdx = newTarget;
+                if (newTarget !== currentTargetIdx) {
+                    currentTargetIdx = newTarget;
+                    triggerSlotCrossVibrate();
+                }
 
                 const slotHeight = (rects[fromIdx]?.height || 64) + 12;
                 wrappers.forEach((w, i) => {
