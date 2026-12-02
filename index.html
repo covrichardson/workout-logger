@@ -1044,6 +1044,7 @@
         let restTimerRemainingSec = 0;
         let restTimerInterval = null;
         let lastCompletedReceiptText = '';
+        let lastCompletedReceiptData = null;
         const DEFAULT_PAGE_TITLE = "Sambo's Slambo — Progressive Overload Logger";
         let deferredInstallPrompt = null;
         let wakeLockSentinel = null;
@@ -2934,6 +2935,22 @@
                 syncWorkoutBackupToGoogleDrive(true);
             }
 
+            const receiptOrderNo = String(completedSession.id || '').slice(-6).toUpperCase();
+            lastCompletedReceiptData = {
+                orderNo: receiptOrderNo,
+                splitName: completedSession.splitName || 'WORKOUT',
+                dateDisplay: formatDisplayDate(completedSession.date),
+                durationMin,
+                totalSets,
+                totalVolume: Math.round(totalVolume),
+                exercises: cleanedExercises.map(ex => ({
+                    name: ex.name,
+                    volume: Math.round(ex.sets.reduce((sum, s) => sum + (getEffectiveSetLoad(ex.name, s.weight) * (Number(s.reps) || 0)), 0)),
+                    setsDetail: ex.sets.map(s => `${getEffectiveSetLoad(ex.name, s.weight)}×${s.reps}`).join(' ')
+                })),
+                pbHighlights
+            };
+
             const receiptLines = [
                 `🏋️ SAMBO'S SLAMBO — ${completedSession.splitName.toUpperCase()}`,
                 `📅 ${formatDisplayDate(completedSession.date)} • ⏱ ${durationMin} min`,
@@ -2955,77 +2972,356 @@
 
             const pbSectionHtml = pbHighlights.length > 0
                 ? `
-                    <div class="space-y-1.5">
-                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">★ Personal Bests (${pbHighlights.length})</div>
-                        <div class="space-y-1.5 max-h-44 overflow-y-auto pr-0.5">
-                            ${pbHighlights.map(pb => `
-                                <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/40 flex items-center justify-between gap-2">
-                                    <div class="min-w-0">
-                                        <div class="text-xs font-extrabold text-white truncate">${escapeHtml(pb.name)}</div>
-                                        <div class="text-[10px] font-mono text-amber-300">${escapeHtml(pb.tag)} • e1RM ${pb.e1rm} kg</div>
-                                    </div>
-                                    <span class="font-mono font-extrabold text-xs text-amber-400 shrink-0">${escapeHtml(pb.detail)}</span>
-                                </div>
-                            `).join('')}
-                        </div>
+                    <div class="pt-2 border-t border-dashed border-zinc-400 space-y-1">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-zinc-900">★ PERSONAL BESTS (${pbHighlights.length})</div>
+                        ${pbHighlights.map(pb => `
+                            <div class="flex items-baseline justify-between gap-2 text-[11px] text-zinc-900">
+                                <span class="font-bold truncate">★ ${escapeHtml(pb.name)}</span>
+                                <span class="font-extrabold shrink-0">${escapeHtml(pb.detail)} (${escapeHtml(pb.tag)})</span>
+                            </div>
+                        `).join('')}
                     </div>
                 `
-                : `<div class="p-2.5 rounded-xl bg-slatecard/60 border border-slateborder text-xs text-slate-400 text-center">Solid session banked — keep pushing toward your next PB!</div>`;
+                : `
+                    <div class="pt-2 border-t border-dashed border-zinc-400 text-[10px] text-center text-zinc-600">
+                        NO NEW PBS TODAY — SOLID WORK BANKED
+                    </div>
+                `;
+
+            const itemizedReceiptRows = cleanedExercises.map((ex, idx) => {
+                const exVol = ex.sets.reduce((sum, s) => sum + (getEffectiveSetLoad(ex.name, s.weight) * (Number(s.reps) || 0)), 0);
+                const setsDetail = ex.sets.map(s => `${getEffectiveSetLoad(ex.name, s.weight)}×${s.reps}`).join(' ');
+                return `
+                    <div class="py-1 border-b border-dotted border-zinc-300 last:border-b-0">
+                        <div class="flex items-baseline justify-between gap-2 text-[11px] font-bold text-zinc-900">
+                            <span class="truncate">${idx + 1}. ${escapeHtml(ex.name.toUpperCase())}</span>
+                            <span class="shrink-0">${Math.round(exVol).toLocaleString()} KG</span>
+                        </div>
+                        <div class="text-[10px] text-zinc-600 pl-3">${escapeHtml(setsDetail)}</div>
+                    </div>
+                `;
+            }).join('');
 
             openModal(`
-                <div class="flex items-center justify-between">
-                    <div>
-                        <div class="slambo-wordmark text-xl text-emerald-400">SAMBO RECEIPT</div>
-                        <p class="text-xs text-slate-400">${escapeHtml(completedSession.splitName)} • ${formatDisplayDate(completedSession.date)}</p>
-                    </div>
-                    <button type="button" onclick="closeModal()" class="text-xs font-bold text-slate-400 hover:text-white px-2 py-1">✕</button>
-                </div>
+                <div class="relative bg-[#fcfbf7] text-zinc-900 font-mono rounded-lg shadow-2xl overflow-hidden border border-zinc-300">
+                    <!-- Top Perforated Zigzag Edge -->
+                    <div class="h-2.5 w-full" style="background: linear-gradient(135deg, #18181f 50%, transparent 50%) -6px 0, linear-gradient(225deg, #18181f 50%, transparent 50%) -6px 0; background-size: 12px 10px; background-repeat: repeat-x;"></div>
 
-                <div class="grid grid-cols-3 gap-2">
-                    <div class="bg-obsidian/80 border border-slateborder rounded-xl p-2.5 text-center">
-                        <div class="text-[10px] font-bold uppercase text-slate-400">Duration</div>
-                        <div class="font-mono font-extrabold text-sm text-white mt-0.5">${durationMin} min</div>
-                    </div>
-                    <div class="bg-obsidian/80 border border-slateborder rounded-xl p-2.5 text-center">
-                        <div class="text-[10px] font-bold uppercase text-slate-400">Sets</div>
-                        <div class="font-mono font-extrabold text-sm text-white mt-0.5">${totalSets}</div>
-                    </div>
-                    <div class="bg-obsidian/80 border border-slateborder rounded-xl p-2.5 text-center">
-                        <div class="text-[10px] font-bold uppercase text-slate-400">Volume</div>
-                        <div class="font-mono font-extrabold text-sm text-emerald-400 mt-0.5">${Math.round(totalVolume).toLocaleString()} kg</div>
-                    </div>
-                </div>
+                    <div class="px-4 py-3 space-y-2.5">
+                        <!-- Receipt Store Header -->
+                        <div class="text-center border-b border-dashed border-zinc-400 pb-2.5 space-y-0.5">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[9px] text-zinc-500">REG #01</span>
+                                <span class="text-[9px] text-zinc-500">ORD #${escapeHtml(receiptOrderNo)}</span>
+                                <button type="button" onclick="closeModal()" class="text-xs font-extrabold text-zinc-500 hover:text-zinc-900 px-1">✕</button>
+                            </div>
+                            <div class="slambo-wordmark text-2xl tracking-wider text-zinc-950 pt-0.5">SAMBO RECEIPT</div>
+                            <div class="text-[10px] font-bold uppercase tracking-widest text-zinc-700">SAMBO'S SLAMBO IRON WORKS</div>
+                            <div class="text-[10px] text-zinc-600">${escapeHtml(formatDisplayDate(completedSession.date))} • ${escapeHtml((completedSession.splitName || 'WORKOUT').toUpperCase())}</div>
+                        </div>
 
-                ${pbSectionHtml}
+                        <!-- Itemized Lift Lines -->
+                        <div class="max-h-40 overflow-y-auto pr-0.5">
+                            ${itemizedReceiptRows}
+                        </div>
 
-                <div class="grid grid-cols-2 gap-2 pt-1">
-                    <button type="button" id="copy-slambo-receipt-btn" onclick="copySlamboReceiptToClipboard()" class="py-2.5 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-extrabold text-sky-400 transition">
-                        Copy / Share Recap
-                    </button>
-                    <button type="button" onclick="closeModal()" class="py-2.5 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">Done</button>
+                        <!-- Totals Block -->
+                        <div class="pt-2 border-t border-dashed border-zinc-400 space-y-1 text-[11px]">
+                            <div class="flex justify-between text-zinc-700">
+                                <span>DURATION:</span>
+                                <span class="font-bold text-zinc-900">${durationMin} MIN</span>
+                            </div>
+                            <div class="flex justify-between text-zinc-700">
+                                <span>SETS COMPLETED:</span>
+                                <span class="font-bold text-zinc-900">${totalSets} SETS</span>
+                            </div>
+                            <div class="flex justify-between text-xs font-extrabold text-zinc-950 pt-1 border-t border-zinc-400">
+                                <span>TOTAL TONNAGE:</span>
+                                <span>${Math.round(totalVolume).toLocaleString()} KG</span>
+                            </div>
+                        </div>
+
+                        ${pbSectionHtml}
+
+                        <!-- Thermal Barcode Footer -->
+                        <div class="pt-2 border-t border-dashed border-zinc-400 text-center space-y-1">
+                            <div class="h-7 w-4/5 mx-auto" style="background: repeating-linear-gradient(90deg, #18181b 0px, #18181b 2px, transparent 2px, transparent 4px, #18181b 4px, #18181b 5px, transparent 5px, transparent 8px, #18181b 8px, #18181b 11px, transparent 11px, transparent 13px);"></div>
+                            <div class="text-[9px] tracking-[0.22em] text-zinc-600">*SLAMBO-${escapeHtml(receiptOrderNo)}*</div>
+                            <div class="text-[10px] font-bold text-zinc-700">THANK YOU FOR SUFFERING!</div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="grid grid-cols-2 gap-2 pt-1 font-sans">
+                            <button type="button" id="copy-slambo-receipt-btn" onclick="copySlamboReceiptToClipboard()" class="py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-extrabold transition">
+                                Share Receipt Image
+                            </button>
+                            <button type="button" onclick="closeModal()" class="py-2.5 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">Done</button>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Perforated Zigzag Edge -->
+                    <div class="h-2.5 w-full" style="background: linear-gradient(45deg, #18181f 50%, transparent 50%) -6px 0, linear-gradient(315deg, #18181f 50%, transparent 50%) -6px 0; background-size: 12px 10px; background-repeat: repeat-x;"></div>
                 </div>
             `);
         }
 
-        function copySlamboReceiptToClipboard() {
-            if (!lastCompletedReceiptText) return;
+        function generateSamboReceiptImageBlob(data) {
+            return new Promise((resolve) => {
+                if (!data) {
+                    resolve(null);
+                    return;
+                }
+
+                const scale = 2;
+                const width = 420;
+                const padX = 28;
+                const innerW = width - padX * 2;
+
+                const headerHeight = 148;
+                const itemHeight = data.exercises.length * 44;
+                const totalsHeight = 96;
+                const pbHeight = data.pbHighlights.length > 0 ? (38 + data.pbHighlights.length * 24) : 38;
+                const barcodeHeight = 96;
+                const totalHeight = headerHeight + itemHeight + totalsHeight + pbHeight + barcodeHeight + 36;
+
+                const canvas = document.createElement('canvas');
+                canvas.width = width * scale;
+                canvas.height = totalHeight * scale;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) {
+                    resolve(null);
+                    return;
+                }
+                ctx.scale(scale, scale);
+
+                // Outer dark frame & thermal paper background
+                ctx.fillStyle = '#18181f';
+                ctx.fillRect(0, 0, width, totalHeight);
+
+                const zigH = 10;
+                const zigW = 14;
+                const paperTop = 10;
+                const paperBottom = totalHeight - 10;
+
+                ctx.fillStyle = '#fcfbf7';
+                ctx.beginPath();
+                ctx.moveTo(0, paperTop + zigH);
+                for (let x = 0; x < width; x += zigW) {
+                    ctx.lineTo(x + zigW / 2, paperTop);
+                    ctx.lineTo(x + zigW, paperTop + zigH);
+                }
+                ctx.lineTo(width, paperBottom - zigH);
+                for (let x = width; x > 0; x -= zigW) {
+                    ctx.lineTo(x - zigW / 2, paperBottom);
+                    ctx.lineTo(x - zigW, paperBottom - zigH);
+                }
+                ctx.closePath();
+                ctx.fill();
+
+                const drawDashedLine = (yPos) => {
+                    ctx.save();
+                    ctx.strokeStyle = '#a1a1aa';
+                    ctx.lineWidth = 1.2;
+                    ctx.setLineDash([5, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(padX, yPos);
+                    ctx.lineTo(width - padX, yPos);
+                    ctx.stroke();
+                    ctx.restore();
+                };
+
+                let y = paperTop + 26;
+
+                // Top register meta
+                ctx.fillStyle = '#71717a';
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('REG #01', padX, y);
+                ctx.textAlign = 'right';
+                ctx.fillText(`ORD #${data.orderNo}`, width - padX, y);
+
+                y += 34;
+                ctx.fillStyle = '#09090b';
+                ctx.font = 'italic 900 32px Anton, Impact, "Arial Black", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('SAMBO RECEIPT', width / 2, y);
+
+                y += 20;
+                ctx.fillStyle = '#3f3f46';
+                ctx.font = '800 11px "JetBrains Mono", monospace';
+                ctx.fillText("SAMBO'S SLAMBO IRON WORKS", width / 2, y);
+
+                y += 18;
+                ctx.fillStyle = '#52525b';
+                ctx.font = '600 11px "JetBrains Mono", monospace';
+                ctx.fillText(`${data.dateDisplay} • ${data.splitName.toUpperCase()}`, width / 2, y);
+
+                y += 16;
+                drawDashedLine(y);
+                y += 22;
+
+                // Itemized lifts
+                data.exercises.forEach((ex, idx) => {
+                    ctx.fillStyle = '#18181b';
+                    ctx.font = '800 12px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    const title = `${idx + 1}. ${ex.name.toUpperCase()}`;
+                    const clippedTitle = title.length > 26 ? title.slice(0, 25) + '…' : title;
+                    ctx.fillText(clippedTitle, padX, y);
+
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`${ex.volume.toLocaleString()} KG`, width - padX, y);
+
+                    y += 16;
+                    ctx.fillStyle = '#52525b';
+                    ctx.font = '500 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    const detail = ex.setsDetail.length > 42 ? ex.setsDetail.slice(0, 41) + '…' : ex.setsDetail;
+                    ctx.fillText(`  ${detail}`, padX, y);
+
+                    y += 26;
+                });
+
+                drawDashedLine(y - 6);
+                y += 16;
+
+                // Totals block
+                ctx.font = '600 12px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#3f3f46';
+                ctx.textAlign = 'left';
+                ctx.fillText('DURATION:', padX, y);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#18181b';
+                ctx.font = '800 12px "JetBrains Mono", monospace';
+                ctx.fillText(`${data.durationMin} MIN`, width - padX, y);
+
+                y += 20;
+                ctx.font = '600 12px "JetBrains Mono", monospace';
+                ctx.fillStyle = '#3f3f46';
+                ctx.textAlign = 'left';
+                ctx.fillText('SETS COMPLETED:', padX, y);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#18181b';
+                ctx.font = '800 12px "JetBrains Mono", monospace';
+                ctx.fillText(`${data.totalSets} SETS`, width - padX, y);
+
+                y += 14;
+                ctx.strokeStyle = '#52525b';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(padX, y);
+                ctx.lineTo(width - padX, y);
+                ctx.stroke();
+
+                y += 20;
+                ctx.fillStyle = '#09090b';
+                ctx.font = '900 14px "JetBrains Mono", monospace';
+                ctx.textAlign = 'left';
+                ctx.fillText('TOTAL TONNAGE:', padX, y);
+                ctx.textAlign = 'right';
+                ctx.fillText(`${data.totalVolume.toLocaleString()} KG`, width - padX, y);
+
+                y += 16;
+                drawDashedLine(y);
+                y += 20;
+
+                // Personal Bests
+                if (data.pbHighlights.length > 0) {
+                    ctx.fillStyle = '#09090b';
+                    ctx.font = '800 11px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'left';
+                    ctx.fillText(`★ PERSONAL BESTS (${data.pbHighlights.length})`, padX, y);
+                    y += 18;
+
+                    data.pbHighlights.forEach(pb => {
+                        ctx.font = '700 11px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'left';
+                        const pbName = `★ ${pb.name}`;
+                        ctx.fillText(pbName.length > 22 ? pbName.slice(0, 21) + '…' : pbName, padX, y);
+                        ctx.textAlign = 'right';
+                        ctx.fillText(pb.detail, width - padX, y);
+                        y += 20;
+                    });
+                } else {
+                    ctx.fillStyle = '#52525b';
+                    ctx.font = '600 10px "JetBrains Mono", monospace';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('NO NEW PBS TODAY — SOLID WORK BANKED', width / 2, y);
+                    y += 18;
+                }
+
+                drawDashedLine(y);
+                y += 14;
+
+                // Barcode
+                const barPattern = [2, 2, 1, 3, 2, 1, 4, 2, 1, 2, 3, 1, 2, 2, 3, 1, 1, 3, 2, 2, 1, 4, 1, 2, 3, 2, 1, 2, 2, 3, 1, 2];
+                const totalUnits = barPattern.reduce((a, b) => a + b, 0);
+                const unitW = (innerW * 0.78) / totalUnits;
+                let bx = (width - innerW * 0.78) / 2;
+                barPattern.forEach((units, i) => {
+                    if (i % 2 === 0) {
+                        ctx.fillStyle = '#18181b';
+                        ctx.fillRect(bx, y, units * unitW, 30);
+                    }
+                    bx += units * unitW;
+                });
+
+                y += 44;
+                ctx.fillStyle = '#52525b';
+                ctx.font = '600 10px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText(`*SLAMBO-${data.orderNo}*`, width / 2, y);
+
+                y += 16;
+                ctx.fillStyle = '#27272a';
+                ctx.font = '800 11px "JetBrains Mono", monospace';
+                ctx.fillText('THANK YOU FOR SUFFERING!', width / 2, y);
+
+                canvas.toBlob((blob) => resolve(blob), 'image/png');
+            });
+        }
+
+        async function copySlamboReceiptToClipboard() {
             const btn = document.getElementById('copy-slambo-receipt-btn');
-            const markCopied = () => {
+            const markShared = (label) => {
                 triggerHaptic(15);
                 if (btn) {
-                    btn.textContent = 'Copied Recap ✓';
-                    btn.classList.add('border-emerald-500', 'text-emerald-400');
+                    btn.textContent = label;
                 }
             };
 
-            if (navigator.share && /Mobi|Android|iPhone/i.test(navigator.userAgent)) {
-                navigator.share({
-                    title: "Sambo's Slambo Workout Recap",
-                    text: lastCompletedReceiptText
-                }).then(markCopied).catch(() => {});
+            const blob = await generateSamboReceiptImageBlob(lastCompletedReceiptData);
+            if (blob) {
+                const fileName = `sambo_receipt_${lastCompletedReceiptData?.orderNo || Date.now()}.png`;
+                const file = new File([blob], fileName, { type: 'image/png' });
+
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({
+                            title: 'SAMBO RECEIPT',
+                            files: [file]
+                        });
+                        markShared('Shared Image ✓');
+                        return;
+                    } catch (err) {
+                        if (err && err.name === 'AbortError') return;
+                    }
+                }
+
+                // Fallback: download PNG receipt image directly
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                markShared('Saved Image ✓');
                 return;
             }
 
+            if (!lastCompletedReceiptText) return;
             const ta = document.createElement('textarea');
             ta.value = lastCompletedReceiptText;
             ta.style.position = 'fixed';
@@ -3034,7 +3330,7 @@
             ta.select();
             try {
                 document.execCommand('copy');
-                markCopied();
+                markShared('Copied Recap ✓');
             } catch (e) {}
             document.body.removeChild(ta);
         }
