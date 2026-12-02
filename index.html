@@ -5179,6 +5179,9 @@
             }
             if (Array.isArray(data.splitTemplates)) {
                 splitTemplates = data.splitTemplates;
+                if (splitTemplates.length > 0 && !splitTemplates.some(t => t.id === selectedSetupSplitId)) {
+                    selectedSetupSplitId = splitTemplates[0].id;
+                }
                 saveTemplatesToStorage();
             }
             if (data.userSettings && typeof data.userSettings === 'object') {
@@ -5187,6 +5190,12 @@
                 applyUserSettingsToUI();
             }
             renderLogTabView();
+            if (activeTab === 'splits') renderSplitsAndLibraryView();
+            if (activeTab === 'history') renderHistoryView();
+            if (activeTab === 'analytics') {
+                populateAnalyticsExerciseDropdown();
+                renderAnalyticsView();
+            }
         }
 
         function confirmClearDemoOrResetData() {
