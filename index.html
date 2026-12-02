@@ -133,6 +133,95 @@
             animation: exerciseSetsReveal 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
+        /* 1. Tactile Set-Completion Pop & Row Flash */
+        @keyframes checkSpringPop {
+            0% { transform: scale(0.75); }
+            55% { transform: scale(1.22); }
+            100% { transform: scale(1); }
+        }
+        @keyframes setRowFlash {
+            0% { box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.45); }
+            100% { box-shadow: 0 0 0 8px rgba(var(--accent-rgb), 0); }
+        }
+        .animate-check-pop {
+            animation: checkSpringPop 280ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+        }
+        .animate-set-flash {
+            animation: setRowFlash 480ms ease-out both;
+        }
+
+        /* 2. Smooth Tab & Modal Transitions */
+        @keyframes tabSlideReveal {
+            0% {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-tab-enter {
+            animation: tabSlideReveal 210ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes backdropFadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+        @keyframes modalSheetEnter {
+            0% {
+                opacity: 0;
+                transform: translateY(18px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        .animate-backdrop-enter {
+            animation: backdropFadeIn 180ms ease-out both;
+        }
+        .animate-modal-enter {
+            animation: modalSheetEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        /* 3. Tactile Micro-Press Feedback & Set Add/Delete Transitions */
+        button:not(:disabled) {
+            transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
+        }
+        button:not(:disabled):active {
+            transform: scale(0.95);
+        }
+
+        @keyframes setRowSlideIn {
+            0% {
+                opacity: 0;
+                transform: translateY(-8px) scale(0.98);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+        @keyframes setRowSlideOut {
+            0% {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(18px) scale(0.96);
+            }
+        }
+        .animate-set-enter {
+            animation: setRowSlideIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+        .animate-set-exit {
+            animation: setRowSlideOut 180ms ease-in forwards;
+            pointer-events: none;
+        }
+
         /* Hide number input spinners */
         input[type="number"]::-webkit-inner-spin-button,
         input[type="number"]::-webkit-outer-spin-button {
@@ -300,6 +389,11 @@
                             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Session PRs</div>
                             <div id="kpi-prs" class="font-mono font-extrabold text-sm text-amber-400 mt-0.5">0</div>
                         </div>
+                    </div>
+
+                    <!-- Live Session Progress Bar -->
+                    <div class="w-full h-1.5 rounded-full bg-obsidian border border-slateborder/80 overflow-hidden">
+                        <div id="active-session-progress-fill" class="h-full bg-emerald-500 rounded-full transition-all duration-300 ease-out" style="width: 0%;"></div>
                     </div>
 
                     <!-- Feature 3: Collapsible Session Notes -->
@@ -719,6 +813,9 @@
         </div>
     </div>
 
+    <!-- Non-blocking Particle Burst Canvas for PRs & Session Completion -->
+    <canvas id="celebration-particle-canvas" class="fixed inset-0 z-50 pointer-events-none hidden"></canvas>
+
     <script>
         // =====================================================================
         // STORAGE KEYS (PRESERVED FOR EXISTING USER DATA COMPATIBILITY)
@@ -865,6 +962,13 @@
         let analyticsSelectedPointIdx = null;
         let analyticsRenderedCoords = [];
         let historyCalendarCursor = new Date();
+        let lastCheckedSetKey = null;
+        let lastAddedSetKey = null;
+        let lastRenderedKpiVolume = 0;
+        let lastRenderedKpiDoneSets = 0;
+        let analyticsChartAnimProgress = 1;
+        let analyticsChartAnimRaf = null;
+        let analyticsLastChartSignature = '';
 
         // =====================================================================
         // INITIALIZATION & STORAGE
@@ -1178,9 +1282,13 @@
                 if (!sec || !btn) return;
                 if (t === tabName) {
                     sec.classList.remove('hidden');
+                    sec.classList.remove('animate-tab-enter');
+                    void sec.offsetWidth;
+                    sec.classList.add('animate-tab-enter');
                     btn.className = 'nav-tab-btn flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-emerald-400 bg-emerald-500/10 font-extrabold text-[10px] transition';
                 } else {
                     sec.classList.add('hidden');
+                    sec.classList.remove('animate-tab-enter');
                     btn.className = 'nav-tab-btn flex flex-col items-center justify-center gap-1 py-1.5 rounded-xl text-slate-400 font-bold text-[10px] transition';
                 }
             });
@@ -1634,6 +1742,28 @@
                             prCount++;
                         }
 
+                        // 5. Live Set-Delta Indicator vs Previous Session's matching set
+                        let deltaBadgeHtml = '';
+                        const prevSetRef = prevPerf && prevPerf.sets ? prevPerf.sets[setIdx] : null;
+                        if (!isWarmup && prevSetRef && effectiveW > 0 && r > 0) {
+                            const prevW = parseFloat(prevSetRef.weight) || 0;
+                            const prevR = parseInt(prevSetRef.reps, 10) || 0;
+                            const diffW = Math.round((effectiveW - prevW) * 100) / 100;
+                            const diffR = r - prevR;
+                            if (diffW > 0) {
+                                deltaBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 text-[9px] font-mono font-extrabold text-emerald-400 shrink-0">↑+${diffW}kg</span>`;
+                            } else if (diffW < 0) {
+                                deltaBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/40 text-[9px] font-mono font-extrabold text-rose-400 shrink-0">↓${diffW}kg</span>`;
+                            } else if (diffR > 0) {
+                                deltaBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/40 text-[9px] font-mono font-extrabold text-sky-400 shrink-0">↑+${diffR}r</span>`;
+                            } else if (diffR < 0) {
+                                deltaBadgeHtml = `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/40 text-[9px] font-mono font-extrabold text-rose-400 shrink-0">↓${diffR}r</span>`;
+                            }
+                        }
+
+                        const isJustChecked = lastCheckedSetKey === `${exIdx}-${setIdx}` && s.done;
+                        const isJustAdded = lastAddedSetKey === `${exIdx}-${setIdx}`;
+
                         const tagBadgeClass = setTag === 'W'
                             ? 'bg-sky-500/20 border-sky-500/50 text-sky-400'
                             : (setTag === 'D'
@@ -1643,14 +1773,14 @@
                                     : (s.done ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400' : 'bg-obsidian border-slateborder text-slate-400')));
 
                         return `
-                            <div data-set-row="${exIdx}-${setIdx}" class="set-row-box p-2 rounded-xl border transition ${s.done ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-slatecard/60 border-slateborder'}">
+                            <div data-set-row="${exIdx}-${setIdx}" class="set-row-box p-2 rounded-xl border transition ${s.done ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-slatecard/60 border-slateborder'} ${isJustChecked ? 'animate-set-flash' : ''} ${isJustAdded ? 'animate-set-enter' : ''}">
                                 <div class="grid ${showRpeColumn ? 'grid-cols-12' : 'grid-cols-11'} gap-1.5 items-center">
                                     <div class="col-span-1 flex flex-col items-center justify-center">
                                         <button type="button" onclick="cycleSetTag(${exIdx}, ${setIdx})" title="Tap to cycle set tag: Normal → Warm-up (W) → Drop Set (D) → Failure (F)"
                                             class="w-6 h-6 rounded-md border text-[11px] font-mono font-extrabold flex items-center justify-center transition ${tagBadgeClass}">
                                             ${setTag || (setIdx + 1)}
                                         </button>
-                                        ${ex.sets.length > 1 ? `<button type="button" onclick="removeSetFromExercise(${exIdx}, ${setIdx})" class="text-[10px] text-slate-500 hover:text-rose-400 mt-0.5" title="Delete set">✕</button>` : ''}
+                                        ${ex.sets.length > 1 ? `<button type="button" onclick="removeSetFromExercise(${exIdx}, ${setIdx}, this)" class="text-[10px] text-slate-500 hover:text-rose-400 mt-0.5" title="Delete set">✕</button>` : ''}
                                     </div>
 
                                     <div class="col-span-4 flex flex-col gap-0.5">
@@ -1689,9 +1819,9 @@
                                     ` : ''}
 
                                     <div class="${showRpeColumn ? 'col-span-2' : 'col-span-3'} flex items-center justify-end gap-1">
-                                        ${prBadges.length > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-[9px] font-extrabold text-amber-300">PR</span>` : ''}
+                                        ${prBadges.length > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/40 text-[9px] font-extrabold text-amber-300 shrink-0">PR</span>` : deltaBadgeHtml}
                                         <button type="button" onclick="toggleSetDone(${exIdx}, ${setIdx})"
-                                            class="set-control-btn w-11 h-10 rounded-xl font-extrabold text-sm transition flex items-center justify-center ${s.done ? 'bg-emerald-500 text-obsidian shadow' : 'bg-obsidian hover:bg-slate-800 border border-slateborder text-slate-400'}">
+                                            class="set-control-btn w-11 h-10 rounded-xl font-extrabold text-sm transition flex items-center justify-center shrink-0 ${s.done ? 'bg-emerald-500 text-obsidian shadow' : 'bg-obsidian hover:bg-slate-800 border border-slateborder text-slate-400'} ${isJustChecked ? 'animate-check-pop' : ''}">
                                             ✓
                                         </button>
                                     </div>
@@ -1748,6 +1878,7 @@
                                         </div>
                                     </div>
                                     <div class="flex items-center gap-1 shrink-0 flex-wrap justify-end">
+                                        <button type="button" onclick="openExerciseHistoryQuickPeek('${escapeJsString(ex.name)}')" class="w-8 h-8 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-slate-300 text-xs font-extrabold flex items-center justify-center" title="Last 5 Sessions History">🕒</button>
                                         <button type="button" onclick="openSwapExerciseModal(${exIdx})" class="px-2 h-8 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-slate-300 text-[11px] font-extrabold" title="Swap Exercise">Swap</button>
                                         ${canLinkNext ? `<button type="button" onclick="toggleSupersetLink(${exIdx})" class="px-2 h-8 rounded-lg ${isLinkedNext ? 'bg-emerald-500 text-obsidian border border-emerald-500' : 'bg-slatecard hover:bg-slate-800 border border-slateborder text-slate-300'} text-[11px] font-extrabold" title="Link with next exercise as Superset">⇄ SS</button>` : ''}
                                         ${showPlateBtn ? `<button type="button" onclick="openPlateCalculatorModal(${exIdx})" class="px-2 h-8 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-sky-400 text-[11px] font-extrabold" title="Barbell Plate Calculator">Plates</button>` : ''}
@@ -1849,12 +1980,59 @@
                 container.innerHTML = chunks.join('');
             }
 
+            lastCheckedSetKey = null;
+            lastAddedSetKey = null;
+
             const setsDoneEl = document.getElementById('kpi-sets-done');
             const volEl = document.getElementById('kpi-volume');
             const prsEl = document.getElementById('kpi-prs');
-            if (setsDoneEl) setsDoneEl.textContent = `${doneSets} / ${totalSets}`;
-            if (volEl) volEl.textContent = `${Math.round(totalVol).toLocaleString()} kg`;
+            const progressFill = document.getElementById('active-session-progress-fill');
+
+            const roundedTotalVol = Math.round(totalVol);
+            if (setsDoneEl) {
+                if (lastRenderedKpiDoneSets !== doneSets) {
+                    animateNumberValue(setsDoneEl, lastRenderedKpiDoneSets, doneSets, 240, (v) => `${v} / ${totalSets}`);
+                    lastRenderedKpiDoneSets = doneSets;
+                } else {
+                    setsDoneEl.textContent = `${doneSets} / ${totalSets}`;
+                }
+            }
+            if (volEl) {
+                if (lastRenderedKpiVolume !== roundedTotalVol) {
+                    animateNumberValue(volEl, lastRenderedKpiVolume, roundedTotalVol, 320, (v) => `${v.toLocaleString()} kg`);
+                    lastRenderedKpiVolume = roundedTotalVol;
+                } else {
+                    volEl.textContent = `${roundedTotalVol.toLocaleString()} kg`;
+                }
+            }
             if (prsEl) prsEl.textContent = String(prCount);
+            if (progressFill) {
+                const pct = totalSets > 0 ? Math.min(100, Math.round((doneSets / totalSets) * 100)) : 0;
+                progressFill.style.width = `${pct}%`;
+            }
+        }
+
+        function animateNumberValue(el, fromVal, toVal, durationMs, formatter) {
+            if (!el) return;
+            const startVal = Number(fromVal) || 0;
+            const endVal = Number(toVal) || 0;
+            if (startVal === endVal || durationMs <= 0) {
+                el.textContent = formatter(endVal);
+                return;
+            }
+            const startTime = performance.now();
+            const step = (now) => {
+                const progress = Math.min(1, (now - startTime) / durationMs);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const current = Math.round(startVal + (endVal - startVal) * eased);
+                el.textContent = formatter(current);
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    el.textContent = formatter(endVal);
+                }
+            };
+            requestAnimationFrame(step);
         }
 
         function updateActiveWorkoutDate(val) {
@@ -2010,13 +2188,200 @@
             const setObj = ex.sets[setIdx];
             setObj.done = !setObj.done;
 
-            const supersetGroups = computeSupersetGroups(activeWorkout.exercises);
-            const ssGroup = supersetGroups[exIdx];
+            let autoCollapsedJustNow = false;
+
+            if (setObj.done) {
+                lastCheckedSetKey = `${exIdx}-${setIdx}`;
+                triggerHapticPulse([25]);
+
+                // 2. Check if this working set hits an all-time PR for a particle burst
+                const isWarmup = setObj.tag === 'W';
+                const effectiveW = setObj.weight !== '' ? getEffectiveSetLoad(ex, setObj.weight) : 0;
+                const repsNum = parseInt(setObj.reps, 10) || 0;
+                if (!isWarmup && effectiveW > 0 && repsNum > 0) {
+                    const records = getAllTimeExerciseRecords(ex.name);
+                    const prBadges = evaluateSetPRBadges(ex.name, effectiveW, repsNum, records);
+                    if (prBadges.length > 0) {
+                        const rowEl = document.querySelector(`[data-set-row="${exIdx}-${setIdx}"]`);
+                        const rect = rowEl ? rowEl.getBoundingClientRect() : null;
+                        triggerCelebrationBurst(
+                            rect ? rect.right - 28 : window.innerWidth * 0.82,
+                            rect ? rect.top + rect.height / 2 : window.innerHeight * 0.45,
+                            26
+                        );
+                    }
+                }
+
+                if (userSettings.autoStartRest) {
+                    startRestTimer(userSettings.defaultRestSeconds || 90);
+                }
+            } else {
+                lastCheckedSetKey = null;
+            }
 
             if (setObj.done && ex.sets.length > 0 && ex.sets.every(s => s.done)) {
                 ex.collapsed = true;
+                autoCollapsedJustNow = true;
             }
 
+            saveActiveWorkoutToStorage();
+            renderActiveWorkout();
+
+            // 4. Auto-scroll smoothly to the next unfinished exercise card when a lift completes
+            if (autoCollapsedJustNow && activeWorkout) {
+                const nextUnfinishedIdx = activeWorkout.exercises.findIndex((item, idx) =>
+                    idx !== exIdx && Array.isArray(item.sets) && item.sets.some(s => !s.done)
+                );
+                if (nextUnfinishedIdx !== -1) {
+                    setTimeout(() => {
+                        const nextCard = document.querySelector(`[data-exercise-card="${nextUnfinishedIdx}"]`);
+                        if (nextCard) {
+                            const rect = nextCard.getBoundingClientRect();
+                            const targetY = window.scrollY + rect.top - 78;
+                            window.scrollTo({ top: Math.max(0, targetY), behavior: 'smooth' });
+                        }
+                    }, 240);
+                }
+            }
+        }
+
+        function openExerciseHistoryQuickPeek(exerciseName) {
+            const sorted = [...sessions].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            const matchingSessions = [];
+            for (const sess of sorted) {
+                const ex = (sess.exercises || []).find(e => e.name.toLowerCase() === exerciseName.toLowerCase());
+                if (ex && Array.isArray(ex.sets) && ex.sets.length > 0) {
+                    let bestE1rm = 0;
+                    ex.sets.forEach(s => {
+                        if (s.tag === 'W') return;
+                        const e1 = calculateEstimated1RM(s.weight, s.reps);
+                        if (e1 > bestE1rm) bestE1rm = e1;
+                    });
+                    matchingSessions.push({
+                        date: sess.date,
+                        splitName: sess.splitName || 'Workout',
+                        sets: ex.sets,
+                        bestE1rm
+                    });
+                }
+                if (matchingSessions.length >= 5) break;
+            }
+
+            const records = getAllTimeExerciseRecords(exerciseName);
+            const listHtml = matchingSessions.length > 0
+                ? matchingSessions.map((item, idx) => {
+                    const setsBadges = item.sets.map(s => {
+                        const tagPrefix = s.tag ? `[${s.tag}] ` : '';
+                        return `<span class="px-2 py-0.5 rounded-md bg-obsidian border border-slateborder text-[11px] font-mono font-bold text-slate-200">${tagPrefix}${s.weight}kg × ${s.reps}</span>`;
+                    }).join('');
+                    return `
+                        <div class="p-3 rounded-xl bg-slatecard/60 border border-slateborder space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div>
+                                    <span class="text-xs font-mono font-extrabold text-white">${escapeHtml(formatDisplayDate(item.date))}</span>
+                                    <span class="text-[11px] text-slate-400"> • ${escapeHtml(item.splitName)}</span>
+                                </div>
+                                ${item.bestE1rm > 0 ? `<span class="text-[11px] font-mono font-extrabold text-emerald-400">e1RM: ${item.bestE1rm}kg</span>` : ''}
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">${setsBadges}</div>
+                        </div>
+                    `;
+                }).join('')
+                : `<div class="p-5 rounded-xl bg-obsidian/70 border border-slateborder text-xs text-slate-400 text-center">No past logged sessions for ${escapeHtml(exerciseName)} yet.</div>`;
+
+            openModal(`
+                <div class="space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Recent Lift History (Last 5)</div>
+                            <h3 class="text-base font-extrabold text-white mt-0.5">${escapeHtml(exerciseName)}</h3>
+                            ${records.bestSet ? `<div class="text-[11px] font-mono text-amber-300 mt-0.5">★ All-Time Best: ${records.bestSet.weight}kg × ${records.bestSet.reps} (e1RM ${records.maxE1rm}kg)</div>` : ''}
+                        </div>
+                        <button type="button" onclick="closeModal()" class="px-2.5 py-1 rounded-lg bg-slatecard border border-slateborder text-xs font-bold text-slate-300">✕</button>
+                    </div>
+                    <div class="space-y-2 max-h-80 overflow-y-auto pr-0.5">
+                        ${listHtml}
+                    </div>
+                    <div class="flex justify-end pt-1">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">Done</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function triggerCelebrationBurst(originX, originY, count = 32) {
+            const canvas = document.getElementById('celebration-particle-canvas');
+            if (!canvas) return;
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = window.innerWidth * dpr;
+            canvas.height = window.innerHeight * dpr;
+            canvas.classList.remove('hidden');
+
+            const ctx = canvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const accentHex = getComputedStyle(document.documentElement).getPropertyValue('--accent-hex').trim() || '#3b82f6';
+            const colors = [accentHex, '#f59e0b', '#fbbf24', '#10b981', '#38bdf8'];
+            const particles = Array.from({ length: count }, (_, i) => {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                const speed = 3.2 + Math.random() * 5.8;
+                return {
+                    x: originX,
+                    y: originY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 2.4,
+                    size: 4 + Math.random() * 4,
+                    color: colors[i % colors.length],
+                    rotation: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 0.25,
+                    alpha: 1
+                };
+            });
+
+            const startTime = performance.now();
+            const duration = 900;
+
+            const frame = (now) => {
+                const elapsed = now - startTime;
+                const t = Math.min(1, elapsed / duration);
+                ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.24;
+                    p.vx *= 0.97;
+                    p.rotation += p.vRot;
+                    p.alpha = Math.max(0, 1 - Math.pow(t, 1.6));
+
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                    ctx.restore();
+                });
+
+                if (t < 1) {
+                    requestAnimationFrame(frame);
+                } else {
+                    ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+                    canvas.classList.add('hidden');
+                }
+            };
+
+            requestAnimationFrame(frame);
+        }
+
+        function cycleSetTag(exIdx, setIdx) {
+            const ex = activeWorkout?.exercises[exIdx];
+            if (!ex || !ex.sets[setIdx]) return;
+            const order = ['', 'W', 'D', 'F'];
+            const cur = ex.sets[setIdx].tag || '';
+            const next = order[(order.indexOf(cur) + 1) % order.length];
+            ex.sets[setIdx].tag = next;
+            triggerHapticPulse([15]);
             saveActiveWorkoutToStorage();
             renderActiveWorkout();
         }
@@ -2125,16 +2490,28 @@
                 rpe: lastSet ? lastSet.rpe : '',
                 done: false
             });
+            lastAddedSetKey = `${exIdx}-${ex.sets.length - 1}`;
+            triggerHapticPulse([15]);
             saveActiveWorkoutToStorage();
             renderActiveWorkout();
         }
 
-        function removeSetFromExercise(exIdx, setIdx) {
+        function removeSetFromExercise(exIdx, setIdx, btnEl) {
             const ex = activeWorkout.exercises[exIdx];
             if (!ex || ex.sets.length <= 1) return;
-            ex.sets.splice(setIdx, 1);
-            saveActiveWorkoutToStorage();
-            renderActiveWorkout();
+            const rowEl = btnEl ? btnEl.closest('[data-set-row]') : document.querySelector(`[data-set-row="${exIdx}-${setIdx}"]`);
+            const commitDelete = () => {
+                if (!activeWorkout?.exercises[exIdx] || activeWorkout.exercises[exIdx].sets.length <= 1) return;
+                activeWorkout.exercises[exIdx].sets.splice(setIdx, 1);
+                saveActiveWorkoutToStorage();
+                renderActiveWorkout();
+            };
+            if (rowEl) {
+                rowEl.classList.add('animate-set-exit');
+                setTimeout(commitDelete, 165);
+            } else {
+                commitDelete();
+            }
         }
 
         function moveExerciseInWorkout(exIdx, dir) {
@@ -2477,19 +2854,27 @@
             let totalWorkingSets = 0;
             const hitPRs = [];
 
+            const hasAnyCheckedSets = activeWorkout.exercises.some(ex =>
+                (ex.sets || []).some(s => s.done && (parseInt(s.reps, 10) || 0) > 0)
+            );
+
             activeWorkout.exercises.forEach(ex => {
                 const records = getAllTimeExerciseRecords(ex.name);
                 const baseMachineKg = ex.hasMachineWeight ? (parseFloat(ex.machineWeight) || 0) : 0;
                 const validSets = ex.sets
-                    .filter(s => s.weight !== '' && (parseFloat(s.weight) + baseMachineKg) > 0 && (parseInt(s.reps, 10) || 0) > 0)
+                    .filter(s => {
+                        const repsNum = parseInt(s.reps, 10) || 0;
+                        if (repsNum <= 0) return false;
+                        return hasAnyCheckedSets ? Boolean(s.done) : true;
+                    })
                     .map(s => {
-                        const effW = getEffectiveSetLoad(ex, s.weight);
+                        const effW = s.weight !== '' ? getEffectiveSetLoad(ex, s.weight) : getEffectiveSetLoad(ex, 0);
                         const repsNum = parseInt(s.reps, 10);
                         const isWarmup = s.tag === 'W';
                         if (!isWarmup) {
                             totalVolumeKg += effW * repsNum;
                             totalWorkingSets++;
-                            const badges = evaluateSetPRBadges(ex.name, effW, repsNum, records);
+                            const badges = effW > 0 ? evaluateSetPRBadges(ex.name, effW, repsNum, records) : [];
                             if (badges.length > 0 && !hitPRs.some(p => p.name === ex.name)) {
                                 hitPRs.push({ name: ex.name, label: `${effW}kg × ${repsNum}` });
                             }
@@ -2513,7 +2898,18 @@
                 }
             });
 
-            if (cleanedExercises.length === 0) return;
+            if (cleanedExercises.length === 0) {
+                openModal(`
+                    <div class="space-y-3">
+                        <h3 class="text-base font-extrabold text-white">No Completed Sets Logged</h3>
+                        <p class="text-xs text-slate-400">Enter reps on at least one set (or tap <span class="font-bold text-white">Cancel</span> at the top if you want to discard this workout).</p>
+                        <div class="flex justify-end gap-2 pt-1">
+                            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">Back to Workout</button>
+                        </div>
+                    </div>
+                `);
+                return;
+            }
 
             const durationSeconds = Math.max(60, Math.floor((Date.now() - (activeWorkout.startedAt || Date.now())) / 1000));
             const sessionId = activeWorkout.id || ('wk-' + Date.now());
@@ -2605,15 +3001,15 @@
                     <div class="grid grid-cols-3 gap-2">
                         <div class="bg-obsidian/80 border border-slateborder rounded-xl p-2.5 text-center">
                             <div class="text-[10px] font-bold uppercase text-slate-400">Duration</div>
-                            <div class="font-mono font-extrabold text-sm text-white mt-0.5">${mins} min</div>
+                            <div id="summary-stat-duration" class="font-mono font-extrabold text-sm text-white mt-0.5">0 min</div>
                         </div>
                         <div class="bg-obsidian/80 border border-slateborder rounded-xl p-2.5 text-center">
                             <div class="text-[10px] font-bold uppercase text-slate-400">Volume</div>
-                            <div class="font-mono font-extrabold text-sm text-emerald-400 mt-0.5">${summary.totalVolumeKg.toLocaleString()} kg</div>
+                            <div id="summary-stat-volume" class="font-mono font-extrabold text-sm text-emerald-400 mt-0.5">0 kg</div>
                         </div>
                         <div class="bg-obsidian/80 border border-slateborder rounded-xl p-2.5 text-center">
                             <div class="text-[10px] font-bold uppercase text-slate-400">Sets</div>
-                            <div class="font-mono font-extrabold text-sm text-white mt-0.5">${summary.totalWorkingSets}</div>
+                            <div id="summary-stat-sets" class="font-mono font-extrabold text-sm text-white mt-0.5">0</div>
                         </div>
                     </div>
 
@@ -2634,6 +3030,16 @@
                     </div>
                 </div>
             `);
+
+            animateNumberValue(document.getElementById('summary-stat-duration'), 0, mins, 450, (v) => `${v} min`);
+            animateNumberValue(document.getElementById('summary-stat-volume'), 0, summary.totalVolumeKg, 650, (v) => `${v.toLocaleString()} kg`);
+            animateNumberValue(document.getElementById('summary-stat-sets'), 0, summary.totalWorkingSets, 450, (v) => `${v}`);
+
+            if (summary.hitPRs && summary.hitPRs.length > 0) {
+                setTimeout(() => {
+                    triggerCelebrationBurst(window.innerWidth / 2, window.innerHeight * 0.34, 48);
+                }, 140);
+            }
         }
 
         function copyLastWorkoutSummaryToClipboard(btn) {
@@ -2942,11 +3348,43 @@
                     updateAnalyticsInspectBar(null, metric);
                 }
 
-                drawProgressionCanvas(canvas, points);
+                const chartSignature = `${exName}|${metric}|${analyticsTimeframe}|${points.length}|${points[points.length - 1]?.value || 0}`;
+                if (chartSignature !== analyticsLastChartSignature) {
+                    analyticsLastChartSignature = chartSignature;
+                    startProgressionCanvasAnimation(canvas, points);
+                } else {
+                    drawProgressionCanvas(canvas, points, 1);
+                }
                 renderAnalyticsSessionBreakdown(points, metric);
             }
 
             renderWeeklyMuscleGroupVolume();
+        }
+
+        function startProgressionCanvasAnimation(canvas, points) {
+            if (analyticsChartAnimRaf) {
+                cancelAnimationFrame(analyticsChartAnimRaf);
+                analyticsChartAnimRaf = null;
+            }
+            if (!points || points.length <= 1) {
+                analyticsChartAnimProgress = 1;
+                drawProgressionCanvas(canvas, points, 1);
+                return;
+            }
+            const startTime = performance.now();
+            const duration = 380;
+            const step = (now) => {
+                const raw = Math.min(1, (now - startTime) / duration);
+                const eased = 1 - Math.pow(1 - raw, 3);
+                analyticsChartAnimProgress = eased;
+                drawProgressionCanvas(canvas, points, eased);
+                if (raw < 1) {
+                    analyticsChartAnimRaf = requestAnimationFrame(step);
+                } else {
+                    analyticsChartAnimRaf = null;
+                }
+            };
+            analyticsChartAnimRaf = requestAnimationFrame(step);
         }
 
         function bindAnalyticsCanvasInteraction(canvas) {
@@ -3083,10 +3521,10 @@
                 return `
                     <div class="space-y-1">
                         <div class="flex items-center justify-between text-xs">
-                            <span class="font-bold text-slate-200">${group}</span>
-                            <span class="font-mono font-extrabold ${c > 0 ? 'text-emerald-400' : 'text-slate-500'}">${c} sets</span>
+                            <span class="font-bold text-white">${escapeHtml(group)}</span>
+                            <span class="font-mono font-bold text-slate-400">${c} set${c === 1 ? '' : 's'}</span>
                         </div>
-                        <div class="w-full h-2 rounded-full bg-obsidian border border-slateborder overflow-hidden">
+                        <div class="w-full h-2 rounded-full bg-obsidian border border-slateborder/80 overflow-hidden">
                             <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: ${pct}%;"></div>
                         </div>
                     </div>
@@ -3094,7 +3532,7 @@
             }).join('');
         }
 
-        function drawProgressionCanvas(canvas, points) {
+        function drawProgressionCanvas(canvas, points, animProgress = 1) {
             const dpr = window.devicePixelRatio || 1;
             const rect = canvas.parentElement.getBoundingClientRect();
             canvas.width = Math.max(280, rect.width) * dpr;
@@ -3158,6 +3596,13 @@
             });
             analyticsRenderedCoords = coords;
 
+            // Clip animated line + area fill smoothly left-to-right
+            const clipRightX = padL + plotW * Math.max(0.02, Math.min(1, animProgress));
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(padL - 8, 0, (clipRightX - padL) + 16, H);
+            ctx.clip();
+
             if (coords.length > 1) {
                 const grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
                 grad.addColorStop(0, `rgba(${rCol || 59}, ${gCol || 130}, ${bCol || 246}, 0.28)`);
@@ -3172,7 +3617,7 @@
                 ctx.fill();
             }
 
-            if (analyticsSelectedPointIdx !== null && coords[analyticsSelectedPointIdx]) {
+            if (analyticsSelectedPointIdx !== null && coords[analyticsSelectedPointIdx] && animProgress >= 0.98) {
                 const selC = coords[analyticsSelectedPointIdx];
                 ctx.save();
                 ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.25)' : 'rgba(255, 255, 255, 0.25)';
@@ -3196,7 +3641,12 @@
             });
             ctx.stroke();
 
+            ctx.restore();
+
             coords.forEach((c, idx) => {
+                const pointThreshold = coords.length <= 1 ? 0 : idx / (coords.length - 1);
+                if (animProgress < pointThreshold * 0.92) return;
+
                 const isSelected = idx === analyticsSelectedPointIdx;
 
                 if (c.isPR) {
@@ -3525,6 +3975,57 @@
                 <div class="space-y-3">
                     <h3 class="text-base font-extrabold text-white">New Training Split</h3>
                     <input type="text" id="new-split-name-input" placeholder="Split Name (e.g. Upper Body)" class="w-full h-11 px-3 rounded-xl bg-obsidian border border-slateborder text-sm font-bold text-white">
+                    <div class="space-y-1.5">
+                        <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Select Exercise From Library</label>
+                        <select id="split-modal-muscle-filter" onchange="updateSplitModalLibraryDropdown()" class="w-full h-10 px-3 rounded-xl bg-obsidian border border-slateborder text-xs font-bold text-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            ${buildSplitMuscleFilterOptions()}
+                        </select>
+                        <div class="flex items-center gap-2">
+                            <select id="split-modal-lib-select" class="flex-1 min-w-0 h-11 px-3 rounded-xl bg-obsidian border border-slateborder text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                ${buildSplitLibrarySelectOptions('ALL')}
+                            </select>
+                            <button type="button" onclick="addSelectedLibraryExerciseToSplitDraft()" class="h-11 px-3.5 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold shrink-0">
+                                + Add Exercise
+                            </button>
+                        </div>
+                    </div>
+                    <div class="space-y-1.5">
+                        <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Split Exercises</label>
+                        <div id="split-modal-exercises-list" class="space-y-1.5 max-h-48 overflow-y-auto pr-0.5"></div>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slatecard border border-slateborder text-xs font-bold text-slate-300">Cancel</button>
+                        <button type="button" onclick="saveNewSplitFromModal()" class="px-4 py-2 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">Create Split</button>
+                    </div>
+                </div>
+            `);
+            renderSplitModalExercisesList();
+        }
+
+        function saveNewSplitFromModal() {
+            const name = document.getElementById('new-split-name-input')?.value.trim();
+            if (!name) return;
+            const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + Date.now();
+            splitTemplates.push({
+                id,
+                name,
+                exercises: [...editingSplitDraftExercises]
+            });
+            selectedSetupSplitId = id;
+            saveTemplatesToStorage();
+            closeModal();
+            renderSplitsAndLibraryView();
+            showToast(`Created split: ${name}`);
+        }
+
+        function openEditSplitModal(idx) {
+            const tpl = splitTemplates[idx];
+            if (!tpl) return;
+            editingSplitDraftExercises = [...(tpl.exercises || [])];
+            openModal(`
+                <div class="space-y-3">
+                    <h3 class="text-base font-extrabold text-white">Edit Training Split</h3>
+                    <input type="text" id="edit-split-name-input" value="${escapeHtml(tpl.name)}" placeholder="Split Name" class="w-full h-11 px-3 rounded-xl bg-obsidian border border-slateborder text-sm font-bold text-white">
                     <div class="space-y-1.5">
                         <label class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Select Exercise From Library</label>
                         <select id="split-modal-muscle-filter" onchange="updateSplitModalLibraryDropdown()" class="w-full h-10 px-3 rounded-xl bg-obsidian border border-slateborder text-xs font-bold text-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -4069,6 +4570,11 @@
             if (!backdrop || !card) return;
             card.innerHTML = innerHtml;
             backdrop.classList.remove('hidden');
+            backdrop.classList.remove('animate-backdrop-enter');
+            card.classList.remove('animate-modal-enter');
+            void card.offsetWidth;
+            backdrop.classList.add('animate-backdrop-enter');
+            card.classList.add('animate-modal-enter');
         }
 
         function closeModal() {
