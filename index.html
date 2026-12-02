@@ -479,7 +479,8 @@
                         <button type="button" onclick="setAnalyticsMuscleFilter('Back')" data-muscle-pill="Back" class="px-2.5 py-1 rounded-lg bg-slatecard border border-slateborder text-[11px] font-bold text-slate-300 transition">Back</button>
                         <button type="button" onclick="setAnalyticsMuscleFilter('Legs')" data-muscle-pill="Legs" class="px-2.5 py-1 rounded-lg bg-slatecard border border-slateborder text-[11px] font-bold text-slate-300 transition">Legs</button>
                         <button type="button" onclick="setAnalyticsMuscleFilter('Shoulders')" data-muscle-pill="Shoulders" class="px-2.5 py-1 rounded-lg bg-slatecard border border-slateborder text-[11px] font-bold text-slate-300 transition">Shoulders</button>
-                        <button type="button" onclick="setAnalyticsMuscleFilter('Arms')" data-muscle-pill="Arms" class="px-2.5 py-1 rounded-lg bg-slatecard border border-slateborder text-[11px] font-bold text-slate-300 transition">Arms</button>
+                        <button type="button" onclick="setAnalyticsMuscleFilter('Biceps')" data-muscle-pill="Biceps" class="px-2.5 py-1 rounded-lg bg-slatecard border border-slateborder text-[11px] font-bold text-slate-300 transition">Biceps</button>
+                        <button type="button" onclick="setAnalyticsMuscleFilter('Triceps')" data-muscle-pill="Triceps" class="px-2.5 py-1 rounded-lg bg-slatecard border border-slateborder text-[11px] font-bold text-slate-300 transition">Triceps</button>
                     </div>
                     <div class="flex items-center gap-1 bg-obsidian border border-slateborder rounded-xl p-1" id="analytics-timeframe-pills">
                         <button type="button" onclick="setAnalyticsTimeframe('1M')" data-tf-pill="1M" class="px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold text-slate-400 transition">1M</button>
@@ -2671,9 +2672,92 @@
             }).filter(ex => ex.sets.length > 0);
 
             if (cleanedExercises.length === 0) {
-                showToast('Log at least 1 set before finishing');
+                openModal(`
+                    <h3 class="text-base font-extrabold text-white">No Sets Logged Yet</h3>
+                    <p class="text-xs text-slate-400">Log at least 1 set before ending your workout.</p>
+                    <div class="flex items-center justify-end pt-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">Got It</button>
+                    </div>
+                `);
                 return;
             }
+
+            const totalSetsCount = cleanedExercises.reduce((acc, ex) => acc + ex.sets.length, 0);
+            openModal(`
+                <h3 class="text-base font-extrabold text-white">End Workout?</h3>
+                <p class="text-xs text-slate-400">Finish and save <span class="text-white font-bold">${escapeHtml(activeWorkout.splitName || 'Workout')}</span> (${cleanedExercises.length} exercise${cleanedExercises.length === 1 ? '' : 's'}, ${totalSetsCount} set${totalSetsCount === 1 ? '' : 's'})?</p>
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slatecard border border-slateborder text-xs font-extrabold text-slate-300">Keep Lifting</button>
+                    <button type="button" onclick="confirmFinishAndSaveWorkout()" class="px-4 py-2 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">End &amp; Save</button>
+                </div>
+            `);
+        }
+
+        function confirmFinishAndSaveWorkout() {
+            if (!activeWorkout) return;
+            closeModal();
+            closeGymKeypad();
+
+            const cleanedExercises = (activeWorkout.exercises || []).map(ex => {
+                const completedSets = (ex.sets || []).filter(s => s.done || s.weight !== '' || s.reps !== '');
+                return {
+                    name: ex.name,
+                    supersetGroup: ex.supersetGroup || null,
+                    sets: completedSets.map(s => ({
+                        weight: s.weight === '' ? 0 : Number(s.weight),
+                        reps: s.reps === '' ? 0 : Number(s.reps),
+                        rpe: s.rpe === '' ? '' : Number(s.rpe),
+                        done: true
+                    }))
+                };
+            }).filter(ex => ex.sets.length > 0);
+
+            if (cleanedExercises.length === 0) return;
+
+            let totalSets = 0;
+            let totalVolume = 0;
+            const pbHighlights = [];
+
+            cleanedExercises.forEach(ex => {
+                const priorRecords = getAllTimeExerciseRecords(ex.name);
+                let sessionBestWeight = 0;
+                let sessionBestE1rm = 0;
+                let sessionBestRepsForWeight = 0;
+
+                ex.sets.forEach(s => {
+                    totalSets++;
+                    const effW = getEffectiveSetLoad(ex.name, s.weight);
+                    const reps = Number(s.reps) || 0;
+                    totalVolume += effW * reps;
+                    const e1rm = computeOneRepMax(effW, reps);
+
+                    if (effW > sessionBestWeight || (effW === sessionBestWeight && reps > sessionBestRepsForWeight)) {
+                        sessionBestWeight = effW;
+                        sessionBestRepsForWeight = reps;
+                    }
+                    if (e1rm > sessionBestE1rm) {
+                        sessionBestE1rm = e1rm;
+                    }
+                });
+
+                if (sessionBestWeight > 0) {
+                    const beatWeight = priorRecords.bestWeight > 0 && sessionBestWeight > priorRecords.bestWeight;
+                    const beatE1rm = priorRecords.bestE1rm > 0 && sessionBestE1rm > priorRecords.bestE1rm;
+                    const isFirstBaseline = priorRecords.bestWeight === 0;
+
+                    if (beatWeight || beatE1rm || isFirstBaseline) {
+                        const tag = isFirstBaseline
+                            ? 'First PB'
+                            : (beatWeight && beatE1rm ? 'Weight & e1RM PB' : (beatWeight ? 'Top Weight PB' : 'Est. 1RM PB'));
+                        pbHighlights.push({
+                            name: ex.name,
+                            detail: `${sessionBestWeight} kg × ${sessionBestRepsForWeight}`,
+                            e1rm: sessionBestE1rm,
+                            tag
+                        });
+                    }
+                }
+            });
 
             const durationMin = Math.max(1, Math.round((Date.now() - (activeWorkout.startedAt || Date.now())) / 60000));
             const completedSession = {
@@ -2696,11 +2780,60 @@
             launchCelebrationParticles();
             triggerHaptic([25, 40, 35]);
             renderLogTabView();
-            showToast('Session saved! Great work.');
 
             if (userSettings.gdriveAutoSync && userSettings.gdriveClientId) {
                 syncWorkoutBackupToGoogleDrive(true);
             }
+
+            const pbSectionHtml = pbHighlights.length > 0
+                ? `
+                    <div class="space-y-1.5">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">★ Personal Bests (${pbHighlights.length})</div>
+                        <div class="space-y-1.5 max-h-44 overflow-y-auto pr-0.5">
+                            ${pbHighlights.map(pb => `
+                                <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/40 flex items-center justify-between gap-2">
+                                    <div class="min-w-0">
+                                        <div class="text-xs font-extrabold text-white truncate">${escapeHtml(pb.name)}</div>
+                                        <div class="text-[10px] font-mono text-amber-300">${escapeHtml(pb.tag)} • e1RM ${pb.e1rm} kg</div>
+                                    </div>
+                                    <span class="font-mono font-extrabold text-xs text-amber-400 shrink-0">${escapeHtml(pb.detail)}</span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `
+                : `<div class="p-2.5 rounded-xl bg-slatecard/60 border border-slateborder text-xs text-slate-400 text-center">Solid session banked — keep pushing toward your next PB!</div>`;
+
+            openModal(`
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="slambo-wordmark text-xl text-emerald-400">WORKOUT COMPLETE</div>
+                        <p class="text-xs text-slate-400">${escapeHtml(completedSession.splitName)} • ${formatDisplayDate(completedSession.date)}</p>
+                    </div>
+                    <button type="button" onclick="closeModal()" class="text-xs font-bold text-slate-400 hover:text-white px-2 py-1">✕</button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-obsidian/80 border border-slateborder rounded-xl p-2.5 text-center">
+                        <div class="text-[10px] font-bold uppercase text-slate-400">Duration</div>
+                        <div class="font-mono font-extrabold text-sm text-white mt-0.5">${durationMin} min</div>
+                    </div>
+                    <div class="bg-obsidian/80 border border-slateborder rounded-xl p-2.5 text-center">
+                        <div class="text-[10px] font-bold uppercase text-slate-400">Sets</div>
+                        <div class="font-mono font-extrabold text-sm text-white mt-0.5">${totalSets}</div>
+                    </div>
+                    <div class="bg-obsidian/80 border border-slateborder rounded-xl p-2.5 text-center">
+                        <div class="text-[10px] font-bold uppercase text-slate-400">Volume</div>
+                        <div class="font-mono font-extrabold text-sm text-emerald-400 mt-0.5">${Math.round(totalVolume).toLocaleString()} kg</div>
+                    </div>
+                </div>
+
+                ${pbSectionHtml}
+
+                <div class="pt-1">
+                    <button type="button" onclick="closeModal()" class="w-full py-2.5 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">Done</button>
+                </div>
+            `);
         }
 
         // =====================================================================
@@ -2754,7 +2887,6 @@
             const filteredNames = allNames.filter(name => {
                 if (analyticsMuscleFilter === 'ALL') return true;
                 const m = (getExerciseMeta(name).muscle || '').toLowerCase();
-                if (analyticsMuscleFilter === 'Arms') return m.includes('bicep') || m.includes('tricep') || m.includes('arm');
                 return m.includes(analyticsMuscleFilter.toLowerCase());
             });
 
