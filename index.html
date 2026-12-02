@@ -705,6 +705,21 @@
 
                 <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder">
                     <div>
+                        <div class="text-xs font-extrabold text-white">Auto Rest Timer (Seconds)</div>
+                        <div class="text-[11px] text-slate-400">Countdown started automatically after ticking off a set</div>
+                    </div>
+                    <select id="setting-rest-seconds" onchange="updateSetting('defaultRestSeconds', parseInt(this.value, 10))" class="h-9 px-2.5 rounded-lg bg-obsidian border border-slateborder text-xs font-mono font-bold text-white">
+                        <option value="0">Off</option>
+                        <option value="45">45s</option>
+                        <option value="60">60s (1:00)</option>
+                        <option value="90">90s (1:30)</option>
+                        <option value="120">120s (2:00)</option>
+                        <option value="180">180s (3:00)</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder">
+                    <div>
                         <div class="text-xs font-extrabold text-white">Estimated 1RM Formula</div>
                         <div class="text-[11px] text-slate-400">Used for Previous Best badges & charts</div>
                     </div>
@@ -3103,7 +3118,7 @@
                         </div>
 
                         <!-- Itemized Lift Lines -->
-                        <div class="max-h-40 overflow-y-auto pr-0.5">
+                        <div>
                             ${itemizedReceiptRows}
                         </div>
 
