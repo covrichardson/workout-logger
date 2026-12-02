@@ -2071,7 +2071,7 @@
                     const canCopySet1 = ex.sets.length > 1 && firstSet && (firstSet.weight !== '' || firstSet.reps !== '');
 
                     return `
-                        <div class="relative overflow-hidden ${outerRadiusClass}">
+                        <div data-exercise-wrapper="${exIdx}" class="relative overflow-hidden ${outerRadiusClass}">
                             <!-- Revealed Swipe-Right Action Backdrop -->
                             <div data-swipe-swap-bg="${exIdx}" class="absolute inset-0 ${outerRadiusClass} bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-start pl-4 pointer-events-none opacity-0 transition-opacity duration-150">
                                 <div class="flex items-center gap-2.5 text-emerald-400">
@@ -3228,10 +3228,19 @@
                 bodyEl.classList.add('hidden');
             });
 
+            const allWrappers = Array.from(document.querySelectorAll('[data-exercise-wrapper]'));
+            allWrappers.forEach(w => {
+                w.classList.remove('overflow-hidden');
+                w.style.overflow = 'visible';
+            });
+
             const allCards = Array.from(document.querySelectorAll('[data-exercise-card]'));
             const cardRects = allCards.map(el => el.getBoundingClientRect());
             const activeRect = cardRects[exIdx];
             const collapsedCompensationY = (event.clientY - pointerOffsetInHeader) - activeRect.top;
+            const slotSpacing = cardRects.length > 1
+                ? Math.max(activeRect.height + 14, cardRects[1].top - cardRects[0].top)
+                : (activeRect.height + 14);
 
             exerciseDragState = {
                 fromIdx: exIdx,
@@ -3242,12 +3251,17 @@
                 startScrollY: window.scrollY,
                 collapsedCompensationY,
                 cardEl,
+                allWrappers,
                 allCards,
                 cardRects,
-                cardHeight: activeRect.height + 14,
+                cardHeight: slotSpacing,
                 autoScrollRaf: null
             };
 
+            if (allWrappers[exIdx]) {
+                allWrappers[exIdx].style.position = 'relative';
+                allWrappers[exIdx].style.zIndex = '40';
+            }
             cardEl.style.position = 'relative';
             cardEl.style.zIndex = '40';
             cardEl.style.transition = 'none';
@@ -3341,7 +3355,7 @@
                     cancelAnimationFrame(exerciseDragState.autoScrollRaf);
                 }
 
-                const { fromIdx, toIdx, cardEl, allCards, cardHeight } = exerciseDragState;
+                const { fromIdx, toIdx, cardEl, allWrappers, allCards, cardHeight } = exerciseDragState;
                 exerciseDragState = null;
 
                 const settleShift = (toIdx - fromIdx) * cardHeight;
@@ -3354,6 +3368,12 @@
                 }
 
                 setTimeout(() => {
+                    allWrappers.forEach(w => {
+                        w.classList.add('overflow-hidden');
+                        w.style.overflow = '';
+                        w.style.position = '';
+                        w.style.zIndex = '';
+                    });
                     allCards.forEach(el => {
                         el.style.transition = '';
                         el.style.transform = '';
