@@ -2260,13 +2260,48 @@
                                     <div class="text-sm font-extrabold text-white">${escapeHtml(sess.splitName || 'Workout')}</div>
                                     <div class="text-[11px] font-mono text-slate-400">${formatDisplayDate(sess.date)} • ${sess.durationMinutes || 45} min • ${Math.round(totalVol).toLocaleString()} kg</div>
                                 </div>
-                                <button type="button" onclick="deleteHistorySession('${escapeJsString(sess.id)}')" class="px-2 py-1 rounded-lg bg-obsidian border border-slateborder text-[10px] font-bold text-slate-400 hover:text-rose-400">Delete</button>
+                                <div class="flex items-center gap-1.5 shrink-0">
+                                    <button type="button" onclick="openEditHistoryNotesModal('${escapeJsString(sess.id)}')" class="px-2.5 py-1 rounded-lg bg-obsidian border border-slateborder text-[10px] font-bold text-emerald-400 hover:border-emerald-500/50">${sess.notes ? 'Edit Note' : '+ Note'}</button>
+                                    <button type="button" onclick="deleteHistorySession('${escapeJsString(sess.id)}')" class="px-2 py-1 rounded-lg bg-obsidian border border-slateborder text-[10px] font-bold text-slate-400 hover:text-rose-400">Delete</button>
+                                </div>
                             </div>
                             ${sess.notes ? `<div class="text-[11px] italic text-amber-300/90">"${escapeHtml(sess.notes)}"</div>` : ''}
                             <div class="space-y-1 pt-1 border-t border-slateborder/60">${exLines}</div>
                         </div>
                     `;
                 }).join('');
+            }
+        }
+
+        function openEditHistoryNotesModal(sessionId) {
+            const sess = sessions.find(s => s.id === sessionId);
+            if (!sess) return;
+            openModal(`
+                <div class="space-y-3">
+                    <div>
+                        <h3 class="text-base font-extrabold text-white">Session Notes</h3>
+                        <p class="text-[11px] font-mono text-slate-400">${escapeHtml(sess.splitName || 'Workout')} • ${formatDisplayDate(sess.date)}</p>
+                    </div>
+                    <textarea id="edit-history-notes-textarea" rows="4" placeholder="Add post-workout notes, energy level, soreness, or cues for next time..." class="w-full p-3 rounded-xl bg-obsidian border border-slateborder text-xs font-medium text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500">${escapeHtml(sess.notes || '')}</textarea>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slatecard border border-slateborder text-xs font-bold text-slate-300">Cancel</button>
+                        <button type="button" onclick="saveHistorySessionNotes('${escapeJsString(sess.id)}')" class="px-4 py-2 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">Save Note</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function saveHistorySessionNotes(sessionId) {
+            const sess = sessions.find(s => s.id === sessionId);
+            if (!sess) return;
+            const ta = document.getElementById('edit-history-notes-textarea');
+            sess.notes = (ta ? ta.value : '').trim();
+            saveSessionsToStorage();
+            closeModal();
+            renderHistoryView();
+            showToast(sess.notes ? 'Session note saved' : 'Session note cleared');
+            if (userSettings.gdriveAutoSync !== false && userSettings.gdriveClientId && gdriveAccessToken) {
+                syncWorkoutBackupToGoogleDrive(true);
             }
         }
 
