@@ -2935,6 +2935,88 @@
                 syncWorkoutBackupToGoogleDrive(true);
             }
 
+            openSamboReceiptModal(completedSession, pbHighlights);
+        }
+
+        function computeSessionPbHighlights(targetSession) {
+            const pbHighlights = [];
+            if (!targetSession || !Array.isArray(targetSession.exercises)) return pbHighlights;
+
+            const priorSessions = sessions.filter(s => s.id !== targetSession.id && (s.date || '') <= (targetSession.date || ''));
+
+            targetSession.exercises.forEach(ex => {
+                let priorBestWeight = 0;
+                let priorBestE1rm = 0;
+                priorSessions.forEach(ps => {
+                    const found = (ps.exercises || []).find(e => e.name.toLowerCase() === ex.name.toLowerCase());
+                    if (!found) return;
+                    (found.sets || []).forEach(s => {
+                        const effW = getEffectiveSetLoad(ex.name, s.weight);
+                        const reps = Number(s.reps) || 0;
+                        if (effW > priorBestWeight) priorBestWeight = effW;
+                        const e1 = computeOneRepMax(effW, reps);
+                        if (e1 > priorBestE1rm) priorBestE1rm = e1;
+                    });
+                });
+
+                let sessionBestWeight = 0;
+                let sessionBestE1rm = 0;
+                let sessionBestRepsForWeight = 0;
+                (ex.sets || []).forEach(s => {
+                    const effW = getEffectiveSetLoad(ex.name, s.weight);
+                    const reps = Number(s.reps) || 0;
+                    const e1rm = computeOneRepMax(effW, reps);
+                    if (effW > sessionBestWeight || (effW === sessionBestWeight && reps > sessionBestRepsForWeight)) {
+                        sessionBestWeight = effW;
+                        sessionBestRepsForWeight = reps;
+                    }
+                    if (e1rm > sessionBestE1rm) {
+                        sessionBestE1rm = e1rm;
+                    }
+                });
+
+                if (sessionBestWeight > 0) {
+                    const beatWeight = priorBestWeight > 0 && sessionBestWeight > priorBestWeight;
+                    const beatE1rm = priorBestE1rm > 0 && sessionBestE1rm > priorBestE1rm;
+                    const isFirstBaseline = priorBestWeight === 0;
+
+                    if (beatWeight || beatE1rm || isFirstBaseline) {
+                        const tag = isFirstBaseline
+                            ? 'First PB'
+                            : (beatWeight && beatE1rm ? 'Weight & e1RM PB' : (beatWeight ? 'Top Weight PB' : 'Est. 1RM PB'));
+                        pbHighlights.push({
+                            name: ex.name,
+                            detail: `${sessionBestWeight} kg × ${sessionBestRepsForWeight}`,
+                            e1rm: sessionBestE1rm,
+                            tag
+                        });
+                    }
+                }
+            });
+
+            return pbHighlights;
+        }
+
+        function openHistorySessionReceipt(sessionId) {
+            const sess = sessions.find(s => s.id === sessionId);
+            if (!sess) return;
+            const pbHighlights = computeSessionPbHighlights(sess);
+            triggerHaptic(12);
+            openSamboReceiptModal(sess, pbHighlights);
+        }
+
+        function openSamboReceiptModal(completedSession, pbHighlights = []) {
+            const cleanedExercises = completedSession.exercises || [];
+            let totalSets = 0;
+            let totalVolume = 0;
+            cleanedExercises.forEach(ex => {
+                (ex.sets || []).forEach(s => {
+                    totalSets++;
+                    totalVolume += getEffectiveSetLoad(ex.name, s.weight) * (Number(s.reps) || 0);
+                });
+            });
+
+            const durationMin = completedSession.durationMin || 45;
             const receiptOrderNo = String(completedSession.id || '').slice(-6).toUpperCase();
             lastCompletedReceiptData = {
                 orderNo: receiptOrderNo,
@@ -2945,20 +3027,20 @@
                 totalVolume: Math.round(totalVolume),
                 exercises: cleanedExercises.map(ex => ({
                     name: ex.name,
-                    volume: Math.round(ex.sets.reduce((sum, s) => sum + (getEffectiveSetLoad(ex.name, s.weight) * (Number(s.reps) || 0)), 0)),
-                    setsDetail: ex.sets.map(s => `${getEffectiveSetLoad(ex.name, s.weight)}×${s.reps}`).join(' ')
+                    volume: Math.round((ex.sets || []).reduce((sum, s) => sum + (getEffectiveSetLoad(ex.name, s.weight) * (Number(s.reps) || 0)), 0)),
+                    setsDetail: (ex.sets || []).map(s => `${getEffectiveSetLoad(ex.name, s.weight)}×${s.reps}`).join(' ')
                 })),
                 pbHighlights
             };
 
             const receiptLines = [
-                `🏋️ SAMBO'S SLAMBO — ${completedSession.splitName.toUpperCase()}`,
+                `🏋️ SAMBO'S SLAMBO — ${(completedSession.splitName || 'WORKOUT').toUpperCase()}`,
                 `📅 ${formatDisplayDate(completedSession.date)} • ⏱ ${durationMin} min`,
                 `📊 ${totalSets} Sets • ${Math.round(totalVolume).toLocaleString()} kg Lifted`,
                 ''
             ];
             cleanedExercises.forEach(ex => {
-                const setsStr = ex.sets.map(s => `${getEffectiveSetLoad(ex.name, s.weight)}kg×${s.reps}`).join(', ');
+                const setsStr = (ex.sets || []).map(s => `${getEffectiveSetLoad(ex.name, s.weight)}kg×${s.reps}`).join(', ');
                 receiptLines.push(`• ${ex.name}: ${setsStr}`);
             });
             if (pbHighlights.length > 0) {
@@ -2984,13 +3066,13 @@
                 `
                 : `
                     <div class="pt-2 border-t border-dashed border-zinc-400 text-[10px] text-center text-zinc-600">
-                        NO NEW PBS TODAY — SOLID WORK BANKED
+                        NO NEW PBS ON THIS SESSION — SOLID WORK BANKED
                     </div>
                 `;
 
             const itemizedReceiptRows = cleanedExercises.map((ex, idx) => {
-                const exVol = ex.sets.reduce((sum, s) => sum + (getEffectiveSetLoad(ex.name, s.weight) * (Number(s.reps) || 0)), 0);
-                const setsDetail = ex.sets.map(s => `${getEffectiveSetLoad(ex.name, s.weight)}×${s.reps}`).join(' ');
+                const exVol = (ex.sets || []).reduce((sum, s) => sum + (getEffectiveSetLoad(ex.name, s.weight) * (Number(s.reps) || 0)), 0);
+                const setsDetail = (ex.sets || []).map(s => `${getEffectiveSetLoad(ex.name, s.weight)}×${s.reps}`).join(' ');
                 return `
                     <div class="py-1 border-b border-dotted border-zinc-300 last:border-b-0">
                         <div class="flex items-baseline justify-between gap-2 text-[11px] font-bold text-zinc-900">
@@ -3751,11 +3833,14 @@
                 return `
                     <div class="p-3.5 rounded-2xl bg-slatecard/70 border border-slateborder space-y-2">
                         <div class="flex items-start justify-between gap-2">
-                            <div>
+                            <div onclick="openHistorySessionReceipt('${escapeJsString(sess.id)}')" class="min-w-0 flex-1 cursor-pointer">
                                 <div class="text-sm font-extrabold text-white">${escapeHtml(sess.splitName || 'Workout')}</div>
                                 <div class="text-[11px] font-mono text-slate-400">${formatDisplayDate(sess.date)} • ${sess.durationMin || 45} min</div>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="openHistorySessionReceipt('${escapeJsString(sess.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-extrabold text-emerald-400 transition">
+                                    Receipt
+                                </button>
                                 <button type="button" onclick="openEditHistoryNotesModal('${escapeJsString(sess.id)}')" class="px-2.5 py-1 rounded-lg bg-slatepanel hover:bg-slate-800 border border-slateborder text-[11px] font-extrabold text-sky-400 transition">
                                     ${sess.notes ? 'Edit Note' : '+ Note'}
                                 </button>
@@ -3765,7 +3850,7 @@
                             </div>
                         </div>
                         ${sess.notes ? `<div class="p-2.5 rounded-xl bg-slatepanel border border-slateborder text-xs text-slate-300 italic">"${escapeHtml(sess.notes)}"</div>` : ''}
-                        <div class="pt-0.5">${exLines}</div>
+                        <div onclick="openHistorySessionReceipt('${escapeJsString(sess.id)}')" class="pt-0.5 cursor-pointer">${exLines}</div>
                     </div>
                 `;
             }).join('');
