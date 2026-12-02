@@ -3264,7 +3264,118 @@
                 box.innerHTML = `<span class="text-xs text-slate-400">No exercises selected yet.</span>`;
                 return;
             }
-            box.innerHTML = selectedNames.map(n => `<span class="px-2 py-1 rounded-lg bg-slatecard border border-slateborder text-[11px] font-bold text-white">${escapeHtml(n)}</span>`).join('');
+            box.innerHTML = selectedNames.map((n, idx) => `
+                <div data-split-drag-idx="${idx}" class="w-full p-2.5 rounded-xl bg-slatecard border border-slateborder flex items-center justify-between gap-2 select-none">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <button type="button" onpointerdown="startSplitExerciseDrag(event, '${target}', ${idx})" style="touch-action: none;" class="px-2 py-1 rounded-lg bg-slatepanel border border-slateborder text-slate-400 cursor-grab active:cursor-grabbing text-xs shrink-0" title="Drag to reorder">☰</button>
+                        <span class="font-mono text-[11px] font-bold text-slate-400 shrink-0">${idx + 1}.</span>
+                        <span class="text-xs font-extrabold text-white truncate">${escapeHtml(n)}</span>
+                    </div>
+                    <button type="button" onclick="removeExerciseFromSplitModal('${target}', ${idx})" class="px-2 py-1 rounded-lg bg-slatepanel hover:bg-rose-500/20 border border-slateborder text-[11px] font-bold text-slate-400 hover:text-rose-300 shrink-0" title="Remove">✕</button>
+                </div>
+            `).join('');
+        }
+
+        function removeExerciseFromSplitModal(target, idx) {
+            const hiddenEl = document.getElementById(`${target}-split-selected-json`);
+            if (!hiddenEl) return;
+            let list = [];
+            try { list = JSON.parse(hiddenEl.value || '[]'); } catch (e) {}
+            list.splice(idx, 1);
+            hiddenEl.value = JSON.stringify(list);
+            triggerHaptic(12);
+            renderSplitModalSelectedChips(target, list);
+        }
+
+        function startSplitExerciseDrag(e, target, fromIdx) {
+            const hiddenEl = document.getElementById(`${target}-split-selected-json`);
+            const box = document.getElementById(`${target}-split-chips-preview`);
+            if (!hiddenEl || !box) return;
+
+            let list = [];
+            try { list = JSON.parse(hiddenEl.value || '[]'); } catch (err) {}
+            if (list.length < 2) return;
+
+            e.preventDefault();
+            e.stopPropagation();
+
+            const handleEl = e.currentTarget;
+            if (handleEl && typeof handleEl.setPointerCapture === 'function' && e.pointerId !== undefined) {
+                try { handleEl.setPointerCapture(e.pointerId); } catch (err) {}
+            }
+
+            const rows = Array.from(box.querySelectorAll('[data-split-drag-idx]'));
+            const rects = rows.map(r => r.getBoundingClientRect());
+            const draggedRow = rows[fromIdx];
+            if (!draggedRow) return;
+
+            const accentHex = getComputedStyle(document.documentElement).getPropertyValue('--accent-hex').trim() || '#3b82f6';
+            const startY = e.clientY;
+            let currentTargetIdx = fromIdx;
+
+            rows.forEach((r, i) => {
+                if (i !== fromIdx) {
+                    r.style.transition = 'transform 140ms cubic-bezier(0.22, 1, 0.36, 1)';
+                }
+            });
+
+            draggedRow.style.zIndex = '40';
+            draggedRow.style.position = 'relative';
+            draggedRow.style.transition = 'none';
+            draggedRow.style.setProperty('border', `2px solid ${accentHex}`, 'important');
+            draggedRow.style.setProperty('box-shadow', `0 14px 28px -6px rgba(0, 0, 0, 0.45), 0 0 0 2px ${accentHex}44`, 'important');
+
+            const onPointerMove = (moveEvt) => {
+                if (moveEvt.cancelable) moveEvt.preventDefault();
+                const dy = moveEvt.clientY - startY;
+                draggedRow.style.transform = `translateY(${dy}px) scale(1.02)`;
+
+                const draggedCenterY = rects[fromIdx].top + rects[fromIdx].height / 2 + dy;
+                let newTarget = fromIdx;
+                for (let i = 0; i < rects.length; i++) {
+                    const midY = rects[i].top + rects[i].height / 2;
+                    if (fromIdx < i && draggedCenterY > midY) {
+                        newTarget = i;
+                    } else if (fromIdx > i && draggedCenterY < midY) {
+                        newTarget = Math.min(newTarget, i);
+                    }
+                }
+                if (newTarget !== currentTargetIdx) {
+                    currentTargetIdx = newTarget;
+                    if (navigator.vibrate) {
+                        try { navigator.vibrate(25); } catch (err) {}
+                    }
+                }
+
+                const slotHeight = (rects[fromIdx]?.height || 44) + 6;
+                rows.forEach((r, i) => {
+                    if (i === fromIdx) return;
+                    let shift = 0;
+                    if (fromIdx < currentTargetIdx && i > fromIdx && i <= currentTargetIdx) {
+                        shift = -slotHeight;
+                    } else if (fromIdx > currentTargetIdx && i < fromIdx && i >= currentTargetIdx) {
+                        shift = slotHeight;
+                    }
+                    r.style.transform = shift !== 0 ? `translateY(${shift}px)` : '';
+                });
+            };
+
+            const onPointerUp = () => {
+                window.removeEventListener('pointermove', onPointerMove);
+                window.removeEventListener('pointerup', onPointerUp);
+                window.removeEventListener('pointercancel', onPointerUp);
+
+                if (currentTargetIdx !== fromIdx) {
+                    const [moved] = list.splice(fromIdx, 1);
+                    list.splice(currentTargetIdx, 0, moved);
+                    hiddenEl.value = JSON.stringify(list);
+                }
+                renderSplitModalSelectedChips(target, list);
+            };
+
+            window.addEventListener('pointermove', onPointerMove, { passive: false });
+            window.addEventListener('pointerup', onPointerUp);
+            window.addEventListener('pointercancel', onPointerUp);
         }
 
         function openNewSplitModal() {
@@ -3282,7 +3393,7 @@
                     <button type="button" onclick="openFullScreenExercisePicker('split', 'new')" class="w-full py-2.5 px-3 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-extrabold text-emerald-400">
                         + Choose Exercises (Full Screen)
                     </button>
-                    <div id="new-split-chips-preview" class="flex flex-wrap gap-1.5">
+                    <div id="new-split-chips-preview" class="space-y-1.5">
                         <span class="text-xs text-slate-400">No exercises selected yet.</span>
                     </div>
                 </div>
@@ -3327,15 +3438,14 @@
                     <button type="button" onclick="openFullScreenExercisePicker('split', 'edit')" class="w-full py-2.5 px-3 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-extrabold text-emerald-400">
                         + Choose Exercises (Full Screen)
                     </button>
-                    <div id="edit-split-chips-preview" class="flex flex-wrap gap-1.5">
-                        ${(tpl.exercises || []).map(n => `<span class="px-2 py-1 rounded-lg bg-slatecard border border-slateborder text-[11px] font-bold text-white">${escapeHtml(n)}</span>`).join('') || '<span class="text-xs text-slate-400">No exercises selected yet.</span>'}
-                    </div>
+                    <div id="edit-split-chips-preview" class="space-y-1.5"></div>
                 </div>
                 <div class="flex items-center justify-end gap-2 pt-2">
                     <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slatecard border border-slateborder text-xs font-extrabold text-slate-300">Cancel</button>
                     <button type="button" onclick="saveEditSplitModal('${escapeJsString(tpl.id)}')" class="px-4 py-2 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">Save Changes</button>
                 </div>
             `);
+            renderSplitModalSelectedChips('edit', [...(tpl.exercises || [])]);
         }
 
         function saveEditSplitModal(splitId) {
