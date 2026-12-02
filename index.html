@@ -282,32 +282,22 @@
                 </h1>
             </div>
 
-            <!-- Right Controls: Install App + Optional Rest Timer Bar -->
+            <!-- Right Controls: Install App + Locked Session Timer -->
             <div class="flex items-center gap-1.5 shrink-0">
                 <button id="header-install-btn" type="button" onclick="triggerPWAInstall()" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/50 text-emerald-300 text-xs font-extrabold transition">
                     Install
                 </button>
 
-                <!-- Rest Timer Controls (Togglable in Settings) -->
-                <div id="header-rest-controls" class="flex items-center gap-1">
-                    <div id="rest-timer-idle" class="flex items-center gap-1">
-                        <button type="button" onclick="startRestTimer(60)" class="px-2 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-mono font-bold text-slate-300 transition">60s</button>
-                        <button type="button" onclick="startRestTimer(90)" class="px-2 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-mono font-bold text-slate-300 transition">90s</button>
-                        <button type="button" onclick="startRestTimer(120)" class="px-2 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-mono font-bold text-slate-300 transition">2m</button>
-                        <button type="button" onclick="openCustomRestModal()" class="px-2 py-1.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-mono font-bold text-emerald-400 transition" title="Custom Rest Timer">⏱</button>
-                    </div>
-                    <div id="rest-timer-active" class="hidden flex items-center gap-1.5 bg-emerald-500/15 border border-emerald-500/50 px-2.5 py-1 rounded-xl">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span id="rest-countdown-display" class="font-mono font-extrabold text-sm text-emerald-300">01:30</span>
-                        <button type="button" onclick="adjustRestTimer(15)" class="px-1.5 py-0.5 rounded bg-slatecard text-[10px] font-mono font-bold text-slate-200 border border-slateborder">+15s</button>
-                        <button type="button" onclick="stopRestTimer()" class="px-1.5 py-0.5 rounded bg-rose-500/20 text-[10px] font-bold text-rose-300 border border-rose-500/40">✕</button>
-                    </div>
+                <!-- Locked Active Session Timer Badge -->
+                <div id="header-session-timer-wrap" class="hidden flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/40">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span id="active-duration-badge" class="font-mono font-extrabold text-xs sm:text-sm text-emerald-300">00:00</span>
                 </div>
             </div>
         </div>
-        <!-- Visual Rest Timer Progress Bar -->
-        <div id="rest-progress-track" class="hidden w-full h-1 bg-slateborder/50 overflow-hidden mt-2 -mb-2.5">
-            <div id="rest-progress-fill" class="h-full bg-emerald-500 transition-all duration-1000 ease-linear" style="width: 100%;"></div>
+        <!-- Locked Active Session Progress Bar -->
+        <div id="header-session-progress-track" class="hidden w-full h-1.5 bg-slateborder/60 overflow-hidden mt-2 -mb-2.5">
+            <div id="active-session-progress-fill" class="h-full bg-emerald-500 transition-all duration-300 ease-out" style="width: 0%;"></div>
         </div>
     </header>
 
@@ -387,7 +377,6 @@
                         <div class="min-w-0">
                             <div class="flex items-center gap-2 flex-wrap">
                                 <span id="active-split-title" class="text-base sm:text-lg font-extrabold text-white truncate">Chest & Tris</span>
-                                <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-mono font-bold text-emerald-300" id="active-duration-badge">00:00</span>
                             </div>
                             <div class="flex items-center gap-2 mt-1">
                                 <input type="date" id="active-date-input" onchange="updateActiveWorkoutDate(this.value)" class="bg-obsidian border border-slateborder rounded-lg px-2 py-1 text-xs font-mono font-bold text-slate-300 focus:outline-none focus:ring-1 focus:ring-emerald-500">
@@ -413,11 +402,6 @@
                             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Session PRs</div>
                             <div id="kpi-prs" class="font-mono font-extrabold text-sm text-amber-400 mt-0.5">0</div>
                         </div>
-                    </div>
-
-                    <!-- Live Session Progress Bar -->
-                    <div class="w-full h-1.5 rounded-full bg-obsidian border border-slateborder/80 overflow-hidden">
-                        <div id="active-session-progress-fill" class="h-full bg-emerald-500 rounded-full transition-all duration-300 ease-out" style="width: 0%;"></div>
                     </div>
 
                     <!-- Feature 3: Collapsible Session Notes -->
@@ -659,61 +643,20 @@
                 </div>
             </div>
 
-            <!-- Rest Timer & Alerts -->
+            <!-- Haptics & Feedback -->
             <div class="bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-3">
                 <div>
-                    <h2 class="text-base font-extrabold text-white">Rest Timer & Alerts</h2>
-                    <p class="text-xs text-slate-400">Control top-bar rest timer visibility, auto-start behavior, and chimes.</p>
+                    <h2 class="text-base font-extrabold text-white">Haptics & Feedback</h2>
+                    <p class="text-xs text-slate-400">Control tactile vibration feedback while logging sets.</p>
                 </div>
 
-                <!-- Show/Hide Top Bar Rest Timer Buttons -->
                 <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder cursor-pointer">
                     <div>
-                        <div class="text-xs font-extrabold text-white">Show Rest Timer Buttons</div>
-                        <div class="text-[11px] text-slate-400">Display 60s / 90s / 2m / custom rest buttons in the top bar</div>
+                        <div class="text-xs font-extrabold text-white">Tactile Vibration</div>
+                        <div class="text-[11px] text-slate-400">Subtle haptic pulse when ticking off sets or using the keypad</div>
                     </div>
-                    <input type="checkbox" id="setting-show-rest-timers" onchange="updateSetting('showRestTimers', this.checked)" class="w-5 h-5 accent-emerald-500 rounded">
+                    <input type="checkbox" id="setting-vibrate" onchange="updateSetting('vibrateEnabled', this.checked)" class="w-5 h-5 accent-emerald-500 rounded">
                 </label>
-
-                <!-- Auto-Start Rest on Set Check -->
-                <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder cursor-pointer">
-                    <div>
-                        <div class="text-xs font-extrabold text-white">Auto-Start Rest on Set Check</div>
-                        <div class="text-[11px] text-slate-400">Automatically start countdown when ticking off a completed set</div>
-                    </div>
-                    <input type="checkbox" id="setting-auto-rest" onchange="updateSetting('autoStartRest', this.checked)" class="w-5 h-5 accent-emerald-500 rounded">
-                </label>
-
-                <!-- Default Rest Duration -->
-                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder">
-                    <div>
-                        <div class="text-xs font-extrabold text-white">Default Rest Duration</div>
-                        <div class="text-[11px] text-slate-400">Used when auto-starting rest between sets</div>
-                    </div>
-                    <select id="setting-default-rest" onchange="updateSetting('defaultRestSeconds', parseInt(this.value, 10))" class="h-9 px-2.5 rounded-lg bg-obsidian border border-slateborder text-xs font-mono font-bold text-white">
-                        <option value="60">60 sec</option>
-                        <option value="90">90 sec</option>
-                        <option value="120">2 min</option>
-                        <option value="150">2m 30s</option>
-                        <option value="180">3 min</option>
-                        <option value="240">4 min</option>
-                    </select>
-                </div>
-
-                <!-- Sound & Haptics -->
-                <div class="grid grid-cols-2 gap-2">
-                    <label class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slatecard/60 border border-slateborder cursor-pointer">
-                        <span class="text-xs font-extrabold text-white">Audio Chime</span>
-                        <input type="checkbox" id="setting-sound" onchange="updateSetting('soundEnabled', this.checked)" class="w-4 h-4 accent-emerald-500 rounded">
-                    </label>
-                    <label class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slatecard/60 border border-slateborder cursor-pointer">
-                        <span class="text-xs font-extrabold text-white">Vibration</span>
-                        <input type="checkbox" id="setting-vibrate" onchange="updateSetting('vibrateEnabled', this.checked)" class="w-4 h-4 accent-emerald-500 rounded">
-                    </label>
-                </div>
-                <button type="button" onclick="playRestCompletionChime()" class="w-full py-2 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-bold text-slate-300">
-                    Test Rest Chime & Vibration
-                </button>
             </div>
 
             <!-- Gym-Floor Logging & Analytics -->
@@ -909,10 +852,6 @@
         const DEFAULT_USER_SETTINGS = {
             themeMode: 'light',
             paletteId: 'cobalt',
-            showRestTimers: true,
-            autoStartRest: false,
-            defaultRestSeconds: 90,
-            soundEnabled: true,
             vibrateEnabled: true,
             defaultWeightStep: 2.5,
             oneRmFormula: 'epley',
@@ -1016,9 +955,6 @@
         let selectedSetupSplitId = 'chest-tris';
         let selectedSetupDate = '';
         let activeDurationInterval = null;
-        let restTimerInterval = null;
-        let restRemainingSeconds = 0;
-        let restTotalSeconds = 90;
         const DEFAULT_PAGE_TITLE = "Sambo's Slambo — Progressive Overload Logger";
         let deferredInstallPrompt = null;
         let wakeLockSentinel = null;
@@ -1297,15 +1233,6 @@
         function applyUserSettingsToUI() {
             applyThemeAndPalette();
 
-            const restControls = document.getElementById('header-rest-controls');
-            if (restControls) {
-                if (userSettings.showRestTimers === false) {
-                    restControls.classList.add('hidden');
-                } else {
-                    restControls.classList.remove('hidden');
-                }
-            }
-
             if (userSettings.compactMode) {
                 document.body.classList.add('compact-ui');
             } else {
@@ -1315,10 +1242,6 @@
             const setCheck = (id, val) => { const el = document.getElementById(id); if (el) el.checked = Boolean(val); };
             const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = String(val); };
 
-            setCheck('setting-show-rest-timers', userSettings.showRestTimers !== false);
-            setCheck('setting-auto-rest', userSettings.autoStartRest);
-            setVal('setting-default-rest', userSettings.defaultRestSeconds || 90);
-            setCheck('setting-sound', userSettings.soundEnabled);
             setCheck('setting-vibrate', userSettings.vibrateEnabled);
             setVal('setting-weight-step', userSettings.defaultWeightStep || 2.5);
             setVal('setting-1rm-formula', userSettings.oneRmFormula || 'epley');
@@ -1403,15 +1326,23 @@
         function renderLogTabView() {
             const setupView = document.getElementById('pre-workout-setup');
             const activeView = document.getElementById('active-workout-view');
+            const headerTimerWrap = document.getElementById('header-session-timer-wrap');
+            const headerProgressTrack = document.getElementById('header-session-progress-track');
             if (!setupView || !activeView) return;
 
             if (activeWorkout) {
                 setupView.classList.add('hidden');
                 activeView.classList.remove('hidden');
+                headerTimerWrap?.classList.remove('hidden');
+                headerProgressTrack?.classList.remove('hidden');
                 renderActiveWorkout();
             } else {
                 activeView.classList.add('hidden');
                 setupView.classList.remove('hidden');
+                headerTimerWrap?.classList.add('hidden');
+                headerProgressTrack?.classList.add('hidden');
+                const fill = document.getElementById('active-session-progress-fill');
+                if (fill) fill.style.width = '0%';
                 renderPreWorkoutSetup();
             }
         }
@@ -2580,10 +2511,6 @@
                         );
                     }
                 }
-
-                if (userSettings.autoStartRest) {
-                    startRestTimer(userSettings.defaultRestSeconds || 90);
-                }
             } else {
                 lastCheckedSetKey = null;
             }
@@ -3432,7 +3359,6 @@
             saveActiveWorkoutToStorage();
             if (activeDurationInterval) clearInterval(activeDurationInterval);
             releaseScreenWakeLock();
-            stopRestTimer();
             renderLogTabView();
             triggerHapticPulse([40, 50, 80]);
             openWorkoutCompleteSummaryModal(savedSummary);
@@ -3545,107 +3471,10 @@
             if (btn) btn.textContent = '✓ Copied!';
         }
 
-        // =====================================================================
-        // REST TIMER & WEB AUDIO SYNTH CHIME
-        // =====================================================================
-        function startRestTimer(seconds) {
-            if (userSettings.showRestTimers === false) return;
-            restTotalSeconds = Math.max(1, parseInt(seconds, 10) || 90);
-            restRemainingSeconds = restTotalSeconds;
-            document.getElementById('rest-timer-idle')?.classList.add('hidden');
-            document.getElementById('rest-timer-active')?.classList.remove('hidden');
-            document.getElementById('rest-progress-track')?.classList.remove('hidden');
-            updateRestTimerDisplay();
-
-            if (restTimerInterval) clearInterval(restTimerInterval);
-            restTimerInterval = setInterval(() => {
-                restRemainingSeconds--;
-                if (restRemainingSeconds <= 0) {
-                    stopRestTimer();
-                    playRestCompletionChime();
-                } else {
-                    updateRestTimerDisplay();
-                }
-            }, 1000);
-        }
-
-        function adjustRestTimer(deltaSeconds) {
-            restRemainingSeconds = Math.max(5, restRemainingSeconds + deltaSeconds);
-            if (restRemainingSeconds > restTotalSeconds) {
-                restTotalSeconds = restRemainingSeconds;
-            }
-            updateRestTimerDisplay();
-        }
-
-        function stopRestTimer() {
-            if (restTimerInterval) clearInterval(restTimerInterval);
-            restTimerInterval = null;
-            document.getElementById('rest-timer-active')?.classList.add('hidden');
-            document.getElementById('rest-progress-track')?.classList.add('hidden');
-            document.title = DEFAULT_PAGE_TITLE;
-            if (userSettings.showRestTimers !== false) {
-                document.getElementById('rest-timer-idle')?.classList.remove('hidden');
-            }
-        }
-
-        function updateRestTimerDisplay() {
-            const m = Math.floor(restRemainingSeconds / 60);
-            const s = restRemainingSeconds % 60;
-            const formatted = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-            const el = document.getElementById('rest-countdown-display');
-            if (el) el.textContent = formatted;
-            document.title = `${formatted} Rest — Sambo's Slambo`;
-
-            const fill = document.getElementById('rest-progress-fill');
-            if (fill && restTotalSeconds > 0) {
-                const pct = Math.max(0, Math.min(100, Math.round((restRemainingSeconds / restTotalSeconds) * 100)));
-                fill.style.width = `${pct}%`;
-            }
-        }
-
-        function openCustomRestModal() {
-            openModal(`
-                <div class="space-y-3">
-                    <h3 class="text-base font-extrabold text-white">Custom Rest Timer</h3>
-                    <div class="grid grid-cols-3 gap-2">
-                        <button type="button" onclick="closeModal(); startRestTimer(45)" class="py-2.5 rounded-xl bg-slatecard border border-slateborder text-xs font-mono font-bold text-white">45s</button>
-                        <button type="button" onclick="closeModal(); startRestTimer(150)" class="py-2.5 rounded-xl bg-slatecard border border-slateborder text-xs font-mono font-bold text-white">2m 30s</button>
-                        <button type="button" onclick="closeModal(); startRestTimer(180)" class="py-2.5 rounded-xl bg-slatecard border border-slateborder text-xs font-mono font-bold text-white">3m 00s</button>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <input type="number" id="custom-rest-sec-input" value="120" min="5" max="900" class="flex-1 h-11 px-3 rounded-xl bg-obsidian border border-slateborder font-mono font-bold text-sm text-white">
-                        <button type="button" onclick="const v = parseInt(document.getElementById('custom-rest-sec-input').value, 10); closeModal(); startRestTimer(v || 90);" class="h-11 px-4 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">Start</button>
-                    </div>
-                </div>
-            `);
-        }
-
         function triggerHapticPulse(pattern) {
             if (userSettings.vibrateEnabled && navigator.vibrate) {
                 try { navigator.vibrate(pattern); } catch (e) {}
             }
-        }
-
-        function playRestCompletionChime() {
-            triggerHapticPulse([120, 60, 120]);
-            if (!userSettings.soundEnabled) return;
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                const ctx = new AudioCtx();
-                const now = ctx.currentTime;
-                [880, 1174.66].forEach((freq, i) => {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(freq, now + i * 0.14);
-                    gain.gain.setValueAtTime(0.18, now + i * 0.14);
-                    gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.35);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(now + i * 0.14);
-                    osc.stop(now + i * 0.14 + 0.36);
-                });
-            } catch (e) {}
         }
 
         // =====================================================================
