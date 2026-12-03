@@ -492,12 +492,18 @@
                     </button>
                 </div>
 
-                <!-- Finish & Save Session Footer -->
+                <!-- Finish & Save Session Footer (Slide to End) -->
                 <div class="pt-1 pb-4">
-                    <button type="button" onclick="finishAndSaveWorkout()" class="w-full h-14 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-extrabold text-base tracking-wide shadow-xl transition flex items-center justify-center gap-2">
-                        <span>✓</span>
-                        <span>End The Suffering</span>
-                    </button>
+                    <div id="end-suffering-slider-track" class="relative w-full h-14 rounded-2xl bg-slatepanel border border-slateborder shadow-xl overflow-hidden select-none flex items-center" style="touch-action: none;">
+                        <div id="end-suffering-slider-fill" class="absolute inset-y-0 left-0 bg-emerald-500/20 pointer-events-none" style="width: 0px;"></div>
+                        <div id="end-suffering-slider-label" class="w-full text-center font-extrabold text-sm sm:text-base tracking-wide text-slate-300 pointer-events-none pl-12 pr-4">
+                            Slide to End The Suffering →
+                        </div>
+                        <div id="end-suffering-slider-thumb" role="slider" aria-label="Slide to End The Suffering" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
+                            class="absolute left-1.5 top-1.5 bottom-1.5 w-11 rounded-xl bg-emerald-500 text-obsidian font-extrabold text-base shadow-md flex items-center justify-center cursor-grab active:cursor-grabbing">
+                            <span>✓</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -945,7 +951,7 @@
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
                     <button type="button" id="gym-keypad-dec-btn" onclick="stepGymKeypadValue(-1)" class="h-8 px-2.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder font-mono font-extrabold text-xs text-slate-200">−2.5</button>
-                    <button type="button" id="gym-keypad-inc-btn" onclick="stepGymKeypadValue(1)" class="h-8 px-2.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slate-border font-mono font-extrabold text-xs text-emerald-400">+2.5</button>
+                    <button type="button" id="gym-keypad-inc-btn" onclick="stepGymKeypadValue(1)" class="h-8 px-2.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder font-mono font-extrabold text-xs text-emerald-400">+2.5</button>
                     <button type="button" onclick="closeGymKeypad()" class="h-8 px-2.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-extrabold text-slate-400">Hide</button>
                 </div>
             </div>
@@ -953,26 +959,26 @@
             <!-- 4-Column Keypad Grid -->
             <div class="grid grid-cols-4 gap-1.5">
                 <button type="button" onclick="pressGymKeypadDigit('7')" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder font-mono font-extrabold text-lg text-white">7</button>
-                <button type="button" onclick="pressGymKeypadDigit('8')" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slate-border font-mono font-extrabold text-lg text-white">8</button>
-                <button type="button" onclick="pressGymKeypadDigit('9')" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slate-border font-mono font-extrabold text-lg text-white">9</button>
-                <button type="button" onclick="pressGymKeypadBackspace()" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slate-border font-mono font-extrabold text-base text-slate-300" title="Backspace">⌫</button>
+                <button type="button" onclick="pressGymKeypadDigit('8')" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder font-mono font-extrabold text-lg text-white">8</button>
+                <button type="button" onclick="pressGymKeypadDigit('9')" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder font-mono font-extrabold text-lg text-white">9</button>
+                <button type="button" onclick="pressGymKeypadBackspace()" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder font-mono font-extrabold text-base text-slate-300" title="Backspace">⌫</button>
 
-                <button type="button" onclick="pressGymKeypadDigit('4')" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slate-border font-mono font-extrabold text-lg text-white">4</button>
-                <button type="button" onclick="pressGymKeypadDigit('5')" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slate-border font-mono font-extrabold text-lg text-white">5</button>
-                <button type="button" onclick="pressGymKeypadDigit('6')" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slate-border font-mono font-extrabold text-lg text-white">6</button>
-                <button type="button" onclick="pressGymKeypadClear()" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slate-border font-mono font-extrabold text-xs text-rose-400">CLR</button>
+                <button type="button" onclick="pressGymKeypadDigit('4')" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder font-mono font-extrabold text-lg text-white">4</button>
+                <button type="button" onclick="pressGymKeypadDigit('5')" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder font-mono font-extrabold text-lg text-white">5</button>
+                <button type="button" onclick="pressGymKeypadDigit('6')" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder font-mono font-extrabold text-lg text-white">6</button>
+                <button type="button" onclick="pressGymKeypadClear()" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder font-mono font-extrabold text-xs text-rose-400">CLR</button>
 
-                <button type="button" onclick="pressGymKeypadDigit('1')" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slate-border font-mono font-extrabold text-lg text-white">1</button>
-                <button type="button" onclick="pressGymKeypadDigit('2')" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slate-border font-mono font-extrabold text-lg text-white">2</button>
-                <button type="button" onclick="pressGymKeypadDigit('3')" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slate-border font-mono font-extrabold text-lg text-white">3</button>
+                <button type="button" onclick="pressGymKeypadDigit('1')" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder font-mono font-extrabold text-lg text-white">1</button>
+                <button type="button" onclick="pressGymKeypadDigit('2')" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder font-mono font-extrabold text-lg text-white">2</button>
+                <button type="button" onclick="pressGymKeypadDigit('3')" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder font-mono font-extrabold text-lg text-white">3</button>
                 <button type="button" id="gym-keypad-next-btn" onclick="advanceGymKeypadField()" class="row-span-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-extrabold text-xs tracking-wide flex flex-col items-center justify-center gap-0.5 shadow-lg">
                     <span id="gym-keypad-next-label">Next</span>
                     <span id="gym-keypad-next-icon" class="text-sm">→</span>
                 </button>
 
-                <button type="button" id="gym-keypad-dot-btn" onclick="pressGymKeypadDecimal()" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slate-border font-mono font-extrabold text-lg text-white">.</button>
-                <button type="button" onclick="pressGymKeypadDigit('0')" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slate-border font-mono font-extrabold text-lg text-white">0</button>
-                <button type="button" id="gym-keypad-half-btn" onclick="pressGymKeypadHalf()" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slate-border font-mono font-extrabold text-xs text-slate-300">.5</button>
+                <button type="button" id="gym-keypad-dot-btn" onclick="pressGymKeypadDecimal()" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder font-mono font-extrabold text-lg text-white">.</button>
+                <button type="button" onclick="pressGymKeypadDigit('0')" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder font-mono font-extrabold text-lg text-white">0</button>
+                <button type="button" id="gym-keypad-half-btn" onclick="pressGymKeypadHalf()" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder font-mono font-extrabold text-xs text-slate-300">.5</button>
             </div>
         </div>
     </div>
@@ -1253,6 +1259,7 @@
             applyUserSettingsToUI();
             selectedSetupDate = getTodayIsoDate();
             initKeyboardSafeInputScroll();
+            initEndSufferingSlider();
 
             if (activeWorkout && Array.isArray(activeWorkout.exercises)) {
                 renderLogTabView();
@@ -2736,6 +2743,142 @@
 
             lastCheckedSetKey = null;
             lastAddedSetKey = null;
+            resetEndSufferingSlider();
+        }
+
+        let endSufferingSliderInitialized = false;
+
+        function resetEndSufferingSlider() {
+            const thumb = document.getElementById('end-suffering-slider-thumb');
+            const fill = document.getElementById('end-suffering-slider-fill');
+            const label = document.getElementById('end-suffering-slider-label');
+            if (thumb) {
+                thumb.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+                thumb.style.transform = 'translateX(0px)';
+                thumb.setAttribute('aria-valuenow', '0');
+            }
+            if (fill) {
+                fill.style.transition = 'width 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+                fill.style.width = '0px';
+            }
+            if (label) {
+                label.style.transition = 'opacity 200ms ease';
+                label.style.opacity = '1';
+            }
+        }
+
+        function initEndSufferingSlider() {
+            if (endSufferingSliderInitialized) return;
+            const track = document.getElementById('end-suffering-slider-track');
+            const thumb = document.getElementById('end-suffering-slider-thumb');
+            const fill = document.getElementById('end-suffering-slider-fill');
+            const label = document.getElementById('end-suffering-slider-label');
+            if (!track || !thumb || !fill || !label) return;
+            endSufferingSliderInitialized = true;
+
+            let isDragging = false;
+            let startX = 0;
+            let currentX = 0;
+            let maxTravel = 0;
+            let currentRatio = 0;
+            let progressiveVibeTimeout = null;
+
+            const stopProgressiveVibration = () => {
+                if (progressiveVibeTimeout) {
+                    clearTimeout(progressiveVibeTimeout);
+                    progressiveVibeTimeout = null;
+                }
+                if (userSettings.vibrateEnabled && navigator.vibrate) {
+                    try { navigator.vibrate(0); } catch (err) {}
+                }
+            };
+
+            const scheduleProgressiveVibration = () => {
+                if (!isDragging) return;
+                const clamped = Math.max(0, Math.min(1, currentRatio));
+                if (clamped > 0.03) {
+                    // Intensity: scales from gentle 6ms pulse at start up to strong 38ms pulse at end
+                    const pulseMs = Math.round(6 + Math.pow(clamped, 1.5) * 32);
+                    // Frequency: interval between pulses shrinks from 220ms (low freq) down to 44ms (high freq)
+                    const intervalMs = Math.round(220 - Math.pow(clamped, 1.15) * 176);
+                    triggerHaptic(pulseMs);
+                    progressiveVibeTimeout = setTimeout(scheduleProgressiveVibration, intervalMs);
+                } else {
+                    progressiveVibeTimeout = setTimeout(scheduleProgressiveVibration, 140);
+                }
+            };
+
+            const onPointerDown = (e) => {
+                if (e.button !== undefined && e.button !== 0) return;
+                e.preventDefault();
+                closeGymKeypad();
+
+                const trackRect = track.getBoundingClientRect();
+                const thumbRect = thumb.getBoundingClientRect();
+                maxTravel = Math.max(1, trackRect.width - thumbRect.width - 12);
+
+                isDragging = true;
+                startX = e.clientX - currentX;
+                currentRatio = 0;
+
+                thumb.style.transition = 'none';
+                fill.style.transition = 'none';
+                label.style.transition = 'none';
+
+                if (typeof thumb.setPointerCapture === 'function' && e.pointerId !== undefined) {
+                    try { thumb.setPointerCapture(e.pointerId); } catch (err) {}
+                }
+                stopProgressiveVibration();
+                triggerHaptic(6);
+                progressiveVibeTimeout = setTimeout(scheduleProgressiveVibration, 160);
+            };
+
+            const onPointerMove = (e) => {
+                if (!isDragging) return;
+                if (e.cancelable) e.preventDefault();
+
+                const rawX = e.clientX - startX;
+                currentX = Math.max(0, Math.min(maxTravel, rawX));
+                const ratio = currentX / maxTravel;
+                currentRatio = ratio;
+
+                thumb.style.transform = `translateX(${currentX}px)`;
+                thumb.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
+                fill.style.width = `${currentX + thumb.offsetWidth + 6}px`;
+                label.style.opacity = String(Math.max(0.12, 1 - ratio * 1.15));
+            };
+
+            const onPointerUp = () => {
+                if (!isDragging) return;
+                isDragging = false;
+                stopProgressiveVibration();
+                const ratio = maxTravel > 0 ? currentX / maxTravel : 0;
+
+                if (ratio >= 0.88) {
+                    thumb.style.transition = 'transform 120ms ease-out';
+                    fill.style.transition = 'width 120ms ease-out';
+                    thumb.style.transform = `translateX(${maxTravel}px)`;
+                    fill.style.width = `${track.getBoundingClientRect().width}px`;
+                    label.style.opacity = '0';
+                    triggerHaptic([35, 30, 65]);
+
+                    setTimeout(() => {
+                        currentX = 0;
+                        currentRatio = 0;
+                        resetEndSufferingSlider();
+                        finishAndSaveWorkout();
+                    }, 110);
+                } else {
+                    currentX = 0;
+                    currentRatio = 0;
+                    resetEndSufferingSlider();
+                }
+            };
+
+            thumb.addEventListener('pointerdown', onPointerDown);
+            window.addEventListener('pointermove', onPointerMove, { passive: false });
+            window.addEventListener('pointerup', onPointerUp);
+            window.addEventListener('pointercancel', onPointerUp);
         }
 
         function unlinkSupersetGroup(groupId) {
@@ -3016,6 +3159,7 @@
                 exercises: []
             };
             saveActiveWorkoutToStorage();
+            resetEndSufferingSlider();
             renderLogTabView();
             startActiveDurationTicker();
             if (userSettings.wakeLock) requestScreenWakeLock();
@@ -3220,6 +3364,7 @@
                 exercises: (chosen.exercises || []).map(name => buildExerciseEntryFromHistory(name, 3))
             };
             saveActiveWorkoutToStorage();
+            resetEndSufferingSlider();
             renderLogTabView();
             startActiveDurationTicker();
             if (userSettings.wakeLock) requestScreenWakeLock();
@@ -3285,6 +3430,7 @@
             closeGymKeypad();
             stopActiveDurationTicker();
             stopActiveRestTimer();
+            resetEndSufferingSlider();
             activeWorkout = null;
             saveActiveWorkoutToStorage();
             renderLogTabView();
@@ -3370,6 +3516,7 @@
 
             stopActiveDurationTicker();
             stopActiveRestTimer();
+            resetEndSufferingSlider();
             activeWorkout = null;
             saveActiveWorkoutToStorage();
             renderLogTabView();
@@ -5283,10 +5430,6 @@
             if (card) {
                 card.className = 'w-full max-w-md bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto';
             }
-        }
-
-        function closeModal() {
-            document.getElementById('app-modal-backdrop')?.classList.add('hidden');
         }
 
         let toastTimeout = null;
