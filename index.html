@@ -4171,6 +4171,8 @@
                     });
                 });
 
+                const hasNotes = Boolean((sess.notes || '').trim());
+
                 return `
                     <div onclick="openHistorySessionReceipt('${escapeJsString(sess.id)}')" class="p-3.5 rounded-2xl bg-slatepanel hover:bg-slatecard/80 border border-slateborder cursor-pointer space-y-2 shadow-sm transition">
                         <div class="flex items-start justify-between gap-2">
@@ -4179,14 +4181,47 @@
                                 <div class="text-[11px] font-mono text-slate-400 mt-0.5">${escapeHtml(formatDisplayDate(sess.date))} • ${setsCount} sets • ${Math.round(vol).toLocaleString()} kg</div>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                                <button type="button" onclick="openEditHistorySessionNotesModal('${escapeJsString(sess.id)}')" class="px-2.5 py-1 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-extrabold ${hasNotes ? 'text-sky-400' : 'text-slate-300'}">${hasNotes ? 'Edit Note' : '+ Note'}</button>
                                 <button type="button" onclick="openHistorySessionReceipt('${escapeJsString(sess.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-extrabold text-emerald-400">Receipt</button>
                                 <button type="button" onclick="deleteHistorySession('${escapeJsString(sess.id)}')" class="px-2.5 py-1 rounded-lg bg-slatecard hover:bg-rose-500/20 border border-slateborder text-[11px] font-extrabold text-slate-400 hover:text-rose-300">Delete</button>
                             </div>
                         </div>
                         <div class="text-xs text-slate-300 truncate">${(sess.exercises || []).map(e => escapeHtml(e.name)).join(' • ')}</div>
+                        ${hasNotes ? `<div class="px-2.5 py-1.5 rounded-xl bg-slatecard/70 border border-slateborder/80 text-[11px] text-slate-300"><span class="font-bold text-slate-400">Note:</span> ${escapeHtml(sess.notes)}</div>` : ''}
                     </div>
                 `;
             }).join('');
+        }
+
+        function openEditHistorySessionNotesModal(sessionId) {
+            const sess = sessions.find(s => s.id === sessionId);
+            if (!sess) return;
+            openModal(`
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-base font-extrabold text-white">Session Notes</h3>
+                            <p class="text-xs text-slate-400">${escapeHtml(sess.splitName || 'Workout Session')} • ${escapeHtml(formatDisplayDate(sess.date))}</p>
+                        </div>
+                        <button type="button" onclick="closeModal()" class="text-xs font-bold text-slate-400 hover:text-white px-2 py-1">✕</button>
+                    </div>
+                    <textarea id="history-session-notes-textarea" rows="4" placeholder="Add notes about how the session felt, form cues, energy, or adjustments..." class="w-full p-3 rounded-xl bg-obsidian border border-slateborder text-xs font-medium text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500">${escapeHtml(sess.notes || '')}</textarea>
+                    <div class="flex items-center justify-end gap-2 pt-1">
+                        <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded-xl bg-slatecard border border-slateborder text-xs font-bold text-slate-300">Cancel</button>
+                        <button type="button" onclick="saveHistorySessionNotes('${escapeJsString(sessionId)}')" class="px-4 py-2 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">Save Note</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function saveHistorySessionNotes(sessionId) {
+            const sess = sessions.find(s => s.id === sessionId);
+            if (!sess) return;
+            const val = document.getElementById('history-session-notes-textarea')?.value || '';
+            sess.notes = val.trim();
+            saveSessionsToStorage();
+            closeModal();
+            renderHistoryView();
         }
 
         function deleteHistorySession(sessionId) {
