@@ -704,6 +704,21 @@
                     <div id="palette-swatches-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     </div>
                 </div>
+
+                <!-- Home Screen Background Animation Selector -->
+                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder">
+                    <div>
+                        <div class="text-xs font-extrabold text-white">Home Arena Animation</div>
+                        <div class="text-[11px] text-slate-400">Background visual effect on the Workout launch card</div>
+                    </div>
+                    <select id="setting-home-animation" onchange="updateSetting('homeAnimation', this.value)" class="h-9 px-2.5 rounded-lg bg-obsidian border border-slateborder text-xs font-bold text-white">
+                        <option value="orbit">Kinetic Orbit &amp; Sparks</option>
+                        <option value="plate3d">3D Wireframe Plate</option>
+                        <option value="embers">Forge Heat Embers</option>
+                        <option value="pulse">Power Pulse Wave</option>
+                        <option value="off">Off (Minimal)</option>
+                    </select>
+                </div>
             </div>
 
             <!-- Haptics & Feedback -->
@@ -988,6 +1003,7 @@
         const DEFAULT_USER_SETTINGS = {
             themeMode: 'light',
             paletteId: 'cobalt',
+            homeAnimation: 'orbit',
             vibrateEnabled: true,
             defaultWeightStep: 2.5,
             defaultRestSeconds: 90,
@@ -1133,7 +1149,6 @@
                 const ctx = canvas.getContext('2d');
                 if (!ctx) return '';
 
-                // Dark metallic background with rounded corners
                 const r = Math.round(size * 0.22);
                 ctx.fillStyle = '#09090b';
                 ctx.beginPath();
@@ -1149,12 +1164,10 @@
                 ctx.closePath();
                 ctx.fill();
 
-                // Accent border
                 ctx.strokeStyle = '#3b82f6';
                 ctx.lineWidth = Math.max(4, Math.round(size * 0.03));
                 ctx.stroke();
 
-                // Stylized dumbbell bar & plates
                 ctx.fillStyle = '#3b82f6';
                 const midY = size * 0.34;
                 ctx.fillRect(size * 0.22, midY - size * 0.025, size * 0.56, size * 0.05);
@@ -1163,7 +1176,6 @@
                 ctx.fillRect(size * 0.13, midY - size * 0.08, size * 0.05, size * 0.16);
                 ctx.fillRect(size * 0.82, midY - size * 0.08, size * 0.05, size * 0.16);
 
-                // Bold "SS" wordmark
                 ctx.fillStyle = '#ffffff';
                 ctx.font = `italic 900 ${Math.round(size * 0.34)}px Impact, "Arial Black", sans-serif`;
                 ctx.textAlign = 'center';
@@ -1191,18 +1203,8 @@
                     background_color: '#09090b',
                     theme_color: '#09090b',
                     icons: [
-                        {
-                            src: icon192Url,
-                            sizes: '192x192',
-                            type: 'image/png',
-                            purpose: 'any maskable'
-                        },
-                        {
-                            src: icon512Url,
-                            sizes: '512x512',
-                            type: 'image/png',
-                            purpose: 'any maskable'
-                        }
+                        { src: icon192Url, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: icon512Url, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
                     ]
                 };
 
@@ -1218,7 +1220,6 @@
             const fallback512 = generateIconDataUrl(512);
             attachManifestWithIcons(fallback192, fallback512);
 
-            // If a real icon.png exists alongside the HTML file, upgrade to it once verified
             try {
                 const probeImg = new Image();
                 probeImg.onload = () => {
@@ -1230,7 +1231,6 @@
                 probeImg.src = 'icon.png';
             } catch (e) {}
 
-            // Register lightweight Service Worker if supported over HTTP/HTTPS
             if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
                 try {
                     const swCode = `
@@ -1370,8 +1370,8 @@
         // FULL-SCREEN EXERCISE PICKER (ACTIVE WORKOUT & SPLIT EDITOR)
         // =====================================================================
         let fsepState = {
-            mode: 'active', // 'active' | 'split'
-            splitTarget: null, // 'new' | 'edit'
+            mode: 'active',
+            splitTarget: null,
             muscleFilter: 'ALL',
             selectedNames: []
         };
@@ -1589,7 +1589,7 @@
         }
 
         // =====================================================================
-        // DRAG-AND-DROP EXERCISE REORDERING (NO NEIGHBOR DISAPPEARING)
+        // DRAG-AND-DROP EXERCISE REORDERING
         // =====================================================================
         function applyActiveDragCardStyling(el) {
             if (!el) return;
@@ -1918,13 +1918,11 @@
                 return;
             }
 
-            // Auto-check current set if weight or reps entered
             const currentSet = ex.sets[setIdx];
             if (currentSet && !currentSet.done && (currentSet.weight !== '' || currentSet.reps !== '')) {
                 toggleSetDone(exIdx, setIdx);
             }
 
-            // Superset round-robin advancement to next linked exercise's corresponding set
             if (ex.supersetGroup) {
                 const groupIndices = [];
                 activeWorkout.exercises.forEach((item, idx) => {
@@ -2294,7 +2292,6 @@
             const nextWeight = Math.round((topWeight + step) * 100) / 100;
             const allHitCeiling = topWeightSets.every(s => s.reps >= maxReps);
 
-            // Build per-set rep progression plan (brings lagging sets up toward ceiling)
             const repPlan = validSets.map(s => {
                 if (s.weight < topWeight) return s.reps;
                 return Math.min(maxReps, s.reps + 1);
@@ -2482,7 +2479,6 @@
                 lastCheckedSetKey = `${exIdx}-${setIdx}`;
                 triggerHaptic([18, 30, 24]);
 
-                // Trigger automatic rest timer (for supersets, start when the final exercise in the group finishes that round)
                 let shouldStartRest = true;
                 if (ex.supersetGroup && activeWorkout) {
                     const groupExercises = activeWorkout.exercises.filter(item => item.supersetGroup === ex.supersetGroup);
@@ -2502,7 +2498,6 @@
                     launchCelebrationParticles();
                 }
 
-                // Automatically minimize exercise when all sets are complete
                 if (Array.isArray(ex.sets) && ex.sets.length > 0 && ex.sets.every(s => s.done)) {
                     ex.collapsed = true;
                     if (gymKeypadState && gymKeypadState.exIdx === exIdx) {
@@ -2813,17 +2808,18 @@
             const dateSet = new Set(uniqueDates);
 
             const now = new Date();
-            const mondayOffset = (now.getDay() + 6) % 7; // Monday = 0, Sunday = 6
-            const mondayDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - mondayOffset);
+            const dayOfWeek = now.getDay();
+            const diffToMonday = dayOfWeek === 0 ? 6 : dayOfWeek - 1;
+            const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - diffToMonday);
+            const dayLabels = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
             const last7 = [];
-            for (let offset = 0; offset < 7; offset++) {
-                const d = new Date(mondayDate.getFullYear(), mondayDate.getMonth(), mondayDate.getDate() + offset);
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
                 const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-                const dayLabel = d.toLocaleDateString('en-GB', { weekday: 'short' }).slice(0, 2);
                 last7.push({
                     iso,
-                    dayLabel,
+                    dayLabel: dayLabels[i],
                     trained: dateSet.has(iso),
                     isToday: iso === todayIso
                 });
@@ -2841,6 +2837,8 @@
             if (!canvas) return;
             if (homeArenaAnimRaf) cancelAnimationFrame(homeArenaAnimRaf);
 
+            const animMode = userSettings.homeAnimation || 'orbit';
+
             const resizeCanvas = () => {
                 const parent = canvas.parentElement;
                 if (!parent) return;
@@ -2851,14 +2849,20 @@
             };
             resizeCanvas();
 
+            if (animMode === 'off') {
+                const ctx = canvas.getContext('2d');
+                if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+                return;
+            }
+
             if (homeArenaParticles.length === 0) {
-                homeArenaParticles = Array.from({ length: 24 }, () => ({
+                homeArenaParticles = Array.from({ length: 34 }, () => ({
                     x: Math.random(),
                     y: Math.random(),
-                    r: 1 + Math.random() * 2,
-                    vy: -0.0012 - Math.random() * 0.002,
-                    vx: (Math.random() - 0.5) * 0.001,
-                    alpha: 0.25 + Math.random() * 0.55
+                    r: 1 + Math.random() * 2.4,
+                    vy: -0.0012 - Math.random() * 0.0025,
+                    vx: (Math.random() - 0.5) * 0.0012,
+                    alpha: 0.25 + Math.random() * 0.65
                 }));
             }
 
@@ -2888,36 +2892,111 @@
                 ctx.fillStyle = grad;
                 ctx.fillRect(0, 0, w, h);
 
-                // Rotating 3D-tilted kinetic telemetry rings on right side
-                const cx = w - 46;
-                const cy = 44;
-                angle += 0.012;
-                ctx.strokeStyle = accentHex;
-                ctx.lineWidth = 1.2;
-                ctx.globalAlpha = isLight ? 0.22 : 0.34;
+                angle += 0.014;
 
-                ctx.beginPath();
-                ctx.ellipse(cx, cy, 42, 16, angle * 0.6, 0, Math.PI * 2);
-                ctx.stroke();
+                if (animMode === 'plate3d') {
+                    // 3D Rotating Wireframe Weight Plate in top-right
+                    const cx = w - 54;
+                    const cy = 54;
+                    const cosY = Math.cos(angle * 0.85);
+                    const sinY = Math.sin(angle * 0.85);
+                    const tilt = 0.35;
+                    ctx.strokeStyle = accentHex;
+                    ctx.lineWidth = 1.3;
+                    ctx.globalAlpha = isLight ? 0.28 : 0.45;
 
-                ctx.beginPath();
-                ctx.ellipse(cx, cy, 34, 13, -angle * 0.9, 0, Math.PI * 2);
-                ctx.stroke();
+                    const radii = [42, 34, 15, 8];
+                    radii.forEach(rad => {
+                        ctx.beginPath();
+                        for (let s = 0; s <= 32; s++) {
+                            const theta = (s / 32) * Math.PI * 2;
+                            const x0 = Math.cos(theta) * rad;
+                            const y0 = Math.sin(theta) * rad;
+                            const x3d = x0 * cosY;
+                            const y3d = y0 * Math.cos(tilt) - x0 * sinY * Math.sin(tilt);
+                            if (s === 0) ctx.moveTo(cx + x3d, cy + y3d);
+                            else ctx.lineTo(cx + x3d, cy + y3d);
+                        }
+                        ctx.stroke();
+                    });
 
-                // Rising kinetic sparks
-                homeArenaParticles.forEach(p => {
-                    p.y += p.vy;
-                    p.x += p.vx;
-                    if (p.y < -0.05) {
-                        p.y = 1.05;
-                        p.x = Math.random();
+                    // 4 radial spokes connecting inner hub to outer rim
+                    for (let k = 0; k < 4; k++) {
+                        const theta = (k / 4) * Math.PI * 2 + angle * 0.4;
+                        const xIn = Math.cos(theta) * 15 * cosY;
+                        const yIn = Math.sin(theta) * 15 * Math.cos(tilt) - Math.cos(theta) * 15 * sinY * Math.sin(tilt);
+                        const xOut = Math.cos(theta) * 34 * cosY;
+                        const yOut = Math.sin(theta) * 34 * Math.cos(tilt) - Math.cos(theta) * 34 * sinY * Math.sin(tilt);
+                        ctx.beginPath();
+                        ctx.moveTo(cx + xIn, cy + yIn);
+                        ctx.lineTo(cx + xOut, cy + yOut);
+                        ctx.stroke();
                     }
-                    ctx.globalAlpha = p.alpha * (isLight ? 0.45 : 0.7);
-                    ctx.fillStyle = accentHex;
+                } else if (animMode === 'embers') {
+                    // Forge Heat Embers rising with motion trails
+                    homeArenaParticles.forEach((p, idx) => {
+                        p.y += p.vy * 1.45;
+                        p.x += Math.sin(angle + idx) * 0.0014;
+                        if (p.y < -0.05) {
+                            p.y = 1.05;
+                            p.x = Math.random();
+                        }
+                        const px = p.x * w;
+                        const py = p.y * h;
+                        ctx.globalAlpha = p.alpha * (isLight ? 0.55 : 0.85);
+                        ctx.strokeStyle = accentHex;
+                        ctx.lineWidth = p.r;
+                        ctx.beginPath();
+                        ctx.moveTo(px, py);
+                        ctx.lineTo(px - p.vx * 1200, py + 8);
+                        ctx.stroke();
+                    });
+                } else if (animMode === 'pulse') {
+                    // Layered Power Pulse Waveforms across the card
+                    ctx.strokeStyle = accentHex;
+                    for (let wave = 0; wave < 3; wave++) {
+                        ctx.globalAlpha = (isLight ? 0.16 : 0.28) - wave * 0.04;
+                        ctx.lineWidth = 1.6 - wave * 0.3;
+                        ctx.beginPath();
+                        for (let x = 0; x <= w; x += 6) {
+                            const normX = x / w;
+                            const spike = Math.exp(-Math.pow((normX - ((angle * 0.18 + wave * 0.33) % 1)) * 14, 2)) * 22;
+                            const y = h * (0.38 + wave * 0.16) + Math.sin(x * 0.03 + angle * 2 + wave) * 6 - spike;
+                            if (x === 0) ctx.moveTo(x, y);
+                            else ctx.lineTo(x, y);
+                        }
+                        ctx.stroke();
+                    }
+                } else {
+                    // Default: Kinetic Orbit & Rising Sparks
+                    const cx = w - 46;
+                    const cy = 44;
+                    ctx.strokeStyle = accentHex;
+                    ctx.lineWidth = 1.2;
+                    ctx.globalAlpha = isLight ? 0.22 : 0.34;
+
                     ctx.beginPath();
-                    ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
-                    ctx.fill();
-                });
+                    ctx.ellipse(cx, cy, 42, 16, angle * 0.6, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.ellipse(cx, cy, 34, 13, -angle * 0.9, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    homeArenaParticles.forEach(p => {
+                        p.y += p.vy;
+                        p.x += p.vx;
+                        if (p.y < -0.05) {
+                            p.y = 1.05;
+                            p.x = Math.random();
+                        }
+                        ctx.globalAlpha = p.alpha * (isLight ? 0.45 : 0.7);
+                        ctx.fillStyle = accentHex;
+                        ctx.beginPath();
+                        ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    });
+                }
 
                 ctx.restore();
                 homeArenaAnimRaf = requestAnimationFrame(renderFrame);
@@ -4934,6 +5013,7 @@
             const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = String(val); };
 
             setChecked('setting-vibrate', userSettings.vibrateEnabled);
+            setVal('setting-home-animation', userSettings.homeAnimation || 'orbit');
             setVal('setting-weight-step', userSettings.defaultWeightStep ?? 2.5);
             setVal('setting-rest-seconds', userSettings.defaultRestSeconds ?? 90);
             setVal('setting-1rm-formula', userSettings.oneRmFormula || 'epley');
