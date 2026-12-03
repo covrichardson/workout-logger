@@ -288,6 +288,66 @@
             animation: pulseRingSlow 3.4s ease-in-out infinite;
         }
 
+        /* Slide-to-End Shimmer Text Sweep */
+        @keyframes sliderTextSweep {
+            0% { background-position: 200% center; }
+            100% { background-position: -200% center; }
+        }
+        .slambo-slider-shimmer-text {
+            background: linear-gradient(
+                90deg,
+                rgba(148, 163, 184, 0.72) 0%,
+                rgba(148, 163, 184, 0.72) 36%,
+                #ffffff 50%,
+                rgba(148, 163, 184, 0.72) 64%,
+                rgba(148, 163, 184, 0.72) 100%
+            );
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: sliderTextSweep 2.6s linear infinite;
+        }
+        html.light-theme .slambo-slider-shimmer-text {
+            background: linear-gradient(
+                90deg,
+                rgba(71, 85, 105, 0.78) 0%,
+                rgba(71, 85, 105, 0.78) 36%,
+                #0f172a 50%,
+                rgba(71, 85, 105, 0.78) 64%,
+                rgba(71, 85, 105, 0.78) 100%
+            );
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .slambo-slider-shimmer-text.is-dragging {
+            animation: none;
+            background: none;
+            -webkit-text-fill-color: currentColor;
+        }
+
+        /* Swipeable Split Carousel */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .split-carousel-track {
+            padding-inline: 4%;
+            scroll-padding-inline: 4%;
+            overscroll-behavior-x: contain;
+        }
+        @media (min-width: 640px) {
+            .split-carousel-track {
+                padding-inline: 6%;
+                scroll-padding-inline: 6%;
+            }
+        }
+
         /* Hide number input spinners */
         input[type="number"]::-webkit-inner-spin-button,
         input[type="number"]::-webkit-outer-spin-button {
@@ -368,63 +428,44 @@
             <!-- VIEW A: Slambo Arena HUD Pre-Workout Setup -->
             <div id="pre-workout-setup" class="space-y-3.5">
 
-                <!-- 1. Kinetic Iron Rank & Arena Hero Banner -->
-                <div class="relative overflow-hidden rounded-3xl border border-slateborder bg-slatepanel shadow-xl">
-                    <!-- Live Interactive HTML5 Canvas Kinetic Particle & 3D Orbit Field -->
-                    <canvas id="home-arena-canvas" class="absolute inset-0 w-full h-full pointer-events-none opacity-80"></canvas>
-                    <div class="relative z-10 p-4 space-y-3.5">
-                        <!-- Top HUD Strip: Live Iron Rank Crest + Date Picker -->
-                        <div class="flex items-center justify-between gap-2.5">
-                            <div id="home-arena-rank-hud" class="flex items-center gap-2.5 min-w-0">
-                            </div>
-                            <div class="flex items-center gap-1 shrink-0 bg-obsidian/80 backdrop-blur-md p-1 rounded-xl border border-slateborder">
-                                <input type="date" id="setup-date-input" onchange="onSetupDateChange()" class="h-7 px-1.5 rounded-lg bg-transparent text-white font-mono font-bold text-[11px] focus:outline-none">
-                                <button type="button" id="setup-date-today-btn" onclick="resetSetupDateToToday()" class="h-7 px-2 rounded-lg bg-emerald-500/20 text-[10px] font-extrabold text-emerald-400 transition">
-                                    Today
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Selected Split Headline & Muscle Tags -->
-                        <div class="pt-0.5">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-[10px] font-mono font-extrabold uppercase tracking-[0.18em] text-emerald-400">NEXT MISSION</span>
-                                <button type="button" onclick="switchTab('splits')" class="text-[10px] font-mono font-bold text-slate-400 hover:text-emerald-400 underline">Configure Splits</button>
-                            </div>
-                            <h2 id="home-arena-split-headline" class="slambo-wordmark text-2xl sm:text-3xl text-white tracking-wide mt-0.5 truncate">CHEST &amp; TRIS</h2>
-                            <div id="home-arena-muscle-badges" class="flex items-center gap-1.5 flex-wrap mt-1.5">
-                            </div>
-                        </div>
-
-                        <!-- Horizontal Split Selector Cards -->
-                        <div id="setup-split-pills" class="flex items-center gap-2 overflow-x-auto pb-1">
-                        </div>
-                        <select id="setup-split-select" onchange="onSetupSplitSelectChange(this.value)" class="sr-only"></select>
-
-                        <!-- High-Impact Shimmer Launch CTA + Quick Freestyle Button -->
-                        <div class="flex items-center gap-2 pt-0.5">
-                            <button type="button" id="start-workout-cta-btn" onclick="startSelectedWorkout()"
-                                class="relative overflow-hidden slambo-cta-shimmer flex-1 h-13 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-extrabold text-sm tracking-wide shadow-lg transition flex items-center justify-center gap-2 px-4">
-                                <span class="text-base">⚡</span>
-                                <span id="start-workout-cta-label" class="truncate">Fuck Up Your Chest &amp; Tris</span>
-                            </button>
-                            <button type="button" onclick="startEmptyFreestyleWorkout()" title="Start Blank Freestyle Workout"
-                                class="h-13 py-3.5 px-3.5 rounded-2xl bg-obsidian/85 hover:bg-slatecard border border-slateborder text-xs font-extrabold text-slate-300 hover:text-white shrink-0 transition">
-                                + Blank
-                            </button>
-                        </div>
-
-                        <button id="setup-install-btn" type="button" onclick="triggerPWAInstall()" class="hidden w-full py-2 rounded-xl bg-obsidian/80 hover:bg-slatecard border border-slateborder text-xs font-bold text-emerald-400 transition">
-                            + Install Sambo's Slambo to Home Screen
+                <!-- 1. Top Arena Status & Date Bar -->
+                <div class="flex items-center justify-between gap-2.5 px-1">
+                    <div id="home-arena-rank-hud" class="flex items-center gap-2.5 min-w-0">
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0 bg-slatepanel p-1 rounded-xl border border-slateborder shadow-sm">
+                        <input type="date" id="setup-date-input" onchange="onSetupDateChange()" class="h-7 px-1.5 rounded-lg bg-transparent text-white font-mono font-bold text-[11px] focus:outline-none">
+                        <button type="button" id="setup-date-today-btn" onclick="resetSetupDateToToday()" class="h-7 px-2 rounded-lg bg-emerald-500/20 text-[10px] font-extrabold text-emerald-400 transition">
+                            Today
                         </button>
                     </div>
                 </div>
 
-                <!-- 2. Interactive Split Lineup & Overload Briefing -->
+                <!-- 2. Swipeable Full-Tile Split Carousel -->
+                <div class="space-y-2.5">
+                    <div id="setup-split-carousel" role="region" aria-label="Training Splits Carousel" tabindex="0"
+                        class="split-carousel-track flex items-stretch gap-3 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar pb-1 focus:outline-none"
+                        style="-webkit-overflow-scrolling: touch;">
+                    </div>
+                    <div class="flex items-center justify-between px-1.5">
+                        <span class="text-[10px] font-mono font-bold text-slate-400">← Swipe or tap card →</span>
+                        <div id="setup-split-carousel-dots" class="flex items-center justify-center gap-1.5">
+                        </div>
+                        <button type="button" onclick="startEmptyFreestyleWorkout()" class="text-[10px] font-mono font-extrabold text-emerald-400 hover:underline">
+                            + Blank Session
+                        </button>
+                    </div>
+                </div>
+                <select id="setup-split-select" onchange="onSetupSplitSelectChange(this.value)" class="sr-only"></select>
+
+                <button id="setup-install-btn" type="button" onclick="triggerPWAInstall()" class="hidden w-full py-2 rounded-xl bg-slatepanel hover:bg-slatecard border border-slateborder text-xs font-bold text-emerald-400 transition">
+                    + Install Sambo's Slambo to Home Screen
+                </button>
+
+                <!-- 3. Interactive Split Lineup & Overload Briefing -->
                 <div id="setup-split-briefing-card" class="bg-slatepanel border border-slateborder rounded-2xl p-3.5 space-y-2 shadow-sm">
                 </div>
 
-                <!-- 3. 7-Day Momentum & Instant Last Receipt Card -->
+                <!-- 4. 7-Day Momentum & Instant Last Receipt Card -->
                 <div id="setup-momentum-card" class="bg-slatepanel border border-slateborder rounded-2xl p-3.5 shadow-sm">
                 </div>
             </div>
@@ -494,14 +535,16 @@
 
                 <!-- Finish & Save Session Footer (Slide to End) -->
                 <div class="pt-1 pb-4">
-                    <div id="end-suffering-slider-track" class="relative w-full h-14 rounded-2xl bg-slatepanel border border-slateborder shadow-xl overflow-hidden select-none flex items-center" style="touch-action: none;">
+                    <div id="end-suffering-slider-track" class="relative w-full h-14 rounded-2xl bg-slatepanel border border-slateborder shadow-xl overflow-hidden select-none flex items-center transition-colors duration-150" style="touch-action: none;">
                         <div id="end-suffering-slider-fill" class="absolute inset-y-0 left-0 bg-emerald-500/20 pointer-events-none" style="width: 0px;"></div>
-                        <div id="end-suffering-slider-label" class="w-full text-center font-extrabold text-sm sm:text-base tracking-wide text-slate-300 pointer-events-none pl-12 pr-4">
+                        <div id="end-suffering-slider-label" class="w-full text-center font-extrabold text-sm sm:text-base tracking-wide text-slate-300 slambo-slider-shimmer-text pointer-events-none pl-14 pr-4">
                             Slide to End The Suffering →
                         </div>
                         <div id="end-suffering-slider-thumb" role="slider" aria-label="Slide to End The Suffering" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"
-                            class="absolute left-1.5 top-1.5 bottom-1.5 w-11 rounded-xl bg-emerald-500 text-obsidian font-extrabold text-base shadow-md flex items-center justify-center cursor-grab active:cursor-grabbing">
-                            <span>✓</span>
+                            class="absolute left-1.5 top-1.5 bottom-1.5 w-12 rounded-xl bg-emerald-500 text-obsidian font-extrabold text-base shadow-lg flex items-center justify-center cursor-grab active:cursor-grabbing will-change-transform">
+                            <svg id="end-suffering-slider-icon" class="w-5 h-5 transition-transform duration-150" fill="none" stroke="currentColor" stroke-width="2.75" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/>
+                            </svg>
                         </div>
                     </div>
                 </div>
@@ -2528,8 +2571,163 @@
         }
 
         // =====================================================================
-        // RENDER ACTIVE WORKOUT
+        // RENDER ACTIVE WORKOUT & PROGRESSIVE SLIDE-TO-END CONTROL
         // =====================================================================
+        let endSliderDragState = null;
+
+        function initEndSufferingSlider() {
+            const track = document.getElementById('end-suffering-slider-track');
+            const thumb = document.getElementById('end-suffering-slider-thumb');
+            const fill = document.getElementById('end-suffering-slider-fill');
+            const label = document.getElementById('end-suffering-slider-label');
+            const icon = document.getElementById('end-suffering-slider-icon');
+            if (!track || !thumb || track.dataset.sliderBound === 'true') return;
+            track.dataset.sliderBound = 'true';
+
+            let currentRatio = 0;
+            let rafPending = false;
+            let lastPulseTime = 0;
+            let armedTriggered = false;
+
+            const applySliderVisuals = (ratio, instant = false) => {
+                const trackRect = track.getBoundingClientRect();
+                const thumbRect = thumb.getBoundingClientRect();
+                const maxTravel = Math.max(1, trackRect.width - thumbRect.width - 12);
+                const clamped = Math.max(0, Math.min(1, ratio));
+                const x = clamped * maxTravel;
+                const isArmed = clamped >= 0.86;
+
+                thumb.style.transition = instant ? 'none' : 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease';
+                fill.style.transition = instant ? 'none' : 'width 260ms cubic-bezier(0.22, 1, 0.36, 1)';
+                thumb.style.transform = `translate3d(${x}px, 0, 0)`;
+                fill.style.width = `${x + thumbRect.width + 6}px`;
+                thumb.setAttribute('aria-valuenow', String(Math.round(clamped * 100)));
+
+                if (isArmed) {
+                    track.classList.add('border-emerald-500');
+                    if (label) {
+                        label.textContent = 'Release to Finish Session ✓';
+                        label.classList.add('text-emerald-400');
+                    }
+                    if (icon) {
+                        icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>';
+                    }
+                } else {
+                    track.classList.remove('border-emerald-500');
+                    if (label) {
+                        label.textContent = 'Slide to End The Suffering →';
+                        label.classList.remove('text-emerald-400');
+                        label.style.opacity = String(Math.max(0.25, 1 - clamped * 0.75));
+                    }
+                    if (icon) {
+                        icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/>';
+                    }
+                }
+            };
+
+            const triggerProgressiveSlideHaptic = (ratio) => {
+                if (!userSettings.vibrateEnabled || !navigator.vibrate) return;
+                const now = performance.now();
+                const intervalMs = Math.round(220 - ratio * 176);
+                if (now - lastPulseTime >= intervalMs) {
+                    lastPulseTime = now;
+                    const durationMs = Math.round(6 + Math.pow(ratio, 1.45) * 32);
+                    try { navigator.vibrate(durationMs); } catch (e) {}
+                }
+            };
+
+            const onPointerMove = (e) => {
+                if (!endSliderDragState) return;
+                if (e.cancelable) e.preventDefault();
+                const trackRect = track.getBoundingClientRect();
+                const thumbRect = thumb.getBoundingClientRect();
+                const maxTravel = Math.max(1, trackRect.width - thumbRect.width - 12);
+                const rawDx = e.clientX - endSliderDragState.startX;
+                let ratio = rawDx / maxTravel;
+                if (ratio < 0) ratio = ratio * 0.15;
+                if (ratio > 1) ratio = 1 + (ratio - 1) * 0.12;
+                currentRatio = Math.max(0, Math.min(1, ratio));
+
+                if (currentRatio >= 0.86 && !armedTriggered) {
+                    armedTriggered = true;
+                    triggerHaptic(32);
+                } else if (currentRatio < 0.82 && armedTriggered) {
+                    armedTriggered = false;
+                } else {
+                    triggerProgressiveSlideHaptic(currentRatio);
+                }
+
+                if (!rafPending) {
+                    rafPending = true;
+                    requestAnimationFrame(() => {
+                        rafPending = false;
+                        applySliderVisuals(currentRatio, true);
+                    });
+                }
+            };
+
+            const onPointerUp = () => {
+                if (!endSliderDragState) return;
+                endSliderDragState = null;
+                window.removeEventListener('pointermove', onPointerMove);
+                window.removeEventListener('pointerup', onPointerUp);
+                window.removeEventListener('pointercancel', onPointerUp);
+                if (label) label.classList.remove('is-dragging');
+
+                if (currentRatio >= 0.86) {
+                    applySliderVisuals(1, false);
+                    triggerHaptic([35, 30, 55]);
+                    setTimeout(() => {
+                        resetEndSufferingSlider();
+                        finishAndSaveWorkout();
+                    }, 120);
+                } else {
+                    currentRatio = 0;
+                    armedTriggered = false;
+                    if (label) label.style.opacity = '1';
+                    applySliderVisuals(0, false);
+                }
+            };
+
+            thumb.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (typeof thumb.setPointerCapture === 'function' && e.pointerId !== undefined) {
+                    try { thumb.setPointerCapture(e.pointerId); } catch (err) {}
+                }
+                endSliderDragState = { startX: e.clientX };
+                lastPulseTime = 0;
+                armedTriggered = false;
+                if (label) label.classList.add('is-dragging');
+                triggerHaptic(8);
+                window.addEventListener('pointermove', onPointerMove, { passive: false });
+                window.addEventListener('pointerup', onPointerUp);
+                window.addEventListener('pointercancel', onPointerUp);
+            });
+        }
+
+        function resetEndSufferingSlider() {
+            const track = document.getElementById('end-suffering-slider-track');
+            const thumb = document.getElementById('end-suffering-slider-thumb');
+            const fill = document.getElementById('end-suffering-slider-fill');
+            const label = document.getElementById('end-suffering-slider-label');
+            const icon = document.getElementById('end-suffering-slider-icon');
+            if (track) track.classList.remove('border-emerald-500');
+            if (thumb) {
+                thumb.style.transform = 'translate3d(0px, 0, 0)';
+                thumb.setAttribute('aria-valuenow', '0');
+            }
+            if (fill) fill.style.width = '0px';
+            if (label) {
+                label.textContent = 'Slide to End The Suffering →';
+                label.classList.remove('text-emerald-400', 'is-dragging');
+                label.style.opacity = '1';
+            }
+            if (icon) {
+                icon.innerHTML = '<path stroke-linecap="round" stroke-linejoin="round" d="M13 5l7 7-7 7M5 5l7 7-7 7"/>';
+            }
+        }
+
         function renderActiveWorkout() {
             if (!activeWorkout) return;
 
@@ -2586,7 +2784,6 @@
             if (!container) return;
 
             const renderSingleExerciseCardHtml = (ex, exIdx, insideSupersetGroup) => {
-                const meta = getExerciseMeta(ex.name);
                 const last = findLastSessionForExercise(ex.name);
                 const prevSummary = last
                     ? `Last (${formatDisplayDate(last.session.date)}): ${last.exercise.sets.map(s => `${s.weight || 0}×${s.reps || 0}`).join(', ')}`
@@ -2743,142 +2940,6 @@
 
             lastCheckedSetKey = null;
             lastAddedSetKey = null;
-            resetEndSufferingSlider();
-        }
-
-        let endSufferingSliderInitialized = false;
-
-        function resetEndSufferingSlider() {
-            const thumb = document.getElementById('end-suffering-slider-thumb');
-            const fill = document.getElementById('end-suffering-slider-fill');
-            const label = document.getElementById('end-suffering-slider-label');
-            if (thumb) {
-                thumb.style.transition = 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
-                thumb.style.transform = 'translateX(0px)';
-                thumb.setAttribute('aria-valuenow', '0');
-            }
-            if (fill) {
-                fill.style.transition = 'width 220ms cubic-bezier(0.22, 1, 0.36, 1)';
-                fill.style.width = '0px';
-            }
-            if (label) {
-                label.style.transition = 'opacity 200ms ease';
-                label.style.opacity = '1';
-            }
-        }
-
-        function initEndSufferingSlider() {
-            if (endSufferingSliderInitialized) return;
-            const track = document.getElementById('end-suffering-slider-track');
-            const thumb = document.getElementById('end-suffering-slider-thumb');
-            const fill = document.getElementById('end-suffering-slider-fill');
-            const label = document.getElementById('end-suffering-slider-label');
-            if (!track || !thumb || !fill || !label) return;
-            endSufferingSliderInitialized = true;
-
-            let isDragging = false;
-            let startX = 0;
-            let currentX = 0;
-            let maxTravel = 0;
-            let currentRatio = 0;
-            let progressiveVibeTimeout = null;
-
-            const stopProgressiveVibration = () => {
-                if (progressiveVibeTimeout) {
-                    clearTimeout(progressiveVibeTimeout);
-                    progressiveVibeTimeout = null;
-                }
-                if (userSettings.vibrateEnabled && navigator.vibrate) {
-                    try { navigator.vibrate(0); } catch (err) {}
-                }
-            };
-
-            const scheduleProgressiveVibration = () => {
-                if (!isDragging) return;
-                const clamped = Math.max(0, Math.min(1, currentRatio));
-                if (clamped > 0.03) {
-                    // Intensity: scales from gentle 6ms pulse at start up to strong 38ms pulse at end
-                    const pulseMs = Math.round(6 + Math.pow(clamped, 1.5) * 32);
-                    // Frequency: interval between pulses shrinks from 220ms (low freq) down to 44ms (high freq)
-                    const intervalMs = Math.round(220 - Math.pow(clamped, 1.15) * 176);
-                    triggerHaptic(pulseMs);
-                    progressiveVibeTimeout = setTimeout(scheduleProgressiveVibration, intervalMs);
-                } else {
-                    progressiveVibeTimeout = setTimeout(scheduleProgressiveVibration, 140);
-                }
-            };
-
-            const onPointerDown = (e) => {
-                if (e.button !== undefined && e.button !== 0) return;
-                e.preventDefault();
-                closeGymKeypad();
-
-                const trackRect = track.getBoundingClientRect();
-                const thumbRect = thumb.getBoundingClientRect();
-                maxTravel = Math.max(1, trackRect.width - thumbRect.width - 12);
-
-                isDragging = true;
-                startX = e.clientX - currentX;
-                currentRatio = 0;
-
-                thumb.style.transition = 'none';
-                fill.style.transition = 'none';
-                label.style.transition = 'none';
-
-                if (typeof thumb.setPointerCapture === 'function' && e.pointerId !== undefined) {
-                    try { thumb.setPointerCapture(e.pointerId); } catch (err) {}
-                }
-                stopProgressiveVibration();
-                triggerHaptic(6);
-                progressiveVibeTimeout = setTimeout(scheduleProgressiveVibration, 160);
-            };
-
-            const onPointerMove = (e) => {
-                if (!isDragging) return;
-                if (e.cancelable) e.preventDefault();
-
-                const rawX = e.clientX - startX;
-                currentX = Math.max(0, Math.min(maxTravel, rawX));
-                const ratio = currentX / maxTravel;
-                currentRatio = ratio;
-
-                thumb.style.transform = `translateX(${currentX}px)`;
-                thumb.setAttribute('aria-valuenow', String(Math.round(ratio * 100)));
-                fill.style.width = `${currentX + thumb.offsetWidth + 6}px`;
-                label.style.opacity = String(Math.max(0.12, 1 - ratio * 1.15));
-            };
-
-            const onPointerUp = () => {
-                if (!isDragging) return;
-                isDragging = false;
-                stopProgressiveVibration();
-                const ratio = maxTravel > 0 ? currentX / maxTravel : 0;
-
-                if (ratio >= 0.88) {
-                    thumb.style.transition = 'transform 120ms ease-out';
-                    fill.style.transition = 'width 120ms ease-out';
-                    thumb.style.transform = `translateX(${maxTravel}px)`;
-                    fill.style.width = `${track.getBoundingClientRect().width}px`;
-                    label.style.opacity = '0';
-                    triggerHaptic([35, 30, 65]);
-
-                    setTimeout(() => {
-                        currentX = 0;
-                        currentRatio = 0;
-                        resetEndSufferingSlider();
-                        finishAndSaveWorkout();
-                    }, 110);
-                } else {
-                    currentX = 0;
-                    currentRatio = 0;
-                    resetEndSufferingSlider();
-                }
-            };
-
-            thumb.addEventListener('pointerdown', onPointerDown);
-            window.addEventListener('pointermove', onPointerMove, { passive: false });
-            window.addEventListener('pointerup', onPointerUp);
-            window.addEventListener('pointercancel', onPointerUp);
         }
 
         function unlinkSupersetGroup(groupId) {
@@ -2892,7 +2953,7 @@
         }
 
         // =====================================================================
-        // PRE-WORKOUT SETUP, SESSION START / FINISH & NAVIGATION
+        // PRE-WORKOUT SETUP, SWIPEABLE FULL-TILE SPLIT CAROUSEL & SESSION START
         // =====================================================================
         function switchTab(tabName) {
             activeTab = tabName;
@@ -2976,7 +3037,7 @@
         let homeArenaParticles = [];
 
         function startHomeArenaCanvasAnimation() {
-            const canvas = document.getElementById('home-arena-canvas');
+            const canvas = document.querySelector('#setup-split-carousel [data-active-arena-canvas="true"]') || document.getElementById('home-arena-canvas');
             if (!canvas) return;
             if (homeArenaAnimRaf) cancelAnimationFrame(homeArenaAnimRaf);
 
@@ -3015,10 +3076,20 @@
                     homeArenaAnimRaf = null;
                     return;
                 }
+                const activeCanvas = document.querySelector('#setup-split-carousel [data-active-arena-canvas="true"]');
+                if (!activeCanvas) {
+                    homeArenaAnimRaf = null;
+                    return;
+                }
                 const dpr = window.devicePixelRatio || 1;
-                const w = canvas.width / dpr;
-                const h = canvas.height / dpr;
-                const ctx = canvas.getContext('2d');
+                const rect = activeCanvas.parentElement?.getBoundingClientRect();
+                if (rect && (Math.abs(activeCanvas.width - rect.width * dpr) > 4)) {
+                    activeCanvas.width = Math.max(200, rect.width) * dpr;
+                    activeCanvas.height = Math.max(180, rect.height) * dpr;
+                }
+                const w = activeCanvas.width / dpr;
+                const h = activeCanvas.height / dpr;
+                const ctx = activeCanvas.getContext('2d');
                 if (!ctx) return;
 
                 ctx.save();
@@ -3028,7 +3099,6 @@
                 const accentHex = getComputedStyle(document.documentElement).getPropertyValue('--accent-hex').trim() || '#3b82f6';
                 const isLight = document.documentElement.classList.contains('light-theme');
 
-                // Subtle radial spotlight behind top-right
                 const grad = ctx.createRadialGradient(w * 0.85, h * 0.2, 8, w * 0.85, h * 0.2, w * 0.65);
                 grad.addColorStop(0, isLight ? 'rgba(59,130,246,0.14)' : 'rgba(59,130,246,0.22)');
                 grad.addColorStop(1, 'rgba(0,0,0,0)');
@@ -3038,7 +3108,6 @@
                 angle += 0.014;
 
                 if (animMode === 'plate3d') {
-                    // 3D Rotating Wireframe Weight Plate in top-right
                     const cx = w - 54;
                     const cy = 54;
                     const cosY = Math.cos(angle * 0.85);
@@ -3048,8 +3117,7 @@
                     ctx.lineWidth = 1.3;
                     ctx.globalAlpha = isLight ? 0.28 : 0.45;
 
-                    const radii = [42, 34, 15, 8];
-                    radii.forEach(rad => {
+                    [42, 34, 15, 8].forEach(rad => {
                         ctx.beginPath();
                         for (let s = 0; s <= 32; s++) {
                             const theta = (s / 32) * Math.PI * 2;
@@ -3062,21 +3130,7 @@
                         }
                         ctx.stroke();
                     });
-
-                    // 4 radial spokes connecting inner hub to outer rim
-                    for (let k = 0; k < 4; k++) {
-                        const theta = (k / 4) * Math.PI * 2 + angle * 0.4;
-                        const xIn = Math.cos(theta) * 15 * cosY;
-                        const yIn = Math.sin(theta) * 15 * Math.cos(tilt) - Math.cos(theta) * 15 * sinY * Math.sin(tilt);
-                        const xOut = Math.cos(theta) * 34 * cosY;
-                        const yOut = Math.sin(theta) * 34 * Math.cos(tilt) - Math.cos(theta) * 34 * sinY * Math.sin(tilt);
-                        ctx.beginPath();
-                        ctx.moveTo(cx + xIn, cy + yIn);
-                        ctx.lineTo(cx + xOut, cy + yOut);
-                        ctx.stroke();
-                    }
                 } else if (animMode === 'embers') {
-                    // Forge Heat Embers rising with motion trails
                     homeArenaParticles.forEach((p, idx) => {
                         p.y += p.vy * 1.45;
                         p.x += Math.sin(angle + idx) * 0.0014;
@@ -3095,7 +3149,6 @@
                         ctx.stroke();
                     });
                 } else if (animMode === 'pulse') {
-                    // Layered Power Pulse Waveforms across the card
                     ctx.strokeStyle = accentHex;
                     for (let wave = 0; wave < 3; wave++) {
                         ctx.globalAlpha = (isLight ? 0.16 : 0.28) - wave * 0.04;
@@ -3111,7 +3164,6 @@
                         ctx.stroke();
                     }
                 } else {
-                    // Default: Kinetic Orbit & Rising Sparks
                     const cx = w - 46;
                     const cy = 44;
                     ctx.strokeStyle = accentHex;
@@ -3166,87 +3218,11 @@
             triggerHaptic(20);
         }
 
-        function renderPreWorkoutSetup() {
-            const dateInput = document.getElementById('setup-date-input');
-            const todayBtn = document.getElementById('setup-date-today-btn');
-            const selectEl = document.getElementById('setup-split-select');
-            const pillsEl = document.getElementById('setup-split-pills');
-            const ctaLabel = document.getElementById('start-workout-cta-label');
-            const rankHudEl = document.getElementById('home-arena-rank-hud');
-            const headlineEl = document.getElementById('home-arena-split-headline');
-            const muscleBadgesEl = document.getElementById('home-arena-muscle-badges');
+        function updateSetupLineupAndMomentumOnly() {
             const briefingCard = document.getElementById('setup-split-briefing-card');
             const momentumCard = document.getElementById('setup-momentum-card');
-
-            if (!selectedSetupDate) selectedSetupDate = getTodayIsoDate();
-            if (dateInput) dateInput.value = selectedSetupDate;
-            if (todayBtn) {
-                const isToday = selectedSetupDate === getTodayIsoDate();
-                todayBtn.className = isToday
-                    ? 'h-7 px-2 rounded-lg bg-emerald-500 text-obsidian text-[10px] font-extrabold transition'
-                    : 'h-7 px-2 rounded-lg bg-slatecard hover:bg-slate-800 text-[10px] font-extrabold text-slate-300 transition';
-            }
-
-            const lifetimeStats = computeLifetimeIronStats(sessions);
-            if (rankHudEl) {
-                rankHudEl.innerHTML = `
-                    <div class="animate-ring-pulse shrink-0">
-                        ${renderIronRankSvgBadge(lifetimeStats.currentRank, true, 40)}
-                    </div>
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-1.5">
-                            <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 font-mono text-[9px] font-extrabold text-emerald-400">${escapeHtml(lifetimeStats.currentRank.badge)}</span>
-                            <span class="text-xs font-extrabold text-white truncate">${escapeHtml(lifetimeStats.currentRank.name)}</span>
-                        </div>
-                        <div class="flex items-center gap-1.5 mt-1">
-                            <div class="w-20 h-1.5 rounded-full bg-obsidian border border-slateborder overflow-hidden">
-                                <div class="h-full bg-emerald-500 rounded-full" style="width: ${lifetimeStats.progressPct}%;"></div>
-                            </div>
-                            <span class="font-mono text-[10px] font-bold text-slate-400">${lifetimeStats.totalKg.toLocaleString()} kg</span>
-                        </div>
-                    </div>
-                `;
-            }
-
-            if (splitTemplates.length > 0 && !splitTemplates.some(s => s.id === selectedSetupSplitId)) {
-                selectedSetupSplitId = splitTemplates[0].id;
-            }
-
-            if (selectEl) {
-                selectEl.innerHTML = splitTemplates.map(s =>
-                    `<option value="${escapeHtml(s.id)}" ${s.id === selectedSetupSplitId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`
-                ).join('');
-            }
-
-            if (pillsEl) {
-                pillsEl.innerHTML = splitTemplates.map(s => {
-                    const active = s.id === selectedSetupSplitId;
-                    const exCount = (s.exercises || []).length;
-                    return `
-                        <button type="button" onclick="onSetupSplitSelectChange('${escapeJsString(s.id)}')"
-                            class="px-3.5 py-2 rounded-2xl border text-left shrink-0 transition ${active ? 'bg-emerald-500 text-obsidian border-emerald-500 font-extrabold shadow-md scale-[1.02]' : 'bg-obsidian/80 hover:bg-slatecard border-slateborder text-slate-300 font-bold'}">
-                            <div class="text-xs leading-tight whitespace-nowrap">${escapeHtml(s.name)}</div>
-                            <div class="text-[10px] font-mono ${active ? 'opacity-85' : 'text-slate-400'} mt-0.5">${exCount} lifts</div>
-                        </button>
-                    `;
-                }).join('');
-            }
-
             const chosen = splitTemplates.find(s => s.id === selectedSetupSplitId) || splitTemplates[0];
-            if (headlineEl && chosen) {
-                headlineEl.textContent = chosen.name.toUpperCase();
-            }
-            if (muscleBadgesEl && chosen) {
-                const uniqueMuscles = Array.from(new Set((chosen.exercises || []).map(n => getExerciseMeta(n).muscle).filter(Boolean)));
-                muscleBadgesEl.innerHTML = uniqueMuscles.map(m =>
-                    `<span class="px-2 py-0.5 rounded-md bg-obsidian/75 border border-slateborder text-[10px] font-mono font-bold text-slate-300">${escapeHtml(m)}</span>`
-                ).join('');
-            }
-            if (ctaLabel && chosen) {
-                ctaLabel.textContent = `Fuck Up Your ${chosen.name}`;
-            }
 
-            // 2. Interactive Split Lineup & Overload Preview
             if (briefingCard && chosen) {
                 const exNames = chosen.exercises || [];
                 const rowsHtml = exNames.length > 0
@@ -3285,7 +3261,6 @@
                 `;
             }
 
-            // 3. Compact Status Bar (7-Day Activity + Last Session Receipt)
             if (momentumCard) {
                 const streak = computeTrainingStreakStats();
                 const sorted = [...sessions].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -3327,8 +3302,227 @@
                     ${recentHtml}
                 `;
             }
+        }
 
+        function syncCarouselActiveStateInPlace(carouselEl, smoothScroll = false) {
+            if (!carouselEl) return;
+            const cards = Array.from(carouselEl.querySelectorAll('[data-split-carousel-card="true"]'));
+            if (cards.length === 0) return;
+
+            const cRect = carouselEl.getBoundingClientRect();
+            const cCenter = cRect.left + cRect.width / 2;
+
+            cards.forEach((card, idx) => {
+                const isSelected = card.getAttribute('data-split-id') === selectedSetupSplitId;
+                const rect = card.getBoundingClientRect();
+                const distRatio = Math.min(1, Math.abs(rect.left + rect.width / 2 - cCenter) / Math.max(1, rect.width));
+                const scale = (1 - distRatio * 0.045).toFixed(3);
+                const opacity = (1 - distRatio * 0.24).toFixed(2);
+
+                card.style.transform = `scale(${scale})`;
+                card.style.opacity = opacity;
+                card.className = `snap-center shrink-0 w-[92%] sm:w-[88%] min-h-[218px] sm:min-h-[234px] relative overflow-hidden rounded-3xl border bg-slatepanel flex flex-col justify-between transition-[border-color,box-shadow] duration-200 cursor-pointer ${
+                    isSelected ? 'border-emerald-500 shadow-xl ring-1 ring-emerald-500/40' : 'border-slateborder shadow-md'
+                }`;
+
+                const canvasEl = card.querySelector('canvas');
+                if (canvasEl) {
+                    if (isSelected) canvasEl.setAttribute('data-active-arena-canvas', 'true');
+                    else canvasEl.removeAttribute('data-active-arena-canvas');
+                }
+
+                if (isSelected && smoothScroll) {
+                    const targetLeft = card.offsetLeft - (carouselEl.clientWidth - card.offsetWidth) / 2;
+                    carouselEl.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+                }
+            });
+
+            const dotsEl = document.getElementById('setup-split-carousel-dots');
+            if (dotsEl) {
+                dotsEl.innerHTML = splitTemplates.map((s, idx) => {
+                    const active = s.id === selectedSetupSplitId;
+                    return `<button type="button" aria-label="Split ${idx + 1}: ${escapeHtml(s.name)}" onclick="scrollSplitCarouselToIndex(${idx})" class="h-1.5 rounded-full transition-all ${active ? 'w-5 bg-emerald-500' : 'w-1.5 bg-slate-500/40 hover:bg-slate-400'}"></button>`;
+                }).join('');
+            }
+
+            updateSetupLineupAndMomentumOnly();
             startHomeArenaCanvasAnimation();
+        }
+
+        function handleSplitCarouselCardTap(splitId) {
+            if (splitId === selectedSetupSplitId) return;
+            selectedSetupSplitId = splitId;
+            const selectEl = document.getElementById('setup-split-select');
+            if (selectEl) selectEl.value = splitId;
+            triggerHaptic(10);
+            syncCarouselActiveStateInPlace(document.getElementById('setup-split-carousel'), true);
+        }
+
+        function renderPreWorkoutSetup() {
+            const dateInput = document.getElementById('setup-date-input');
+            const todayBtn = document.getElementById('setup-date-today-btn');
+            const selectEl = document.getElementById('setup-split-select');
+            const carouselEl = document.getElementById('setup-split-carousel');
+            const dotsEl = document.getElementById('setup-split-carousel-dots');
+            const rankHudEl = document.getElementById('home-arena-rank-hud');
+
+            if (!selectedSetupDate) selectedSetupDate = getTodayIsoDate();
+            if (dateInput) dateInput.value = selectedSetupDate;
+            if (todayBtn) {
+                const isToday = selectedSetupDate === getTodayIsoDate();
+                todayBtn.className = isToday
+                    ? 'h-7 px-2 rounded-lg bg-emerald-500 text-obsidian text-[10px] font-extrabold transition'
+                    : 'h-7 px-2 rounded-lg bg-slatecard hover:bg-slate-800 text-[10px] font-extrabold text-slate-300 transition';
+            }
+
+            const lifetimeStats = computeLifetimeIronStats(sessions);
+            if (rankHudEl) {
+                rankHudEl.innerHTML = `
+                    <div class="animate-ring-pulse shrink-0">
+                        ${renderIronRankSvgBadge(lifetimeStats.currentRank, true, 40)}
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 font-mono text-[9px] font-extrabold text-emerald-400">${escapeHtml(lifetimeStats.currentRank.badge)}</span>
+                            <span class="text-xs font-extrabold text-white truncate">${escapeHtml(lifetimeStats.currentRank.name)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 mt-1">
+                            <div class="w-20 h-1.5 rounded-full bg-obsidian border border-slateborder overflow-hidden">
+                                <div class="h-full bg-emerald-500 rounded-full" style="width: ${lifetimeStats.progressPct}%;"></div>
+                            </div>
+                            <span class="font-mono text-[10px] font-bold text-slate-400">${lifetimeStats.totalKg.toLocaleString()} kg</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (splitTemplates.length > 0 && !splitTemplates.some(s => s.id === selectedSetupSplitId)) {
+                selectedSetupSplitId = splitTemplates[0].id;
+            }
+
+            if (selectEl) {
+                selectEl.innerHTML = splitTemplates.map(s =>
+                    `<option value="${escapeHtml(s.id)}" ${s.id === selectedSetupSplitId ? 'selected' : ''}>${escapeHtml(s.name)}</option>`
+                ).join('');
+            }
+
+            if (carouselEl) {
+                carouselEl.innerHTML = splitTemplates.map((s, idx) => {
+                    const isSelected = s.id === selectedSetupSplitId;
+                    const exCount = (s.exercises || []).length;
+                    const uniqueMuscles = Array.from(new Set((s.exercises || []).map(n => getExerciseMeta(n).muscle).filter(Boolean)));
+                    const muscleTagsHtml = uniqueMuscles.map(m =>
+                        `<span class="px-2 py-0.5 rounded-md bg-obsidian/75 border border-slateborder text-[10px] font-mono font-bold text-slate-300">${escapeHtml(m)}</span>`
+                    ).join('');
+
+                    return `
+                        <div data-split-carousel-card="true" data-split-id="${escapeHtml(s.id)}"
+                            onclick="handleSplitCarouselCardTap('${escapeJsString(s.id)}')"
+                            class="snap-center shrink-0 w-[92%] sm:w-[88%] min-h-[218px] sm:min-h-[234px] relative overflow-hidden rounded-3xl border bg-slatepanel flex flex-col justify-between transition-[border-color,box-shadow] duration-200 cursor-pointer ${isSelected ? 'border-emerald-500 shadow-xl ring-1 ring-emerald-500/40' : 'border-slateborder shadow-md opacity-75 scale-[0.96]'}">
+                            <canvas ${isSelected ? 'data-active-arena-canvas="true"' : ''} class="absolute inset-0 w-full h-full pointer-events-none opacity-80"></canvas>
+                            <div class="relative z-10 p-5 flex-1 flex flex-col justify-between gap-4">
+                                <div class="space-y-1.5">
+                                    <div class="flex items-center justify-between gap-2">
+                                        <span class="text-[10px] font-mono font-extrabold uppercase tracking-[0.18em] text-emerald-400">SPLIT ${idx + 1} OF ${splitTemplates.length} • ${exCount} LIFTS</span>
+                                        <button type="button" onclick="event.stopPropagation(); switchTab('splits')" class="text-[10px] font-mono font-bold text-slate-400 hover:text-emerald-400 underline">Configure Splits</button>
+                                    </div>
+                                    <h2 class="slambo-wordmark text-2xl sm:text-3xl text-white tracking-wide pt-0.5 truncate">${escapeHtml(s.name.toUpperCase())}</h2>
+                                    <div class="flex items-center gap-1.5 flex-wrap pt-1">
+                                        ${muscleTagsHtml || `<span class="text-[10px] font-mono text-slate-400">Custom Split</span>`}
+                                    </div>
+                                </div>
+
+                                <div class="pt-1">
+                                    <button type="button" onclick="event.stopPropagation(); startSplitById('${escapeJsString(s.id)}')"
+                                        class="relative overflow-hidden slambo-cta-shimmer w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-extrabold text-sm tracking-wide shadow-lg transition flex items-center justify-center gap-2 px-4">
+                                        <span class="text-base">⚡</span>
+                                        <span class="truncate">Fuck Up Your ${escapeHtml(s.name)}</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                if (carouselEl.dataset.carouselBound !== 'true') {
+                    carouselEl.dataset.carouselBound = 'true';
+                    let scrollRaf = false;
+                    carouselEl.addEventListener('scroll', () => {
+                        if (scrollRaf) return;
+                        scrollRaf = true;
+                        requestAnimationFrame(() => {
+                            scrollRaf = false;
+                            const cards = Array.from(carouselEl.querySelectorAll('[data-split-carousel-card="true"]'));
+                            if (cards.length === 0) return;
+                            const cRect = carouselEl.getBoundingClientRect();
+                            const cCenter = cRect.left + cRect.width / 2;
+                            let closestCard = null;
+                            let minDist = Infinity;
+                            cards.forEach(card => {
+                                const rect = card.getBoundingClientRect();
+                                const dist = Math.abs(rect.left + rect.width / 2 - cCenter);
+                                const distRatio = Math.min(1, dist / Math.max(1, rect.width));
+                                card.style.transform = `scale(${(1 - distRatio * 0.045).toFixed(3)})`;
+                                card.style.opacity = (1 - distRatio * 0.24).toFixed(2);
+                                if (dist < minDist) {
+                                    minDist = dist;
+                                    closestCard = card;
+                                }
+                            });
+                            if (closestCard) {
+                                const newId = closestCard.getAttribute('data-split-id');
+                                if (newId && newId !== selectedSetupSplitId) {
+                                    selectedSetupSplitId = newId;
+                                    const sel = document.getElementById('setup-split-select');
+                                    if (sel) sel.value = newId;
+                                    triggerHaptic(8);
+                                    syncCarouselActiveStateInPlace(carouselEl, false);
+                                }
+                            }
+                        });
+                    }, { passive: true });
+
+                    carouselEl.addEventListener('keydown', (e) => {
+                        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+                        e.preventDefault();
+                        const currIdx = splitTemplates.findIndex(s => s.id === selectedSetupSplitId);
+                        const nextIdx = e.key === 'ArrowRight'
+                            ? Math.min(splitTemplates.length - 1, currIdx + 1)
+                            : Math.max(0, currIdx - 1);
+                        if (nextIdx !== currIdx) scrollSplitCarouselToIndex(nextIdx);
+                    });
+                }
+
+                requestAnimationFrame(() => {
+                    const activeCard = carouselEl.querySelector(`[data-split-id="${CSS.escape(selectedSetupSplitId)}"]`);
+                    if (activeCard) {
+                        const targetLeft = activeCard.offsetLeft - (carouselEl.clientWidth - activeCard.offsetWidth) / 2;
+                        carouselEl.scrollTo({ left: Math.max(0, targetLeft), behavior: 'auto' });
+                    }
+                    syncCarouselActiveStateInPlace(carouselEl, false);
+                });
+            }
+
+            if (dotsEl) {
+                dotsEl.innerHTML = splitTemplates.map((s, idx) => {
+                    const active = s.id === selectedSetupSplitId;
+                    return `<button type="button" aria-label="Split ${idx + 1}: ${escapeHtml(s.name)}" onclick="scrollSplitCarouselToIndex(${idx})" class="h-1.5 rounded-full transition-all ${active ? 'w-5 bg-emerald-500' : 'w-1.5 bg-slate-500/40 hover:bg-slate-400'}"></button>`;
+                }).join('');
+            }
+
+            updateSetupLineupAndMomentumOnly();
+            startHomeArenaCanvasAnimation();
+        }
+
+        function scrollSplitCarouselToIndex(idx) {
+            const carouselEl = document.getElementById('setup-split-carousel');
+            const targetSplit = splitTemplates[idx];
+            if (!carouselEl || !targetSplit) return;
+            selectedSetupSplitId = targetSplit.id;
+            const sel = document.getElementById('setup-split-select');
+            if (sel) sel.value = targetSplit.id;
+            triggerHaptic(10);
+            syncCarouselActiveStateInPlace(carouselEl, true);
         }
 
         function onSetupDateChange() {
@@ -3346,6 +3540,11 @@
             selectedSetupSplitId = splitId;
             triggerHaptic(10);
             renderPreWorkoutSetup();
+        }
+
+        function startSplitById(splitId) {
+            if (splitId) selectedSetupSplitId = splitId;
+            startSelectedWorkout();
         }
 
         function startSelectedWorkout() {
@@ -3430,7 +3629,6 @@
             closeGymKeypad();
             stopActiveDurationTicker();
             stopActiveRestTimer();
-            resetEndSufferingSlider();
             activeWorkout = null;
             saveActiveWorkoutToStorage();
             renderLogTabView();
@@ -3516,7 +3714,6 @@
 
             stopActiveDurationTicker();
             stopActiveRestTimer();
-            resetEndSufferingSlider();
             activeWorkout = null;
             saveActiveWorkoutToStorage();
             renderLogTabView();
@@ -3769,7 +3966,6 @@
             ctx.fillStyle = '#faf9f5';
             ctx.fillRect(0, 0, width, height);
 
-            // Serrated top & bottom edges
             ctx.fillStyle = '#09090b';
             const toothW = 14;
             for (let x = 0; x < width; x += toothW) {
@@ -3818,7 +4014,6 @@
                 y += lineHeight;
             });
 
-            // Barcode & footer
             y += 10;
             let bx = width / 2 - 115;
             ctx.fillStyle = '#0f172a';
@@ -4321,7 +4516,7 @@
 
             if (calGrid) {
                 const firstDay = new Date(year, month, 1).getDay();
-                const offset = (firstDay + 6) % 7; // Monday start
+                const offset = (firstDay + 6) % 7;
                 const daysInMonth = new Date(year, month + 1, 0).getDate();
                 const headers = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d =>
                     `<div class="text-center text-[10px] font-mono font-bold text-slate-500">${d}</div>`
@@ -5432,9 +5627,7 @@
             }
         }
 
-        let toastTimeout = null;
         function showToast(msg) {
-            // Pop-up toast notifications disabled
             hideToast();
         }
 
