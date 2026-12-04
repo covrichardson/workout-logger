@@ -64,6 +64,7 @@
         .hover\:bg-emerald-400:hover { background-color: rgb(var(--accent-hover-rgb)) !important; }
         .text-emerald-400, .text-emerald-300 { color: rgb(var(--accent-hover-rgb)) !important; }
         .border-emerald-500 { border-color: rgb(var(--accent-rgb)) !important; }
+        .border-l-emerald-500 { border-left-color: rgb(var(--accent-rgb)) !important; }
         .border-emerald-500\/40 { border-color: rgba(var(--accent-rgb), 0.4) !important; }
         .border-emerald-500\/50 { border-color: rgba(var(--accent-rgb), 0.5) !important; }
         .bg-emerald-500\/10 { background-color: rgba(var(--accent-rgb), 0.1) !important; }
@@ -4820,7 +4821,7 @@
                 const hasNotes = Boolean((sess.notes || '').trim());
 
                 return `
-                    <div onclick="openHistorySessionReceipt('${escapeJsString(sess.id)}')" class="p-3.5 rounded-2xl bg-slatepanel hover:bg-slatecard/80 border border-slateborder cursor-pointer space-y-2.5 shadow-sm transition">
+                    <div onclick="openHistorySessionReceipt('${escapeJsString(sess.id)}')" class="p-3.5 rounded-2xl bg-slatepanel hover:bg-slatecard/80 border border-slateborder border-l-4 border-l-emerald-500 cursor-pointer space-y-2.5 shadow-sm transition">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
                                 <div class="flex items-center gap-1.5 flex-wrap">
