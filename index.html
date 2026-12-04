@@ -1454,6 +1454,7 @@
             selectedSetupDate = getTodayIsoDate();
             initKeyboardSafeInputScroll();
             initEndSufferingSlider();
+            bindSplitCarouselInteractions();
 
             if (activeWorkout && Array.isArray(activeWorkout.exercises)) {
                 renderLogTabView();
@@ -3564,6 +3565,72 @@
             syncCarouselActiveStateInPlace(document.getElementById('setup-split-carousel'), true);
         }
 
+        let lastCarouselHapticSplitId = null;
+
+        function bindSplitCarouselInteractions() {
+            const carouselEl = document.getElementById('setup-split-carousel');
+            if (!carouselEl || carouselEl.dataset.carouselBound === 'true') return;
+            carouselEl.dataset.carouselBound = 'true';
+
+            let scrollRaf = false;
+
+            const onSwipeStart = () => {
+                lastCarouselHapticSplitId = selectedSetupSplitId;
+                triggerHaptic(10);
+            };
+
+            carouselEl.addEventListener('touchstart', onSwipeStart, { passive: true });
+            carouselEl.addEventListener('pointerdown', onSwipeStart, { passive: true });
+
+            carouselEl.addEventListener('scroll', () => {
+                if (scrollRaf) return;
+                scrollRaf = true;
+                requestAnimationFrame(() => {
+                    scrollRaf = false;
+                    const cards = Array.from(carouselEl.querySelectorAll('[data-split-carousel-card="true"]'));
+                    if (cards.length === 0) return;
+                    const cRect = carouselEl.getBoundingClientRect();
+                    const cCenter = cRect.left + cRect.width / 2;
+                    let closestCard = null;
+                    let minDist = Infinity;
+                    cards.forEach(card => {
+                        const rect = card.getBoundingClientRect();
+                        const dist = Math.abs(rect.left + rect.width / 2 - cCenter);
+                        const distRatio = Math.min(1, dist / Math.max(1, rect.width));
+                        card.style.transform = `scale(${(1 - distRatio * 0.045).toFixed(3)})`;
+                        card.style.opacity = (1 - distRatio * 0.24).toFixed(2);
+                        if (dist < minDist) {
+                            minDist = dist;
+                            closestCard = card;
+                        }
+                    });
+                    if (closestCard) {
+                        const newId = closestCard.getAttribute('data-split-id');
+                        if (newId && newId !== lastCarouselHapticSplitId) {
+                            lastCarouselHapticSplitId = newId;
+                            triggerHaptic(18);
+                        }
+                        if (newId && newId !== selectedSetupSplitId) {
+                            selectedSetupSplitId = newId;
+                            const sel = document.getElementById('setup-split-select');
+                            if (sel) sel.value = newId;
+                            syncCarouselActiveStateInPlace(carouselEl, false);
+                        }
+                    }
+                });
+            }, { passive: true });
+
+            carouselEl.addEventListener('keydown', (e) => {
+                if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+                e.preventDefault();
+                const currIdx = splitTemplates.findIndex(s => s.id === selectedSetupSplitId);
+                const nextIdx = e.key === 'ArrowRight'
+                    ? Math.min(splitTemplates.length - 1, currIdx + 1)
+                    : Math.max(0, currIdx - 1);
+                if (nextIdx !== currIdx) scrollSplitCarouselToIndex(nextIdx);
+            });
+        }
+
         function renderPreWorkoutSetup() {
             const dateInput = document.getElementById('setup-date-input');
             const todayBtn = document.getElementById('setup-date-today-btn');
@@ -3650,67 +3717,8 @@
                     `;
                 }).join('');
 
-                if (carouselEl.dataset.carouselBound !== 'true') {
-                    carouselEl.dataset.carouselBound = 'true';
-                    let scrollRaf = false;
-                    let lastHapticCardId = selectedSetupSplitId;
-
-                    carouselEl.addEventListener('touchstart', () => {
-                        lastHapticCardId = selectedSetupSplitId;
-                        triggerHaptic(8);
-                    }, { passive: true });
-
-                    carouselEl.addEventListener('scroll', () => {
-                        if (scrollRaf) return;
-                        scrollRaf = true;
-                        requestAnimationFrame(() => {
-                            scrollRaf = false;
-                            const cards = Array.from(carouselEl.querySelectorAll('[data-split-carousel-card="true"]'));
-                            if (cards.length === 0) return;
-                            const cRect = carouselEl.getBoundingClientRect();
-                            const cCenter = cRect.left + cRect.width / 2;
-                            let closestCard = null;
-                            let minDist = Infinity;
-                            cards.forEach(card => {
-                                const rect = card.getBoundingClientRect();
-                                const dist = Math.abs(rect.left + rect.width / 2 - cCenter);
-                                const distRatio = Math.min(1, dist / Math.max(1, rect.width));
-                                card.style.transform = `scale(${(1 - distRatio * 0.045).toFixed(3)})`;
-                                card.style.opacity = (1 - distRatio * 0.24).toFixed(2);
-                                if (dist < minDist) {
-                                    minDist = dist;
-                                    closestCard = card;
-                                }
-                            });
-                            if (closestCard) {
-                                const newId = closestCard.getAttribute('data-split-id');
-                                if (newId && newId !== lastHapticCardId) {
-                                    lastHapticCardId = newId;
-                                    if (userSettings.vibrateEnabled && navigator.vibrate) {
-                                        try { navigator.vibrate(18); } catch (e) {}
-                                    }
-                                    triggerHaptic(18);
-                                }
-                                if (newId && newId !== selectedSetupSplitId) {
-                                    selectedSetupSplitId = newId;
-                                    const sel = document.getElementById('setup-split-select');
-                                    if (sel) sel.value = newId;
-                                    syncCarouselActiveStateInPlace(carouselEl, false);
-                                }
-                            }
-                        });
-                    }, { passive: true });
-
-                    carouselEl.addEventListener('keydown', (e) => {
-                        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-                        e.preventDefault();
-                        const currIdx = splitTemplates.findIndex(s => s.id === selectedSetupSplitId);
-                        const nextIdx = e.key === 'ArrowRight'
-                            ? Math.min(splitTemplates.length - 1, currIdx + 1)
-                            : Math.max(0, currIdx - 1);
-                        if (nextIdx !== currIdx) scrollSplitCarouselToIndex(nextIdx);
-                    });
-                }
+                bindSplitCarouselInteractions();
+                lastCarouselHapticSplitId = selectedSetupSplitId;
 
                 requestAnimationFrame(() => {
                     const activeCard = carouselEl.querySelector(`[data-split-id="${CSS.escape(selectedSetupSplitId)}"]`);
