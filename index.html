@@ -2690,6 +2690,34 @@
             }
         }
 
+        function getSessionExerciseGroupInfo(exercises) {
+            const groupCounts = {};
+            (exercises || []).forEach(ex => {
+                if (ex.supersetGroup) {
+                    groupCounts[ex.supersetGroup] = (groupCounts[ex.supersetGroup] || 0) + 1;
+                }
+            });
+            const groupLetterMap = {};
+            let letterIdx = 0;
+            return (exercises || []).map(ex => {
+                const grp = ex.supersetGroup;
+                const count = grp ? (groupCounts[grp] || 0) : 0;
+                if (!grp || count < 2) {
+                    return { isGrouped: false, groupId: null, groupSize: 1, typeLabel: '', letter: '', receiptDealTag: '' };
+                }
+                if (!groupLetterMap[grp]) {
+                    groupLetterMap[grp] = String.fromCharCode(65 + (letterIdx % 26));
+                    letterIdx++;
+                }
+                const letter = groupLetterMap[grp];
+                const typeLabel = count === 2 ? 'SUPERSET' : (count === 3 ? 'TRI-SET' : 'GIANT SET');
+                const receiptDealTag = count === 2
+                    ? `DEAL: 2 FOR 1 ON SUPERSET [${letter}]`
+                    : (count === 3 ? `DEAL: 3 FOR 1 ON TRI-SET [${letter}]` : `DEAL: ${count}-FOR-1 ON GIANT SET [${letter}]`);
+                return { isGrouped: true, groupId: grp, groupSize: count, typeLabel, letter, receiptDealTag };
+            });
+        }
+
         function renderActiveWorkout() {
             if (!activeWorkout) return;
 
@@ -2747,8 +2775,11 @@
 
             const renderSingleExerciseCardHtml = (ex, exIdx, insideSupersetGroup) => {
                 const last = findLastSessionForExercise(ex.name);
+                const lastGroupInfo = last ? getSessionExerciseGroupInfo(last.session.exercises) : [];
+                const lastExIdx = last ? last.session.exercises.findIndex(e => e.name.toLowerCase() === ex.name.toLowerCase()) : -1;
+                const wasLastSuperset = lastExIdx !== -1 && lastGroupInfo[lastExIdx]?.isGrouped;
                 const prevSummary = last
-                    ? `Last (${formatDisplayDate(last.session.date)}): ${last.exercise.sets.map(s => `${s.weight || 0}×${s.reps || 0}`).join(', ')}`
+                    ? `Last (${formatDisplayDate(last.session.date)}${wasLastSuperset ? ` • ⇄ ${lastGroupInfo[lastExIdx].typeLabel}` : ''}): ${last.exercise.sets.map(s => `${s.weight || 0}×${s.reps || 0}`).join(', ')}`
                     : 'No previous session logged';
 
                 const overloadTarget = getOverloadTargetForExercise(ex.name);
@@ -3600,12 +3631,25 @@
         function finishAndSaveWorkout() {
             if (!activeWorkout) return;
             closeGymKeypad();
-            const completedExercises = (activeWorkout.exercises || [])
+            const rawFiltered = (activeWorkout.exercises || [])
                 .map(ex => ({
                     name: ex.name,
+                    supersetGroup: ex.supersetGroup || null,
                     sets: (ex.sets || []).filter(s => s.done || (s.weight !== '' && Number(s.reps) > 0))
                 }))
                 .filter(ex => ex.sets.length > 0);
+
+            const groupCounts = {};
+            rawFiltered.forEach(ex => {
+                if (ex.supersetGroup) {
+                    groupCounts[ex.supersetGroup] = (groupCounts[ex.supersetGroup] || 0) + 1;
+                }
+            });
+            const completedExercises = rawFiltered.map(ex => ({
+                name: ex.name,
+                supersetGroup: (ex.supersetGroup && groupCounts[ex.supersetGroup] >= 2) ? ex.supersetGroup : null,
+                sets: ex.sets
+            }));
 
             if (completedExercises.length === 0) {
                 openModal(`
@@ -3754,24 +3798,92 @@
 
         function openSamboReceiptModal(sess, meta) {
             const receiptNo = String(sess.id || '').replace(/\D/g, '').slice(-6) || '775350';
-            const itemsHtml = (sess.exercises || []).map((ex, idx) => {
-                let exVol = 0;
-                const setsStr = (ex.sets || []).map(s => {
-                    const effW = getEffectiveSetLoad(ex.name, s.weight);
-                    const r = parseInt(s.reps, 10) || 0;
-                    exVol += effW * r;
-                    return `${effW}×${r}`;
-                }).join(' ');
-                return `
-                    <div class="py-2 border-b border-slate-200">
-                        <div class="flex items-start justify-between gap-2 font-mono font-bold text-xs text-slate-900">
-                            <span>${idx + 1}. ${escapeHtml(ex.name.toUpperCase())}</span>
-                            <span class="shrink-0">${Math.round(exVol).toLocaleString()} KG</span>
+            const groupInfos = getSessionExerciseGroupInfo(sess.exercises || []);
+            const uniqueSupersetIds = new Set(groupInfos.filter(g => g.isGrouped).map(g => g.groupId));
+            const supersetDealsCount = uniqueSupersetIds.size;
+
+            const receiptBlocks = [];
+            const exList = sess.exercises || [];
+            let itemNumber = 1;
+            let dealNumber = 1;
+            let idx = 0;
+
+            while (idx < exList.length) {
+                const gInfo = groupInfos[idx];
+                if (gInfo && gInfo.isGrouped) {
+                    const grpId = gInfo.groupId;
+                    const members = [];
+                    while (idx < exList.length && groupInfos[idx]?.groupId === grpId) {
+                        members.push(exList[idx]);
+                        idx++;
+                    }
+                    const currentItemNum = itemNumber++;
+                    const currentDealNum = dealNumber++;
+                    const count = members.length;
+                    const bundleTitle = count === 2 ? 'SUPERSET (2 FOR 1)' : (count === 3 ? 'TRI-SET (3 FOR 1)' : `GIANT SET (${count} FOR 1)`);
+                    const promoShort = count === 2 ? '2 FOR 1 SUPERSET' : (count === 3 ? '3 FOR 1 TRI-SET' : `${count} FOR 1 GIANT SET`);
+                    let bundleVol = 0;
+
+                    const memberRowsHtml = members.map((ex, mIdx) => {
+                        let exVol = 0;
+                        const setsStr = (ex.sets || []).map(s => {
+                            const effW = getEffectiveSetLoad(ex.name, s.weight);
+                            const r = parseInt(s.reps, 10) || 0;
+                            exVol += effW * r;
+                            return `${effW}×${r}`;
+                        }).join(' ');
+                        bundleVol += exVol;
+                        const subLetter = String.fromCharCode(65 + mIdx);
+                        const branchChar = mIdx === 0 ? '┌' : (mIdx === members.length - 1 ? '└' : '├');
+                        return `
+                            <div class="${mIdx > 0 ? 'pt-1.5 mt-1.5 border-t border-dashed border-slate-300' : ''}">
+                                <div class="flex items-start justify-between gap-2 font-mono font-bold text-xs text-slate-900">
+                                    <span>${branchChar} ${currentItemNum}${subLetter}. ${escapeHtml(ex.name.toUpperCase())}</span>
+                                    <span class="shrink-0">${Math.round(exVol).toLocaleString()} KG</span>
+                                </div>
+                                <div class="font-mono text-[11px] text-slate-600 mt-0.5 pl-6">${escapeHtml(setsStr)}</div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    receiptBlocks.push(`
+                        <div class="my-2 p-2.5 rounded-lg border-2 border-dashed border-slate-900 bg-slate-200/50">
+                            <div class="flex items-center justify-between gap-1 text-[10px] font-black tracking-wider text-slate-900 pb-1.5 mb-1.5 border-b border-slate-400">
+                                <span>⇄ COMBO DEAL #${currentDealNum}: ${escapeHtml(bundleTitle)}</span>
+                            </div>
+                            ${memberRowsHtml}
+                            <div class="mt-2 pt-1.5 border-t border-slate-400 text-[10px] space-y-0.5">
+                                <div class="flex justify-between font-extrabold text-slate-900">
+                                    <span>COMBO SUBTOTAL (${count} LIFTS):</span>
+                                    <span>${Math.round(bundleVol).toLocaleString()} KG</span>
+                                </div>
+                                <div class="font-bold text-slate-700">PROMO APPLIED: ${escapeHtml(promoShort)} (ZERO REST SAVED)</div>
+                            </div>
                         </div>
-                        <div class="font-mono text-[11px] text-slate-600 mt-0.5 pl-4">${escapeHtml(setsStr)}</div>
-                    </div>
-                `;
-            }).join('');
+                    `);
+                } else {
+                    const ex = exList[idx];
+                    let exVol = 0;
+                    const setsStr = (ex.sets || []).map(s => {
+                        const effW = getEffectiveSetLoad(ex.name, s.weight);
+                        const r = parseInt(s.reps, 10) || 0;
+                        exVol += effW * r;
+                        return `${effW}×${r}`;
+                    }).join(' ');
+                    const currentItemNum = itemNumber++;
+                    receiptBlocks.push(`
+                        <div class="py-2 border-b border-slate-200">
+                            <div class="flex items-start justify-between gap-2 font-mono font-bold text-xs text-slate-900">
+                                <span>${currentItemNum}. ${escapeHtml(ex.name.toUpperCase())}</span>
+                                <span class="shrink-0">${Math.round(exVol).toLocaleString()} KG</span>
+                            </div>
+                            <div class="font-mono text-[11px] text-slate-600 mt-0.5 pl-4">${escapeHtml(setsStr)}</div>
+                        </div>
+                    `);
+                    idx++;
+                }
+            }
+            const itemsHtml = receiptBlocks.join('');
 
             const buildZigzagSvg = (flip = false) => {
                 const teeth = 26;
@@ -3822,6 +3934,12 @@
                                 <span>SETS COMPLETED:</span>
                                 <span class="font-bold text-slate-900">${meta.totalSets} SETS</span>
                             </div>
+                            ${supersetDealsCount > 0 ? `
+                                <div class="flex justify-between text-slate-800 font-bold">
+                                    <span>SUPERSET DEALS APPLIED:</span>
+                                    <span>${supersetDealsCount} × 2-FOR-1 (NO REST)</span>
+                                </div>
+                            ` : ''}
                             <div class="flex justify-between items-center pt-1.5 mt-1 border-t border-slate-300 text-sm font-black text-slate-900">
                                 <span>TOTAL TONNAGE:</span>
                                 <span>${meta.totalVolume.toLocaleString()} KG</span>
@@ -3872,6 +3990,9 @@
         async function shareSamboReceiptAsImage() {
             if (!lastCompletedReceiptData) return;
             const { sess, meta, receiptNo } = lastCompletedReceiptData;
+            const groupInfos = getSessionExerciseGroupInfo(sess.exercises || []);
+            const uniqueSupersetIds = new Set(groupInfos.filter(g => g.isGrouped).map(g => g.groupId));
+            const supersetDealsCount = uniqueSupersetIds.size;
 
             const canvas = document.createElement('canvas');
             const scale = 2;
@@ -3883,21 +4004,70 @@
             lines.push({ text: `${formatDisplayDate(sess.date)} • ${(sess.splitName || 'SESSION').toUpperCase()}`, size: 11, align: 'center', muted: true });
             lines.push({ divider: true });
 
-            (sess.exercises || []).forEach((ex, idx) => {
-                let exVol = 0;
-                const setsStr = (ex.sets || []).map(s => {
-                    const effW = getEffectiveSetLoad(ex.name, s.weight);
-                    const r = parseInt(s.reps, 10) || 0;
-                    exVol += effW * r;
-                    return `${effW}×${r}`;
-                }).join(' ');
-                lines.push({ left: `${idx + 1}. ${ex.name.toUpperCase()}`, right: `${Math.round(exVol).toLocaleString()} KG`, bold: true });
-                lines.push({ text: `   ${setsStr}`, size: 11, muted: true });
-            });
+            const exList = sess.exercises || [];
+            let itemNumber = 1;
+            let dealNumber = 1;
+            let idx = 0;
+
+            while (idx < exList.length) {
+                const gInfo = groupInfos[idx];
+                if (gInfo && gInfo.isGrouped) {
+                    const grpId = gInfo.groupId;
+                    const members = [];
+                    while (idx < exList.length && groupInfos[idx]?.groupId === grpId) {
+                        members.push(exList[idx]);
+                        idx++;
+                    }
+                    const currentItemNum = itemNumber++;
+                    const currentDealNum = dealNumber++;
+                    const count = members.length;
+                    const bundleTitle = count === 2 ? 'SUPERSET (2 FOR 1)' : (count === 3 ? 'TRI-SET (3 FOR 1)' : `GIANT SET (${count} FOR 1)`);
+                    const promoShort = count === 2 ? '2 FOR 1 SUPERSET' : (count === 3 ? '3 FOR 1 TRI-SET' : `${count} FOR 1 GIANT SET`);
+                    let bundleVol = 0;
+
+                    lines.push({ boxTop: true });
+                    lines.push({ text: `⇄ COMBO DEAL #${currentDealNum}: ${bundleTitle}`, size: 10, bold: true, insideBox: true });
+
+                    members.forEach((ex, mIdx) => {
+                        let exVol = 0;
+                        const setsStr = (ex.sets || []).map(s => {
+                            const effW = getEffectiveSetLoad(ex.name, s.weight);
+                            const r = parseInt(s.reps, 10) || 0;
+                            exVol += effW * r;
+                            return `${effW}×${r}`;
+                        }).join(' ');
+                        bundleVol += exVol;
+                        const subLetter = String.fromCharCode(65 + mIdx);
+                        const branchChar = mIdx === 0 ? '┌' : (mIdx === members.length - 1 ? '└' : '├');
+                        lines.push({ left: `${branchChar} ${currentItemNum}${subLetter}. ${ex.name.toUpperCase()}`, right: `${Math.round(exVol).toLocaleString()} KG`, bold: true, insideBox: true });
+                        lines.push({ text: `   ${setsStr}`, size: 11, muted: true, insideBox: true });
+                    });
+
+                    lines.push({ left: `COMBO SUBTOTAL (${count} LIFTS):`, right: `${Math.round(bundleVol).toLocaleString()} KG`, size: 10, bold: true, insideBox: true });
+                    lines.push({ text: `PROMO APPLIED: ${promoShort} (ZERO REST SAVED)`, size: 9.5, muted: true, insideBox: true });
+                    lines.push({ boxBottom: true });
+                } else {
+                    const ex = exList[idx];
+                    let exVol = 0;
+                    const setsStr = (ex.sets || []).map(s => {
+                        const effW = getEffectiveSetLoad(ex.name, s.weight);
+                        const r = parseInt(s.reps, 10) || 0;
+                        exVol += effW * r;
+                        return `${effW}×${r}`;
+                    }).join(' ');
+                    const currentItemNum = itemNumber++;
+                    lines.push({ left: `${currentItemNum}. ${ex.name.toUpperCase()}`, right: `${Math.round(exVol).toLocaleString()} KG`, bold: true });
+                    lines.push({ text: `   ${setsStr}`, size: 11, muted: true });
+                    idx++;
+                }
+            }
 
             lines.push({ divider: true });
             lines.push({ left: 'DURATION:', right: `${sess.durationMin || 45} MIN`, bold: true });
             lines.push({ left: 'SETS COMPLETED:', right: `${meta.totalSets} SETS`, bold: true });
+            if (supersetDealsCount > 0) {
+                lines.push({ left: 'SUPERSET DEALS:', right: `${supersetDealsCount} × 2-FOR-1`, bold: true });
+            }
             lines.push({ left: 'TOTAL TONNAGE:', right: `${meta.totalVolume.toLocaleString()} KG`, size: 15, bold: true });
             if (meta.lifetimeStats) {
                 lines.push({ left: `LIFETIME (${meta.lifetimeStats.sinceLabel.toUpperCase()}):`, right: `${meta.lifetimeStats.totalKg.toLocaleString()} KG`, size: 11, muted: true });
@@ -3916,7 +4086,8 @@
             }
 
             const lineHeight = 22;
-            const height = 85 + lines.length * lineHeight + 85;
+            const totalHeightUnits = lines.reduce((acc, item) => acc + ((item.boxTop || item.boxBottom) ? 8 : lineHeight), 0);
+            const height = 85 + totalHeightUnits + 85;
             canvas.width = width * scale;
             canvas.height = height * scale;
             const ctx = canvas.getContext('2d');
@@ -3943,8 +4114,30 @@
             }
 
             let y = 34;
+            let activeBoxStartY = null;
             ctx.textBaseline = 'middle';
             lines.forEach(item => {
+                if (item.boxTop) {
+                    activeBoxStartY = y;
+                    y += 8;
+                    return;
+                }
+                if (item.boxBottom) {
+                    if (activeBoxStartY !== null) {
+                        const boxH = (y + 4) - activeBoxStartY;
+                        ctx.save();
+                        ctx.fillStyle = 'rgba(15, 23, 42, 0.05)';
+                        ctx.fillRect(18, activeBoxStartY, width - 36, boxH);
+                        ctx.strokeStyle = '#0f172a';
+                        ctx.lineWidth = 1.5;
+                        ctx.setLineDash([4, 3]);
+                        ctx.strokeRect(18, activeBoxStartY, width - 36, boxH);
+                        ctx.restore();
+                        activeBoxStartY = null;
+                    }
+                    y += 8;
+                    return;
+                }
                 if (item.divider) {
                     ctx.strokeStyle = '#cbd5e1';
                     ctx.setLineDash([5, 4]);
@@ -3956,6 +4149,7 @@
                     y += lineHeight;
                     return;
                 }
+                const padX = item.insideBox ? 28 : 24;
                 const fontSize = item.size || 12;
                 ctx.font = `${item.bold ? '800' : '500'} ${fontSize}px "JetBrains Mono", monospace`;
                 ctx.fillStyle = item.muted ? '#475569' : '#0f172a';
@@ -3964,12 +4158,12 @@
                     ctx.fillText(item.text, width / 2, y);
                 } else if (item.left !== undefined) {
                     ctx.textAlign = 'left';
-                    ctx.fillText(item.left, 24, y);
+                    ctx.fillText(item.left, padX, y);
                     ctx.textAlign = 'right';
-                    ctx.fillText(item.right, width - 24, y);
+                    ctx.fillText(item.right, width - padX, y);
                 } else {
                     ctx.textAlign = 'left';
-                    ctx.fillText(item.text, 24, y);
+                    ctx.fillText(item.text, padX, y);
                 }
                 y += lineHeight;
             });
@@ -4213,8 +4407,12 @@
             const chronological = [...sessions].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
             chronological.forEach(sess => {
                 if (cutoffIso && (sess.date || '') < cutoffIso) return;
-                const found = (sess.exercises || []).find(e => e.name.toLowerCase() === exName.toLowerCase());
+                const exIdx = (sess.exercises || []).findIndex(e => e.name.toLowerCase() === exName.toLowerCase());
+                const found = exIdx !== -1 ? sess.exercises[exIdx] : null;
                 if (!found || !Array.isArray(found.sets) || found.sets.length === 0) return;
+
+                const groupInfos = getSessionExerciseGroupInfo(sess.exercises || []);
+                const gInfo = groupInfos[exIdx];
 
                 let topW = 0;
                 let best1RM = 0;
@@ -4232,6 +4430,7 @@
                 points.push({
                     date: sess.date,
                     splitName: sess.splitName || 'Session',
+                    supersetLabel: gInfo && gInfo.isGrouped ? `${gInfo.typeLabel} ${gInfo.letter}` : '',
                     setsText: found.sets.map(s => `${s.weight || 0}×${s.reps || 0}`).join(', '),
                     value
                 });
@@ -4265,7 +4464,10 @@
                     breakdownEl.innerHTML = [...points].reverse().map(p => `
                         <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-obsidian border border-slateborder text-xs">
                             <div class="min-w-0">
-                                <div class="font-bold text-white truncate">${escapeHtml(formatDisplayDate(p.date))} • <span class="text-slate-400 font-normal">${escapeHtml(p.splitName)}</span></div>
+                                <div class="font-bold text-white truncate flex items-center gap-1.5 flex-wrap">
+                                    <span>${escapeHtml(formatDisplayDate(p.date))} • <span class="text-slate-400 font-normal">${escapeHtml(p.splitName)}</span></span>
+                                    ${p.supersetLabel ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 font-mono text-[9px] font-extrabold text-emerald-400">⇄ ${escapeHtml(p.supersetLabel)}</span>` : ''}
+                                </div>
                                 <div class="font-mono text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(p.setsText)}</div>
                             </div>
                             <span class="font-mono font-extrabold text-emerald-400 shrink-0">${p.value.toLocaleString()} kg</span>
@@ -4545,20 +4747,86 @@
             listEl.innerHTML = filtered.map(sess => {
                 let vol = 0;
                 let setsCount = 0;
-                (sess.exercises || []).forEach(ex => {
+                const exList = sess.exercises || [];
+                const groupInfos = getSessionExerciseGroupInfo(exList);
+                const uniqueSupersetIds = new Set(groupInfos.filter(g => g.isGrouped).map(g => g.groupId));
+                const supersetCount = uniqueSupersetIds.size;
+
+                exList.forEach(ex => {
                     (ex.sets || []).forEach(s => {
                         setsCount++;
                         vol += getEffectiveSetLoad(ex.name, s.weight) * (Number(s.reps) || 0);
                     });
                 });
 
+                const buildExerciseDetailBlock = (ex, isGroupedMember = false) => {
+                    let exVol = 0;
+                    const setChipsHtml = (ex.sets || []).map((s, sIdx) => {
+                        const effW = getEffectiveSetLoad(ex.name, s.weight);
+                        const repsNum = Number(s.reps) || 0;
+                        exVol += effW * repsNum;
+                        const rpeSuffix = (s.rpe !== '' && s.rpe !== null && s.rpe !== undefined) ? ` @${escapeHtml(String(s.rpe))}` : '';
+                        return `<span class="px-2 py-0.5 rounded-md bg-slatecard border border-slateborder/80 font-mono text-[11px] font-bold text-slate-200"><span class="text-slate-400">S${sIdx + 1}:</span> ${effW}kg × ${repsNum}${rpeSuffix}</span>`;
+                    }).join('');
+
+                    return `
+                        <div class="${isGroupedMember ? 'py-2 first:pt-0 last:pb-0' : 'p-2.5 rounded-xl bg-obsidian/70 border border-slateborder/80'} space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-extrabold text-white truncate">${escapeHtml(ex.name)}</span>
+                                <span class="font-mono text-[11px] font-extrabold text-emerald-400 shrink-0">${Math.round(exVol).toLocaleString()} kg</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                ${setChipsHtml || '<span class="text-[11px] text-slate-500">No sets</span>'}
+                            </div>
+                        </div>
+                    `;
+                };
+
+                const detailBlocks = [];
+                let hIdx = 0;
+                while (hIdx < exList.length) {
+                    const gInfo = groupInfos[hIdx];
+                    if (gInfo && gInfo.isGrouped) {
+                        const grpId = gInfo.groupId;
+                        const members = [];
+                        while (hIdx < exList.length && groupInfos[hIdx]?.groupId === grpId) {
+                            members.push(exList[hIdx]);
+                            hIdx++;
+                        }
+                        let comboVol = 0;
+                        members.forEach(m => {
+                            (m.sets || []).forEach(s => {
+                                comboVol += getEffectiveSetLoad(m.name, s.weight) * (Number(s.reps) || 0);
+                            });
+                        });
+                        detailBlocks.push(`
+                            <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/45 space-y-2">
+                                <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-emerald-500/30">
+                                    <span class="font-mono text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">⇄ ${escapeHtml(gInfo.typeLabel)} (${members.length} Lifts)</span>
+                                    <span class="font-mono text-[10px] font-extrabold text-emerald-400">Combo: ${Math.round(comboVol).toLocaleString()} kg</span>
+                                </div>
+                                <div class="divide-y divide-emerald-500/20">
+                                    ${members.map(m => buildExerciseDetailBlock(m, true)).join('')}
+                                </div>
+                            </div>
+                        `);
+                    } else {
+                        detailBlocks.push(buildExerciseDetailBlock(exList[hIdx], false));
+                        hIdx++;
+                    }
+                }
+                const exDetailsHtml = detailBlocks.join('');
+
                 const hasNotes = Boolean((sess.notes || '').trim());
 
                 return `
-                    <div onclick="openHistorySessionReceipt('${escapeJsString(sess.id)}')" class="p-3.5 rounded-2xl bg-slatepanel hover:bg-slatecard/80 border border-slateborder cursor-pointer space-y-2 shadow-sm transition">
+                    <div onclick="openHistorySessionReceipt('${escapeJsString(sess.id)}')" class="p-3.5 rounded-2xl bg-slatepanel hover:bg-slatecard/80 border border-slateborder cursor-pointer space-y-2.5 shadow-sm transition">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
-                                <div class="text-sm font-extrabold text-white truncate">${escapeHtml(sess.splitName || 'Workout Session')}</div>
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-sm font-extrabold text-white truncate">${escapeHtml(sess.splitName || 'Workout Session')}</span>
+                                    ${supersetCount > 0 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/40 font-mono text-[9px] font-extrabold text-emerald-400">⇄ ${supersetCount} Superset${supersetCount > 1 ? 's' : ''}</span>` : ''}
+                                </div>
                                 <div class="text-[11px] font-mono text-slate-400 mt-0.5">${escapeHtml(formatDisplayDate(sess.date))} • ${setsCount} sets • ${Math.round(vol).toLocaleString()} kg</div>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
@@ -4567,7 +4835,7 @@
                                 <button type="button" onclick="deleteHistorySession('${escapeJsString(sess.id)}')" class="px-2.5 py-1 rounded-lg bg-slatecard hover:bg-rose-500/20 border border-slateborder text-[11px] font-extrabold text-slate-400 hover:text-rose-300">Delete</button>
                             </div>
                         </div>
-                        <div class="text-xs text-slate-300 truncate">${(sess.exercises || []).map(e => escapeHtml(e.name)).join(' • ')}</div>
+                        <div class="space-y-2">${exDetailsHtml}</div>
                         ${hasNotes ? `<div class="px-2.5 py-1.5 rounded-xl bg-slatecard/70 border border-slateborder/80 text-[11px] text-slate-300"><span class="font-bold text-slate-400">Note:</span> ${escapeHtml(sess.notes)}</div>` : ''}
                     </div>
                 `;
