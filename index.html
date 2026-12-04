@@ -197,6 +197,194 @@
             animation: modalSheetEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
+        /* Visual Masterpiece Additions: Thermal Receipt Print Reveal, Set Ripple, Milestone Pulse & Steel Grid */
+        @keyframes thermalPaperFeed {
+            0% {
+                transform: translateY(-94%);
+            }
+            16% {
+                transform: translateY(-76%);
+            }
+            20% {
+                transform: translateY(-76%);
+            }
+            36% {
+                transform: translateY(-54%);
+            }
+            40% {
+                transform: translateY(-54%);
+            }
+            58% {
+                transform: translateY(-30%);
+            }
+            62% {
+                transform: translateY(-30%);
+            }
+            82% {
+                transform: translateY(-7%);
+            }
+            86% {
+                transform: translateY(-7%);
+            }
+            96% {
+                transform: translateY(2px);
+            }
+            100% {
+                transform: translateY(0%);
+            }
+        }
+        @keyframes thermalHeadFlash {
+            0%, 100% {
+                opacity: 0.95;
+                box-shadow: 0 0 14px 2px rgba(var(--accent-rgb), 0.85);
+            }
+            50% {
+                opacity: 0.45;
+                box-shadow: 0 0 6px 1px rgba(var(--accent-rgb), 0.35);
+            }
+        }
+        .pos-printer-housing {
+            background: linear-gradient(180deg, #1e1e26 0%, #111116 60%, #09090b 100%);
+            border: 1.5px solid #2e2e3a;
+            box-shadow: 0 28px 60px -12px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        .pos-printer-slot {
+            background: linear-gradient(180deg, #030304 0%, #0d0d11 75%, #1c1c24 100%);
+            box-shadow: inset 0 5px 10px rgba(0, 0, 0, 0.95), 0 1px 0 rgba(255, 255, 255, 0.07);
+        }
+        .pos-thermal-head-glow {
+            height: 2px;
+            background: linear-gradient(90deg, transparent 4%, rgba(var(--accent-rgb), 0.95) 25%, #fbbf24 50%, rgba(var(--accent-rgb), 0.95) 75%, transparent 96%);
+            animation: thermalHeadFlash 240ms ease-in-out 5;
+        }
+        .pos-paper-feed-viewport {
+            overflow: hidden;
+            position: relative;
+            padding: 0 10px 14px 10px;
+            margin-top: -4px;
+        }
+        .pos-paper-sheet {
+            background-color: #faf8f2;
+            background-image:
+                radial-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 0),
+                linear-gradient(180deg, rgba(15, 23, 42, 0.16) 0px, rgba(15, 23, 42, 0.04) 10px, rgba(250, 248, 242, 0) 26px),
+                linear-gradient(90deg, rgba(15, 23, 42, 0.04) 0%, rgba(255, 255, 255, 0.25) 18%, rgba(250, 248, 242, 0) 50%, rgba(15, 23, 42, 0.04) 100%);
+            background-size: 6px 6px, 100% 100%, 100% 100%;
+            color: #111827;
+            box-shadow: 0 16px 32px -8px rgba(0, 0, 0, 0.65), 0 4px 10px rgba(0, 0, 0, 0.35);
+            will-change: transform;
+        }
+        .animate-receipt-print {
+            animation: thermalPaperFeed 1350ms cubic-bezier(0.25, 0.85, 0.35, 1) both;
+        }
+        @keyframes thermalPaperTearAway {
+            0% {
+                transform: translate3d(0, 0, 0) rotate(0deg);
+                opacity: 1;
+            }
+            22% {
+                transform: translate3d(-10px, 14px, 0) rotate(-3.2deg);
+                opacity: 1;
+            }
+            45% {
+                transform: translate3d(14px, 46px, 0) rotate(4.5deg);
+                opacity: 0.96;
+            }
+            100% {
+                transform: translate3d(36px, 240px, 0) rotate(11deg) scale(0.95);
+                opacity: 0;
+            }
+        }
+        .animate-receipt-tear {
+            transform-origin: top right;
+            animation: thermalPaperTearAway 460ms cubic-bezier(0.45, 0.05, 0.75, 0.45) forwards;
+            pointer-events: none;
+        }
+        .pos-cutter-teeth {
+            height: 6px;
+            background-image: linear-gradient(135deg, #272732 25%, transparent 25%), linear-gradient(225deg, #272732 25%, transparent 25%);
+            background-position: 0 0, 6px 0;
+            background-size: 12px 6px;
+            background-repeat: repeat-x;
+            opacity: 0.85;
+        }
+        .thermal-ink-stamp {
+            color: #111827;
+            text-shadow: 0 0.4px 0 rgba(17, 24, 39, 0.35);
+            letter-spacing: 0.02em;
+        }
+
+        @keyframes checkRippleRing {
+            0% {
+                box-shadow: 0 0 0 0 rgba(var(--accent-rgb), 0.95), 0 0 14px rgba(var(--accent-rgb), 0.75);
+            }
+            60% {
+                box-shadow: 0 0 0 14px rgba(var(--accent-rgb), 0.35), 0 0 20px rgba(var(--accent-rgb), 0.3);
+            }
+            100% {
+                box-shadow: 0 0 0 22px rgba(var(--accent-rgb), 0), 0 0 0 rgba(var(--accent-rgb), 0);
+            }
+        }
+        .animate-check-ripple {
+            animation: checkSpringPop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) both, checkRippleRing 620ms ease-out both;
+        }
+
+        @keyframes volumeTickPop {
+            0% {
+                transform: scale(1);
+                border-color: rgba(var(--accent-rgb), 0.95);
+                box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.45);
+            }
+            40% {
+                transform: scale(1.08);
+                border-color: rgba(var(--accent-rgb), 1);
+                box-shadow: 0 0 26px rgba(var(--accent-rgb), 0.65);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 rgba(var(--accent-rgb), 0);
+            }
+        }
+        .animate-volume-tick {
+            animation: volumeTickPop 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        @keyframes milestoneGlowPulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.85);
+            }
+            45% {
+                transform: scale(1.11);
+                border-color: #f59e0b !important;
+                box-shadow: 0 0 28px 8px rgba(245, 158, 11, 0.55);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+            }
+        }
+        .animate-milestone-pulse {
+            animation: milestoneGlowPulse 820ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .slambo-steel-grid {
+            background-image:
+                radial-gradient(circle at 82% 18%, rgba(var(--accent-rgb), 0.28), transparent 58%),
+                radial-gradient(circle at 15% 90%, rgba(var(--accent-rgb), 0.14), transparent 50%),
+                linear-gradient(to right, rgba(var(--accent-rgb), 0.13) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(var(--accent-rgb), 0.13) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 20px 20px, 20px 20px;
+        }
+        html.light-theme .slambo-steel-grid {
+            background-image:
+                radial-gradient(circle at 82% 18%, rgba(var(--accent-rgb), 0.20), transparent 58%),
+                radial-gradient(circle at 15% 90%, rgba(var(--accent-rgb), 0.10), transparent 50%),
+                linear-gradient(to right, rgba(var(--accent-rgb), 0.11) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(var(--accent-rgb), 0.11) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 20px 20px, 20px 20px;
+        }
+
         /* 3. Tactile Micro-Press Feedback & Set Add/Delete Transitions */
         button:not(:disabled) {
             transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
@@ -2508,7 +2696,13 @@
                 const e1rm = computeOneRepMax(effW, reps);
                 if (userSettings.prToasts && records.bestWeight > 0 && (effW > records.bestWeight || e1rm > records.bestE1rm)) {
                     showToast(`★ NEW PR on ${ex.name}! (${effW} kg × ${reps})`);
-                    launchCelebrationParticles();
+                    const rowEl = document.querySelector(`[data-set-row="${exIdx}-${setIdx}"]`);
+                    const rect = rowEl ? rowEl.getBoundingClientRect() : null;
+                    launchCelebrationParticles(
+                        rect ? rect.left + rect.width * 0.5 : null,
+                        rect ? rect.top + rect.height * 0.5 : null,
+                        32
+                    );
                 }
 
                 if (Array.isArray(ex.sets) && ex.sets.length > 0 && ex.sets.every(s => s.done)) {
@@ -2764,7 +2958,25 @@
             const progressFill = document.getElementById('active-session-progress-fill');
 
             if (kpiSets) kpiSets.textContent = `${doneSets} / ${totalSets}`;
-            if (kpiVol) kpiVol.textContent = `${Math.round(totalVolume).toLocaleString()} kg`;
+            const roundedTargetVol = Math.round(totalVolume);
+            if (kpiVol) {
+                animateTonnageRollUp(kpiVol, lastRenderedKpiVolume, roundedTargetVol);
+                const volBox = kpiVol.parentElement;
+                if (volBox && roundedTargetVol !== lastRenderedKpiVolume) {
+                    const prevMilestone = Math.floor(lastRenderedKpiVolume / 5000);
+                    const newMilestone = Math.floor(roundedTargetVol / 5000);
+                    volBox.classList.remove('animate-milestone-pulse', 'animate-volume-tick');
+                    void volBox.offsetWidth;
+                    if (newMilestone > prevMilestone && roundedTargetVol > 0) {
+                        volBox.classList.add('animate-milestone-pulse');
+                    } else {
+                        volBox.classList.add('animate-volume-tick');
+                    }
+                }
+            }
+            lastRenderedKpiVolume = roundedTargetVol;
+            lastRenderedKpiDoneSets = doneSets;
+
             if (kpiPrs) kpiPrs.textContent = String(prCount);
             if (progressFill) {
                 const pct = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
@@ -2823,7 +3035,7 @@
                                     </button>
                                 ` : ''}
                                 <button type="button" onclick="toggleSetDone(${exIdx}, ${setIdx})"
-                                    class="set-control-btn w-10 h-10 rounded-lg border font-extrabold text-sm flex items-center justify-center transition ${s.done ? 'bg-emerald-500 border-emerald-500 text-obsidian animate-check-pop' : 'bg-slatecard border-slateborder text-slate-400'}">
+                                    class="set-control-btn w-10 h-10 rounded-lg border font-extrabold text-sm flex items-center justify-center transition ${s.done ? (lastCheckedSetKey === setKey ? 'bg-emerald-500 border-emerald-500 text-obsidian animate-check-ripple' : 'bg-emerald-500 border-emerald-500 text-obsidian') : 'bg-slatecard border-slateborder text-slate-400'}">
                                     ✓
                                 </button>
                                 <button type="button" onclick="removeSetFromExercise(${exIdx}, ${setIdx})"
@@ -3315,7 +3527,7 @@
 
                 card.style.transform = `scale(${scale})`;
                 card.style.opacity = opacity;
-                card.className = `snap-center shrink-0 w-[92%] sm:w-[88%] min-h-[218px] sm:min-h-[234px] relative overflow-hidden rounded-3xl border bg-slatepanel flex flex-col justify-between transition-[border-color,box-shadow] duration-200 cursor-pointer ${
+                card.className = `snap-center shrink-0 w-[92%] sm:w-[88%] min-h-[218px] sm:min-h-[234px] relative overflow-hidden rounded-3xl border bg-slatepanel slambo-steel-grid flex flex-col justify-between transition-[border-color,box-shadow] duration-200 cursor-pointer ${
                     isSelected ? 'border-emerald-500 shadow-xl ring-1 ring-emerald-500/40' : 'border-slateborder shadow-md'
                 }`;
 
@@ -3412,7 +3624,7 @@
                     return `
                         <div data-split-carousel-card="true" data-split-id="${escapeHtml(s.id)}"
                             onclick="handleSplitCarouselCardTap('${escapeJsString(s.id)}')"
-                            class="snap-center shrink-0 w-[92%] sm:w-[88%] min-h-[218px] sm:min-h-[234px] relative overflow-hidden rounded-3xl border bg-slatepanel flex flex-col justify-between transition-[border-color,box-shadow] duration-200 cursor-pointer ${isSelected ? 'border-emerald-500 shadow-xl ring-1 ring-emerald-500/40' : 'border-slateborder shadow-md opacity-75 scale-[0.96]'}">
+                            class="snap-center shrink-0 w-[92%] sm:w-[88%] min-h-[218px] sm:min-h-[234px] relative overflow-hidden rounded-3xl border bg-slatepanel slambo-steel-grid flex flex-col justify-between transition-[border-color,box-shadow] duration-200 cursor-pointer ${isSelected ? 'border-emerald-500 shadow-xl ring-1 ring-emerald-500/40' : 'border-slateborder shadow-md opacity-75 scale-[0.96]'}">
                             <canvas ${isSelected ? 'data-active-arena-canvas="true"' : ''} class="absolute inset-0 w-full h-full pointer-events-none opacity-80"></canvas>
                             <div class="relative z-10 p-5 flex-1 flex flex-col justify-between gap-4">
                                 <div class="space-y-1.5">
@@ -3751,7 +3963,8 @@
                 totalVolume: Math.round(totalVolume),
                 prsHit,
                 lifetimeStats: afterStats,
-                rankedUp
+                rankedUp,
+                animatePrint: true
             });
         }
 
@@ -3810,7 +4023,8 @@
                 totalVolume: Math.round(totalVolume),
                 prsHit,
                 lifetimeStats,
-                rankedUp: false
+                rankedUp: false,
+                animatePrint: true
             });
         }
 
@@ -3936,105 +4150,169 @@
             }).join('');
 
             const buildZigzagSvg = (flip = false) => {
-                const teeth = 26;
+                const teeth = 28;
                 const step = 400 / teeth;
-                let d = flip ? 'M0,0 L400,0 L400,12 ' : 'M0,12 L400,12 L400,0 ';
+                let d = flip ? 'M0,0 L400,0 L400,11 ' : 'M0,11 L400,11 L400,0 ';
                 for (let i = teeth; i >= 1; i--) {
                     const xMid = (i - 0.5) * step;
                     const xLeft = (i - 1) * step;
-                    d += flip ? `L${xMid.toFixed(1)},2 L${xLeft.toFixed(1)},12 ` : `L${xMid.toFixed(1)},10 L${xLeft.toFixed(1)},0 `;
+                    d += flip ? `L${xMid.toFixed(1)},1.5 L${xLeft.toFixed(1)},11 ` : `L${xMid.toFixed(1)},9.5 L${xLeft.toFixed(1)},0 `;
                 }
                 d += 'Z';
-                return `<svg viewBox="0 0 400 12" preserveAspectRatio="none" class="w-full h-3 block"><path d="${d}" fill="#faf9f5"/></svg>`;
+                return `<svg viewBox="0 0 400 11" preserveAspectRatio="none" class="w-full h-2.5 block"><path d="${d}" fill="#faf8f2"/></svg>`;
             };
 
             const barcodeBars = Array.from({ length: 62 }, (_, i) => {
                 const w = (i * 7 + 3) % 4 === 0 ? 3 : ((i * 5 + 1) % 3 === 0 ? 2 : 1);
-                return `<span style="background:#0f172a;width:${w}px;display:inline-block;"></span>`;
+                return `<span style="background:#111827;width:${w}px;display:inline-block;"></span>`;
             }).join('');
 
             lastCompletedReceiptData = { sess, meta, receiptNo };
 
+            if (meta.animatePrint) {
+                [80, 290, 520, 780, 1060].forEach(delay => {
+                    setTimeout(() => triggerHaptic(10), delay);
+                });
+            }
+
             openModal(`
-                <div style="background-color:#09090b;" class="overflow-hidden rounded-xl shadow-2xl">
-                    ${buildZigzagSvg(false)}
-                    <div id="sambo-thermal-receipt-paper" style="background-color:#faf9f5;color:#0f172a;" class="px-4 pt-2 pb-4 font-mono">
-                        <div class="flex items-center justify-between text-[10px] font-bold text-slate-500">
-                            <span>REG #01</span>
-                            <span>ORD #${receiptNo}</span>
-                            <button type="button" onclick="closeModal()" style="color:#475569;" class="text-sm font-sans font-bold px-1 leading-none">✕</button>
+                <div class="pos-printer-housing rounded-2xl pt-3 px-2.5 pb-1 select-none">
+                    <!-- Realistic Thermal POS Printer Head & Paper Ejection Slot -->
+                    <div class="px-2 pb-2 flex items-center justify-between text-[9px] font-mono font-extrabold tracking-[0.18em] text-slate-400">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(var(--accent-rgb),0.9)] animate-pulse"></span>
+                            <span>SLAMBO POS-80 THERMAL</span>
                         </div>
+                        <button type="button" onclick="tearOffSamboReceipt()" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-sans font-bold leading-none">✕</button>
+                    </div>
 
-                        <div class="text-center border-b-2 border-dashed border-slate-300 pb-3 pt-1">
-                            <div class="slambo-wordmark text-2xl sm:text-3xl tracking-wide" style="color:#0f172a;">SAMBO RECEIPT</div>
-                            <div class="text-[10px] font-bold tracking-[0.14em] text-slate-600 mt-1">SAMBO'S SLAMBO IRON WORKS</div>
-                            <div class="text-[11px] font-semibold text-slate-600 mt-0.5">${escapeHtml(formatDisplayDate(sess.date))} • ${escapeHtml((sess.splitName || 'SESSION').toUpperCase())}</div>
-                        </div>
+                    <!-- Recessed Dark Paper Feed Slot & Serrated Cutter Blade -->
+                    <div class="pos-printer-slot rounded-lg h-3.5 mx-0.5 relative overflow-hidden border border-black/80">
+                        <div class="pos-thermal-head-glow w-full"></div>
+                    </div>
+                    <div class="pos-cutter-teeth mx-2"></div>
 
-                        <div class="py-1">
-                            ${itemsHtml}
-                        </div>
+                    <!-- Paper Ejection Viewport (Clips paper above the slot so it emerges out of the machine) -->
+                    <div class="pos-paper-feed-viewport">
+                        <div id="sambo-receipt-feed-carrier" class="${meta.animatePrint ? 'animate-receipt-print' : ''}">
+                            <div id="sambo-thermal-receipt-paper" class="pos-paper-sheet thermal-ink-stamp px-4 pt-3 pb-4 font-mono relative">
+                                <!-- Top Feed Roller Crease Shadow -->
+                                <div class="pointer-events-none absolute inset-x-0 top-0 h-3 bg-gradient-to-b from-black/20 to-transparent"></div>
 
-                        <div class="pt-2.5 pb-2.5 border-t-2 border-dashed border-slate-300 text-xs space-y-1">
-                            <div class="flex justify-between text-slate-600">
-                                <span>DURATION:</span>
-                                <span class="font-bold text-slate-900">${sess.durationMin || 45} MIN</span>
-                            </div>
-                            <div class="flex justify-between text-slate-600">
-                                <span>SETS COMPLETED:</span>
-                                <span class="font-bold text-slate-900">${meta.totalSets} SETS</span>
-                            </div>
-                            ${comboDealsCount > 0 ? `
-                                <div class="flex justify-between text-slate-800 font-bold">
-                                    <span>SUPERSET DEALS APPLIED:</span>
-                                    <span>${comboDealsCount} COMBO${comboDealsCount > 1 ? 'S' : ''} (2-FOR-1)</span>
+                                <div class="flex items-center justify-between text-[10px] font-bold text-slate-500">
+                                    <span>REG #01</span>
+                                    <span>ORD #${receiptNo}</span>
+                                    <span>80MM-THM</span>
                                 </div>
-                            ` : ''}
-                            <div class="flex justify-between items-center pt-1.5 mt-1 border-t border-slate-300 text-sm font-black text-slate-900">
-                                <span>TOTAL TONNAGE:</span>
-                                <span>${meta.totalVolume.toLocaleString()} KG</span>
-                            </div>
-                            ${meta.lifetimeStats ? `
-                                <div class="flex justify-between text-[11px] text-slate-600 pt-1">
-                                    <span>LIFETIME (${escapeHtml(meta.lifetimeStats.sinceLabel.toUpperCase())}):</span>
-                                    <span class="font-bold text-slate-800">${meta.lifetimeStats.totalKg.toLocaleString()} KG • ${escapeHtml(meta.lifetimeStats.currentRank.name.toUpperCase())}</span>
-                                </div>
-                            ` : ''}
-                            ${meta.rankedUp ? `<div class="p-1.5 rounded bg-slate-900 text-amber-300 text-center font-extrabold text-[11px] mt-1">★ RANK UP: ${escapeHtml(meta.lifetimeStats.currentRank.name.toUpperCase())} ★</div>` : ''}
-                        </div>
 
-                        ${meta.prsHit && meta.prsHit.length > 0 ? `
-                            <div class="py-2.5 border-t-2 border-dashed border-slate-300 text-[11px] space-y-1">
-                                <div class="font-extrabold text-slate-900">★ PERSONAL BESTS (${meta.prsHit.length})</div>
-                                ${meta.prsHit.map(p => `
-                                    <div class="flex items-start justify-between gap-2 text-slate-800">
-                                        <span class="font-semibold">★ ${escapeHtml(typeof p === 'string' ? p : p.name)}</span>
-                                        ${typeof p === 'object' ? `<span class="font-bold text-right shrink-0">${escapeHtml(p.detail)}</span>` : ''}
+                                <div class="text-center border-b-2 border-dashed border-slate-400/80 pb-3 pt-1.5">
+                                    <div class="slambo-wordmark text-2xl sm:text-3xl tracking-wide" style="color:#111827;">SAMBO RECEIPT</div>
+                                    <div class="text-[10px] font-bold tracking-[0.14em] text-slate-600 mt-1">SAMBO'S SLAMBO IRON WORKS</div>
+                                    <div class="text-[11px] font-semibold text-slate-600 mt-0.5">${escapeHtml(formatDisplayDate(sess.date))} • ${escapeHtml((sess.splitName || 'SESSION').toUpperCase())}</div>
+                                </div>
+
+                                <div class="py-1">
+                                    ${itemsHtml}
+                                </div>
+
+                                <div class="pt-2.5 pb-2.5 border-t-2 border-dashed border-slate-400/80 text-xs space-y-1">
+                                    <div class="flex justify-between text-slate-700">
+                                        <span>DURATION:</span>
+                                        <span class="font-bold text-slate-900">${sess.durationMin || 45} MIN</span>
                                     </div>
-                                `).join('')}
-                            </div>
-                        ` : ''}
+                                    <div class="flex justify-between text-slate-700">
+                                        <span>SETS COMPLETED:</span>
+                                        <span class="font-bold text-slate-900">${meta.totalSets} SETS</span>
+                                    </div>
+                                    ${comboDealsCount > 0 ? `
+                                        <div class="flex justify-between text-slate-900 font-bold">
+                                            <span>SUPERSET DEALS APPLIED:</span>
+                                            <span>${comboDealsCount} COMBO${comboDealsCount > 1 ? 'S' : ''} (2-FOR-1)</span>
+                                        </div>
+                                    ` : ''}
+                                    <div class="flex justify-between items-center pt-1.5 mt-1 border-t border-slate-400/70 text-sm font-black text-slate-900">
+                                        <span>TOTAL TONNAGE:</span>
+                                        <span>${meta.totalVolume.toLocaleString()} KG</span>
+                                    </div>
+                                    ${meta.lifetimeStats ? `
+                                        <div class="flex justify-between text-[11px] text-slate-600 pt-1">
+                                            <span>LIFETIME (${escapeHtml(meta.lifetimeStats.sinceLabel.toUpperCase())}):</span>
+                                            <span class="font-bold text-slate-800">${meta.lifetimeStats.totalKg.toLocaleString()} KG • ${escapeHtml(meta.lifetimeStats.currentRank.name.toUpperCase())}</span>
+                                        </div>
+                                    ` : ''}
+                                    ${meta.rankedUp ? `<div class="p-1.5 rounded bg-slate-900 text-amber-300 text-center font-extrabold text-[11px] mt-1">★ RANK UP: ${escapeHtml(meta.lifetimeStats.currentRank.name.toUpperCase())} ★</div>` : ''}
+                                </div>
 
-                        <div class="pt-3 border-t-2 border-dashed border-slate-300 text-center">
-                            <div class="h-9 mx-auto w-60 flex items-stretch justify-between" aria-hidden="true">
-                                ${barcodeBars}
-                            </div>
-                            <div class="text-[10px] tracking-[0.22em] text-slate-600 mt-1">*SLAMBO-${receiptNo}*</div>
-                            <div class="text-xs font-bold tracking-wider text-slate-700 mt-1">THANK YOU FOR SUFFERING!</div>
-                        </div>
+                                ${meta.prsHit && meta.prsHit.length > 0 ? `
+                                    <div class="py-2.5 border-t-2 border-dashed border-slate-400/80 text-[11px] space-y-1">
+                                        <div class="font-extrabold text-slate-900">★ PERSONAL BESTS (${meta.prsHit.length})</div>
+                                        ${meta.prsHit.map(p => `
+                                            <div class="flex items-start justify-between gap-2 text-slate-800">
+                                                <span class="font-semibold">★ ${escapeHtml(typeof p === 'string' ? p : p.name)}</span>
+                                                ${typeof p === 'object' ? `<span class="font-bold text-right shrink-0">${escapeHtml(p.detail)}</span>` : ''}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                ` : ''}
 
-                        <div class="grid grid-cols-2 gap-2.5 pt-4 font-sans">
-                            <button type="button" onclick="shareSamboReceiptAsImage()" style="background-color:#0f172a;color:#ffffff;" class="py-3 px-3 rounded-xl text-xs font-extrabold shadow">
-                                Share Receipt Image
-                            </button>
-                            <button type="button" onclick="closeModal()" style="background-color:#3b82f6;color:#ffffff;" class="py-3 px-3 rounded-xl text-xs font-extrabold shadow">
-                                Done
-                            </button>
+                                <div class="pt-3 border-t-2 border-dashed border-slate-400/80 text-center">
+                                    <div class="h-9 mx-auto w-60 flex items-stretch justify-between" aria-hidden="true">
+                                        ${barcodeBars}
+                                    </div>
+                                    <div class="text-[10px] tracking-[0.22em] text-slate-600 mt-1">*SLAMBO-${receiptNo}*</div>
+                                    <div class="text-xs font-bold tracking-wider text-slate-700 mt-1">THANK YOU FOR SUFFERING!</div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-2.5 pt-4 font-sans">
+                                    <button type="button" onclick="shareSamboReceiptAsImage()" style="background-color:#0f172a;color:#ffffff;" class="py-3 px-3 rounded-xl text-xs font-extrabold shadow">
+                                        Share Receipt Image
+                                    </button>
+                                    <button type="button" onclick="tearOffSamboReceipt()" style="background-color:#3b82f6;color:#ffffff;" class="py-3 px-3 rounded-xl text-xs font-extrabold shadow">
+                                        Done
+                                    </button>
+                                </div>
+                            </div>
+                            ${buildZigzagSvg(true)}
                         </div>
                     </div>
-                    ${buildZigzagSvg(true)}
                 </div>
             `);
+        }
+
+        function tearOffSamboReceipt() {
+            const carrier = document.getElementById('sambo-receipt-feed-carrier');
+            const paper = document.getElementById('sambo-thermal-receipt-paper');
+            if (!carrier || carrier.dataset.tearing === 'true') {
+                closeModal();
+                return;
+            }
+            carrier.dataset.tearing = 'true';
+
+            if (paper) {
+                const teeth = 28;
+                const step = 400 / teeth;
+                let d = 'M0,11 L400,11 L400,0 ';
+                for (let i = teeth; i >= 1; i--) {
+                    const xMid = (i - 0.5) * step;
+                    const xLeft = (i - 1) * step;
+                    d += `L${xMid.toFixed(1)},9.5 L${xLeft.toFixed(1)},0 `;
+                }
+                d += 'Z';
+                const topTearSvg = document.createElement('div');
+                topTearSvg.className = '-mx-4 -mt-3 mb-2 pointer-events-none';
+                topTearSvg.innerHTML = `<svg viewBox="0 0 400 11" preserveAspectRatio="none" class="w-full h-2.5 block"><path d="${d}" fill="#faf8f2"/></svg>`;
+                paper.style.backgroundImage = 'radial-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 0)';
+                paper.insertBefore(topTearSvg, paper.firstChild);
+            }
+
+            triggerHaptic([14, 24, 38]);
+            carrier.classList.remove('animate-receipt-print');
+            void carrier.offsetWidth;
+            carrier.classList.add('animate-receipt-tear');
+
+            setTimeout(() => {
+                closeModal();
+            }, 440);
         }
 
         async function shareSamboReceiptAsImage() {
@@ -4456,10 +4734,30 @@
                 }
             }
 
-            drawProgressionCanvasChart(points);
+            const sig = `${exName}|${metric}|${analyticsTimeframe}|${points.length}|${points[points.length - 1]?.value || 0}`;
+            if (sig !== analyticsLastChartSignature && points.length > 1) {
+                analyticsLastChartSignature = sig;
+                if (analyticsChartAnimRaf) cancelAnimationFrame(analyticsChartAnimRaf);
+                analyticsChartAnimProgress = 0;
+                const startT = performance.now();
+                const dur = 680;
+                const stepAnim = (now) => {
+                    const t = Math.min(1, (now - startT) / dur);
+                    analyticsChartAnimProgress = 1 - Math.pow(1 - t, 3);
+                    drawProgressionCanvasChart(points, analyticsChartAnimProgress);
+                    if (t < 1) {
+                        analyticsChartAnimRaf = requestAnimationFrame(stepAnim);
+                    } else {
+                        analyticsChartAnimRaf = null;
+                    }
+                };
+                analyticsChartAnimRaf = requestAnimationFrame(stepAnim);
+            } else {
+                drawProgressionCanvasChart(points, 1);
+            }
         }
 
-        function drawProgressionCanvasChart(points) {
+        function drawProgressionCanvasChart(points, revealProgress = 1) {
             const canvas = document.getElementById('progression-canvas');
             if (!canvas) return;
             const dpr = window.devicePixelRatio || 1;
@@ -4475,6 +4773,8 @@
             ctx.clearRect(0, 0, w, h);
 
             const accentHex = getComputedStyle(document.documentElement).getPropertyValue('--accent-hex').trim() || '#3b82f6';
+            const accentRgbRaw = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim() || '59 130 246';
+            const accentRgbComma = accentRgbRaw.split(/\s+/).join(', ');
             const isLight = document.documentElement.classList.contains('light-theme');
 
             if (points.length === 0) {
@@ -4525,22 +4825,53 @@
                 return { x, y, point: p, idx };
             });
 
+            ctx.save();
+            const clipWidth = padL + plotW * Math.max(0.02, Math.min(1, revealProgress)) + 8;
+            ctx.beginPath();
+            ctx.rect(0, 0, clipWidth, h);
+            ctx.clip();
+
+            if (analyticsRenderedCoords.length >= 2) {
+                const areaGrad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+                areaGrad.addColorStop(0, `rgba(${accentRgbComma}, ${isLight ? '0.32' : '0.44'})`);
+                areaGrad.addColorStop(0.65, `rgba(${accentRgbComma}, ${isLight ? '0.12' : '0.16'})`);
+                areaGrad.addColorStop(1, `rgba(${accentRgbComma}, 0.0)`);
+
+                ctx.fillStyle = areaGrad;
+                ctx.beginPath();
+                ctx.moveTo(analyticsRenderedCoords[0].x, padT + plotH);
+                analyticsRenderedCoords.forEach(pt => ctx.lineTo(pt.x, pt.y));
+                ctx.lineTo(analyticsRenderedCoords[analyticsRenderedCoords.length - 1].x, padT + plotH);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            ctx.save();
             ctx.strokeStyle = accentHex;
-            ctx.lineWidth = 2.5;
+            ctx.lineWidth = 3;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.shadowColor = `rgba(${accentRgbComma}, 0.65)`;
+            ctx.shadowBlur = 10;
             ctx.beginPath();
             analyticsRenderedCoords.forEach((pt, idx) => {
                 if (idx === 0) ctx.moveTo(pt.x, pt.y);
                 else ctx.lineTo(pt.x, pt.y);
             });
             ctx.stroke();
+            ctx.restore();
 
             analyticsRenderedCoords.forEach((pt, idx) => {
                 const isSelected = analyticsSelectedPointIdx === idx;
-                ctx.fillStyle = isSelected ? '#f59e0b' : accentHex;
+                ctx.fillStyle = isSelected ? '#f59e0b' : (isLight ? '#ffffff' : '#09090b');
+                ctx.strokeStyle = isSelected ? '#fbbf24' : accentHex;
+                ctx.lineWidth = isSelected ? 3 : 2.5;
                 ctx.beginPath();
-                ctx.arc(pt.x, pt.y, isSelected ? 6 : 4, 0, Math.PI * 2);
+                ctx.arc(pt.x, pt.y, isSelected ? 6.5 : 4.5, 0, Math.PI * 2);
                 ctx.fill();
+                ctx.stroke();
             });
+            ctx.restore();
 
             canvas.onclick = (evt) => {
                 const cRect = canvas.getBoundingClientRect();
@@ -4564,7 +4895,7 @@
                             <span class="font-mono font-extrabold text-emerald-400 shrink-0">${closest.point.value.toLocaleString()} kg</span>
                         `;
                     }
-                    drawProgressionCanvasChart(points);
+                    drawProgressionCanvasChart(points, 1);
                 }
             };
         }
@@ -5747,7 +6078,31 @@
             });
         }
 
-        function launchCelebrationParticles() {
+        let tonnageRollRaf = null;
+        function animateTonnageRollUp(el, fromVal, toVal) {
+            if (!el) return;
+            if (tonnageRollRaf) cancelAnimationFrame(tonnageRollRaf);
+            if (fromVal === toVal || Math.abs(toVal - fromVal) < 2) {
+                el.textContent = `${toVal.toLocaleString()} kg`;
+                return;
+            }
+            const startTime = performance.now();
+            const duration = 360;
+            const tick = (now) => {
+                const t = Math.min(1, (now - startTime) / duration);
+                const eased = 1 - Math.pow(1 - t, 3);
+                const current = Math.round(fromVal + (toVal - fromVal) * eased);
+                el.textContent = `${current.toLocaleString()} kg`;
+                if (t < 1) {
+                    tonnageRollRaf = requestAnimationFrame(tick);
+                } else {
+                    tonnageRollRaf = null;
+                }
+            };
+            tonnageRollRaf = requestAnimationFrame(tick);
+        }
+
+        function launchCelebrationParticles(originX = null, originY = null, count = 55) {
             const canvas = document.getElementById('celebration-particle-canvas');
             if (!canvas) return;
             canvas.width = window.innerWidth;
@@ -5756,10 +6111,13 @@
             const ctx = canvas.getContext('2d');
             if (!ctx) return;
 
-            const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#a855f7'];
-            const particles = Array.from({ length: 55 }, () => ({
-                x: canvas.width / 2,
-                y: canvas.height * 0.45,
+            const startX = originX !== null ? originX : canvas.width / 2;
+            const startY = originY !== null ? originY : canvas.height * 0.45;
+            const accentHex = getComputedStyle(document.documentElement).getPropertyValue('--accent-hex').trim() || '#3b82f6';
+            const colors = [accentHex, '#10b981', '#f59e0b', '#fbbf24', '#ef4444'];
+            const particles = Array.from({ length: count }, () => ({
+                x: startX + (Math.random() - 0.5) * 24,
+                y: startY + (Math.random() - 0.5) * 10,
                 vx: (Math.random() - 0.5) * 14,
                 vy: -4 - Math.random() * 10,
                 size: 4 + Math.random() * 5,
