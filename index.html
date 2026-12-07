@@ -48,7 +48,14 @@
             color: #f4f4f5;
             font-family: 'Inter', system-ui, sans-serif;
             -webkit-tap-highlight-color: transparent;
+            -webkit-user-select: none;
+            user-select: none;
             overscroll-behavior-y: contain;
+        }
+
+        input, textarea, select {
+            -webkit-user-select: text;
+            user-select: text;
         }
 
         .slambo-wordmark {
@@ -746,15 +753,9 @@
                             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sets Done</div>
                             <div id="kpi-sets-done" class="font-mono font-extrabold text-sm text-white mt-0.5">0 / 0</div>
                         </div>
-                        <div id="kpi-volume-box" class="bg-obsidian/80 border border-slateborder rounded-xl p-2 text-center relative overflow-hidden">
+                        <div class="bg-obsidian/80 border border-slateborder rounded-xl p-2 text-center">
                             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Volume (kg)</div>
                             <div id="kpi-volume" class="font-mono font-extrabold text-sm text-emerald-400 mt-0.5">0 kg</div>
-                            <div id="kpi-volume-ghost-wrap" class="hidden mt-1 space-y-0.5">
-                                <div id="kpi-volume-ghost-label" class="font-mono text-[9px] font-bold text-slate-400 truncate">Target: 0 kg</div>
-                                <div class="w-full h-1 rounded-full bg-slatepanel overflow-hidden">
-                                    <div id="kpi-volume-ghost-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%;"></div>
-                                </div>
-                            </div>
                         </div>
                         <div class="bg-obsidian/80 border border-slateborder rounded-xl p-2 text-center">
                             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Session PRs</div>
@@ -762,7 +763,18 @@
                         </div>
                     </div>
 
-                    <!-- Feature 3: Collapsible Session Notes -->
+                    <!-- Target Tonnage to Beat Ghost Bar -->
+                    <div id="kpi-tonnage-ghost-wrap" class="hidden bg-obsidian/70 border border-slateborder rounded-xl p-2.5 space-y-1.5 transition-colors">
+                        <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
+                            <span id="kpi-tonnage-ghost-label" class="font-bold text-slate-400">Target to Beat (Last Split): 0 kg</span>
+                            <span id="kpi-tonnage-ghost-pct" class="font-extrabold text-emerald-400">0%</span>
+                        </div>
+                        <div class="w-full h-1.5 rounded-full bg-slatepanel border border-slateborder overflow-hidden">
+                            <div id="kpi-tonnage-ghost-fill" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible Session Notes -->
                     <div class="pt-0.5">
                         <button type="button" onclick="toggleActiveSessionNotes()" class="flex items-center justify-between w-full px-2.5 py-1.5 rounded-xl bg-slatecard/60 hover:bg-slate-800 border border-slateborder/80 text-xs font-bold text-slate-300 transition">
                             <span>Session Notes</span>
@@ -876,6 +888,10 @@
                     </div>
                 </div>
 
+                <!-- Plateau & Deload Detector Banner -->
+                <div id="analytics-plateau-alert" class="hidden p-3 rounded-xl bg-amber-500/15 border border-amber-500/50 space-y-1">
+                </div>
+
                 <!-- Interactive Tap-to-Inspect Readout Bar -->
                 <div id="analytics-inspect-bar" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slatecard/70 border border-slateborder text-xs">
                     <span class="text-slate-400 font-semibold">Tap a chart dot to inspect session details</span>
@@ -889,8 +905,8 @@
                     </div>
                 </div>
 
-                <!-- PR Trophy Wall & Rep-Max Matrix -->
-                <div id="analytics-pr-trophy-wall" class="space-y-2 pt-1">
+                <!-- Personal Record (PR) Trophy Wall & Rep-Max Matrix -->
+                <div id="analytics-pr-trophy-wall" class="p-3 rounded-xl bg-obsidian/80 border border-slateborder space-y-2">
                 </div>
 
                 <!-- Session-by-Session Breakdown Table -->
@@ -899,13 +915,12 @@
                         <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Session Breakdown</div>
                         <span id="analytics-session-count-badge" class="text-[10px] font-mono text-slate-400">0 sessions</span>
                     </div>
-                    <div id="analytics-plateau-alert-box"></div>
                     <div id="analytics-session-breakdown" class="space-y-1.5">
                     </div>
                 </div>
             </div>
 
-            <!-- Feature 5: Weekly Muscle Group Volume Summary -->
+            <!-- Weekly Muscle Group Volume Summary -->
             <div class="bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-3">
                 <div class="flex items-center justify-between gap-2">
                     <div>
@@ -1131,19 +1146,19 @@
                     <label class="flex items-center justify-between gap-3 cursor-pointer">
                         <div>
                             <div class="text-xs font-extrabold text-white">Gym-Floor HUD Overlay</div>
-                            <div class="text-[11px] text-slate-400">Auto-show high-contrast lift display when laid flat for 3s</div>
+                            <div class="text-[11px] text-slate-400">Shows big-type lift readout when phone lies flat &amp; still for 3s</div>
                         </div>
                         <input type="checkbox" id="setting-floor-hud" onchange="updateSetting('floorHudEnabled', this.checked)" class="w-5 h-5 accent-emerald-500 rounded">
                     </label>
-                    <div id="setting-floor-hud-sensitivity-wrap" class="pt-2 border-t border-slateborder/70 space-y-1.5">
+                    <div id="setting-floor-hud-sens-wrap" class="pt-2 border-t border-slateborder/70 space-y-1.5">
                         <div class="flex items-center justify-between text-[11px]">
                             <span class="font-bold text-slate-300">Pickup Exit Sensitivity</span>
-                            <span id="setting-floor-hud-sens-label" class="font-mono font-extrabold text-emerald-400">Low (2/5)</span>
+                            <span id="setting-floor-hud-sens-label" class="font-mono font-extrabold text-emerald-400">2 / 5 (Low)</span>
                         </div>
-                        <input type="range" id="setting-floor-hud-sens" min="1" max="5" step="1" value="2" oninput="updateSetting('floorHudSensitivity', parseInt(this.value, 10))" class="w-full accent-emerald-500 cursor-pointer">
-                        <div class="flex justify-between text-[9px] font-mono text-slate-500">
+                        <input type="range" id="setting-floor-hud-sens" min="1" max="5" step="1" value="2" oninput="updateFloorHudSensitivitySetting(this.value)" class="w-full accent-emerald-500 cursor-pointer">
+                        <div class="flex justify-between text-[9px] font-mono text-slate-400">
                             <span>1 • Ignore Heavy Drops</span>
-                            <span>5 • Easy Pickup</span>
+                            <span>5 • Instant Pickup</span>
                         </div>
                     </div>
                 </div>
@@ -1173,7 +1188,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.11</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.13</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -1202,63 +1217,55 @@
         </div>
     </nav>
 
-    <!-- Solid Floor HUD Overlay (Auto-shows when laid flat & still for 3s during active workout) -->
-    <div id="floor-flat-overlay" onclick="dismissFloorFlatOverlay()" class="fixed inset-0 z-[70] hidden bg-obsidian text-white flex flex-col justify-between p-6 sm:p-8 select-none">
+    <!-- Solid Gym-Floor Flat Overlay (Triggers after 3s flat & still during active workout) -->
+    <div id="floor-flat-overlay" onclick="dismissFloorFlatOverlay()" class="fixed inset-0 z-50 hidden bg-obsidian text-white flex flex-col justify-between p-5 sm:p-7 select-none">
         <!-- Top Status Bar -->
-        <div class="flex items-center justify-between gap-3 border-b border-slateborder pb-4">
-            <div class="flex items-center gap-2.5">
-                <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span id="floor-hud-split" class="font-mono text-xs sm:text-sm font-extrabold uppercase tracking-widest text-emerald-400">CHEST & TRIS</span>
+        <div class="flex items-center justify-between gap-2 border-b border-slateborder pb-3">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span class="font-mono text-xs font-extrabold tracking-widest uppercase text-emerald-400">FLOOR HUD • LIVE</span>
             </div>
-            <span id="floor-hud-elapsed" class="font-mono text-base sm:text-lg font-extrabold text-slate-300">00:00</span>
+            <div id="floor-hud-rest-badge" class="hidden px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-500/60 font-mono text-sm font-black text-amber-300">
+                REST 01:30
+            </div>
+            <div id="floor-hud-clock" class="font-mono text-sm font-extrabold text-slate-300">00:00</div>
         </div>
 
-        <!-- Center High-Contrast Lift Readout -->
-        <div class="my-auto py-4 space-y-6 text-center">
-            <div id="floor-hud-set-badge" class="inline-block px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 font-mono text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-400">
-                NEXT UP • SET 1 OF 3
-            </div>
-
-            <h2 id="floor-hud-exercise" class="slambo-wordmark text-3xl sm:text-5xl text-white leading-tight tracking-wide px-2">
-                FLAT BARBELL BENCH PRESS
-            </h2>
-
-            <!-- Huge Weight & Reps Boxes -->
-            <div class="grid grid-cols-2 gap-4 max-w-md mx-auto pt-2">
-                <div class="rounded-3xl bg-slatepanel border-2 border-slateborder p-5 flex flex-col items-center justify-center">
-                    <span class="text-[11px] font-mono font-extrabold uppercase tracking-widest text-slate-400">WEIGHT (KG)</span>
-                    <span id="floor-hud-weight" class="font-mono font-black text-5xl sm:text-6xl text-emerald-400 mt-1">80</span>
+        <!-- Center High-Contrast Current Lift Readout -->
+        <div class="my-auto py-4 space-y-5 text-center">
+            <div class="space-y-1.5">
+                <div id="floor-hud-set-badge" class="inline-block px-3.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 font-mono text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-400">
+                    SET 1 OF 3
                 </div>
-                <div class="rounded-3xl bg-slatepanel border-2 border-slateborder p-5 flex flex-col items-center justify-center">
-                    <span class="text-[11px] font-mono font-extrabold uppercase tracking-widest text-slate-400">TARGET REPS</span>
-                    <span id="floor-hud-reps" class="font-mono font-black text-5xl sm:text-6xl text-white mt-1">10</span>
+                <h2 id="floor-hud-exercise" class="slambo-wordmark text-white leading-tight px-2" style="font-size: clamp(2rem, 8.5vw, 3.6rem);">
+                    FLAT BARBELL BENCH PRESS
+                </h2>
+                <div id="floor-hud-mode-hint" class="font-mono text-xs font-bold text-slate-400"></div>
+            </div>
+
+            <!-- Massive Weight & Reps Boxes -->
+            <div class="grid grid-cols-2 gap-3.5 max-w-lg mx-auto">
+                <div class="bg-slatepanel border-2 border-slateborder rounded-3xl p-4 sm:p-6 flex flex-col items-center justify-center shadow-sm">
+                    <span class="font-mono text-xs font-extrabold uppercase tracking-widest text-slate-400">WEIGHT (KG)</span>
+                    <span id="floor-hud-weight" class="font-mono font-black text-emerald-400 leading-none mt-2" style="font-size: clamp(2.8rem, 12vw, 4.75rem);">—</span>
+                </div>
+                <div class="bg-slatepanel border-2 border-slateborder rounded-3xl p-4 sm:p-6 flex flex-col items-center justify-center shadow-sm">
+                    <span class="font-mono text-xs font-extrabold uppercase tracking-widest text-slate-400">TARGET REPS</span>
+                    <span id="floor-hud-reps" class="font-mono font-black text-white leading-none mt-2" style="font-size: clamp(2.8rem, 12vw, 4.75rem);">—</span>
                 </div>
             </div>
 
-            <!-- Helpful Overload / Last Session Cue -->
-            <div id="floor-hud-cue" class="max-w-md mx-auto px-4 py-2.5 rounded-2xl bg-slatecard/80 border border-slateborder font-mono text-xs sm:text-sm font-bold text-slate-300">
-                Last: 80kg × 9, 9, 8
-            </div>
-
-            <!-- Live Rest Countdown Pill (Visible when resting) -->
-            <div id="floor-hud-rest-box" class="hidden max-w-xs mx-auto px-5 py-3 rounded-2xl bg-amber-500/20 border-2 border-amber-500/60">
-                <div class="text-[10px] font-mono font-extrabold uppercase tracking-widest text-amber-400">REST TIMER</div>
-                <div id="floor-hud-rest-time" class="font-mono font-black text-3xl text-amber-300 mt-0.5">01:30</div>
+            <!-- Helpful Last-Session & Overload Reference -->
+            <div class="max-w-lg mx-auto space-y-1.5 pt-1">
+                <div id="floor-hud-prev" class="font-mono text-xs sm:text-sm font-bold text-slate-300"></div>
+                <div id="floor-hud-overload" class="font-mono text-xs font-extrabold text-emerald-400"></div>
             </div>
         </div>
 
-        <!-- Bottom Progress & Hint -->
-        <div class="space-y-3 border-t border-slateborder pt-4">
-            <div class="flex items-center justify-between font-mono text-xs font-bold text-slate-400">
-                <span id="floor-hud-progress-text">0 / 15 SETS DONE</span>
-                <span id="floor-hud-volume-text">0 KG VOLUME</span>
-            </div>
-            <div class="w-full h-2.5 rounded-full bg-slatepanel border border-slateborder overflow-hidden">
-                <div id="floor-hud-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%;"></div>
-            </div>
-            <div class="text-center text-[11px] font-mono text-slate-500 pt-1">
-                Pick up phone or tap screen to return to logger
-            </div>
+        <!-- Bottom Session Progress & Pickup Hint -->
+        <div class="border-t border-slateborder pt-3 flex items-center justify-between text-xs font-mono text-slate-400">
+            <span id="floor-hud-progress">0 / 0 SETS • 0 KG</span>
+            <span>PICK UP PHONE OR TAP TO EXIT</span>
         </div>
     </div>
 
@@ -1616,7 +1623,7 @@
             initKeyboardSafeInputScroll();
             initEndSufferingSlider();
             bindSplitCarouselInteractions();
-            initFloorFlatSensors();
+            initFloorFlatMotionMonitor();
 
             if (activeWorkout && Array.isArray(activeWorkout.exercises)) {
                 renderLogTabView();
@@ -1972,14 +1979,24 @@
             closeGymKeypad();
 
             const pointerId = e.pointerId;
-            const startY = e.clientY;
-
             const container = document.getElementById('active-exercises-container');
             if (!container) return;
+
+            const preCollapseHandles = Array.from(container.querySelectorAll('[data-drag-handle-idx]'));
+            const preCollapseHandleTop = preCollapseHandles[fromIdx]?.getBoundingClientRect().top ?? e.clientY;
 
             const prevStates = activeWorkout.exercises.map(ex => Boolean(ex.collapsed));
             activeWorkout.exercises.forEach(ex => { ex.collapsed = true; });
             renderActiveWorkout();
+
+            const newHandles = Array.from(container.querySelectorAll('[data-drag-handle-idx]'));
+            const activeHandle = newHandles[fromIdx];
+            if (activeHandle && typeof activeHandle.setPointerCapture === 'function' && pointerId !== undefined) {
+                try { activeHandle.setPointerCapture(pointerId); } catch (err) {}
+            }
+
+            const postCollapseHandleTop = activeHandle?.getBoundingClientRect().top ?? preCollapseHandleTop;
+            const collapseShiftDelta = preCollapseHandleTop - postCollapseHandleTop;
 
             const wrappers = Array.from(container.querySelectorAll('[data-exercise-wrapper-idx]'));
             const supersetContainers = Array.from(container.querySelectorAll('.superset-group-wrapper'));
@@ -1987,19 +2004,7 @@
             const draggedWrapper = wrappers[fromIdx];
             if (!draggedWrapper || !rects[fromIdx]) return;
 
-            const newHandleEl = draggedWrapper.querySelector('button[onpointerdown*="startExerciseDragImmediately"]');
-            if (newHandleEl && typeof newHandleEl.setPointerCapture === 'function' && pointerId !== undefined) {
-                try { newHandleEl.setPointerCapture(pointerId); } catch (err) {}
-            }
-
-            // Compensate for the vertical jump when expanded exercises above collapse so the card stays glued under your finger
-            const collapsedCardTop = rects[fromIdx].top;
-            const collapsedCardBottom = rects[fromIdx].bottom;
-            let collapseCompensationY = 0;
-            if (startY > collapsedCardBottom) {
-                collapseCompensationY = startY - (collapsedCardTop + rects[fromIdx].height / 2);
-            }
-
+            const startY = e.clientY;
             let currentTargetIdx = fromIdx;
 
             supersetContainers.forEach(sc => {
@@ -2017,9 +2022,7 @@
             draggedWrapper.style.zIndex = '50';
             draggedWrapper.style.position = 'relative';
             draggedWrapper.style.transition = 'none';
-            if (collapseCompensationY !== 0) {
-                draggedWrapper.style.transform = `translateY(${collapseCompensationY}px) scale(1.02)`;
-            }
+            draggedWrapper.style.transform = `translateY(${collapseShiftDelta}px) scale(1.02)`;
             applyActiveDragCardStyling(draggedCardEl);
 
             const triggerSlotCrossVibrate = () => {
@@ -2030,7 +2033,7 @@
 
             const onPointerMove = (moveEvt) => {
                 if (moveEvt.cancelable) moveEvt.preventDefault();
-                const dy = (moveEvt.clientY - startY) + collapseCompensationY;
+                const dy = (moveEvt.clientY - startY) + collapseShiftDelta;
                 draggedWrapper.style.transform = `translateY(${dy}px) scale(1.02)`;
 
                 const draggedCenterY = rects[fromIdx].top + rects[fromIdx].height / 2 + dy;
@@ -2432,41 +2435,10 @@
         // =====================================================================
         // ACTIVE WORKOUT SET & EXERCISE ACTIONS
         // =====================================================================
-        function inferExerciseMuscleGroup(exName, fallbackSplitName = '') {
-            const found = exerciseLibrary.find(e => e.name.toLowerCase() === (exName || '').toLowerCase());
-            if (found && found.muscle && found.muscle.toLowerCase() !== 'general') {
-                return found.muscle;
-            }
-            const n = (exName || '').toLowerCase();
-            if (/(row|pulldown|pull-down|pull up|pull-up|chin up|chin-up|lat|deadlift|rack pull|shrug|back|rear delt|face pull)/.test(n)) return 'Back';
-            if (/(bench|chest|fly|pec|dip|push up|push-up)/.test(n)) return 'Chest';
-            if (/(squat|leg|lunge|calf|calves|rdl|hamstring|quad|glute|hip thrust)/.test(n)) return 'Legs';
-            if (/(shoulder|overhead|ohp|military|lateral|front raise|arnold|upright row)/.test(n)) return 'Shoulders';
-            if (/(bicep|curl|hammer|preacher)/.test(n)) return 'Biceps';
-            if (/(tricep|pushdown|skullcrusher|skull crusher|kickback|close grip|close-grip)/.test(n)) return 'Triceps';
-
-            const sp = (fallbackSplitName || '').toLowerCase();
-            if (sp.includes('back')) return 'Back';
-            if (sp.includes('chest')) return 'Chest';
-            if (sp.includes('leg')) return 'Legs';
-            if (sp.includes('shoulder')) return 'Shoulders';
-            if (sp.includes('bicep') || sp.includes('bis')) return 'Biceps';
-            if (sp.includes('tricep') || sp.includes('tris')) return 'Triceps';
-
-            return (found && found.muscle) ? found.muscle : 'General';
-        }
-
-        function exerciseMatchesMuscleFilter(exName, filterMuscle, fallbackSplitName = '') {
-            if (!filterMuscle || filterMuscle === 'ALL') return true;
-            const resolved = inferExerciseMuscleGroup(exName, fallbackSplitName).toLowerCase();
-            const target = filterMuscle.toLowerCase();
-            return resolved === target || resolved.includes(target);
-        }
-
         function getExerciseMeta(name) {
             return exerciseLibrary.find(e => e.name.toLowerCase() === (name || '').toLowerCase()) || {
                 name,
-                muscle: inferExerciseMuscleGroup(name),
+                muscle: 'General',
                 targetRange: '3×8-12',
                 step: userSettings.defaultWeightStep || 2.5,
                 hasMachineWeight: false,
@@ -2481,6 +2453,22 @@
                 cableStackMode: 'both',
                 cue: ''
             };
+        }
+
+        function inferExerciseMuscleGroup(exName, fallbackSplitName = '') {
+            const meta = getExerciseMeta(exName);
+            const rawMuscle = (meta.muscle || '').trim();
+            if (rawMuscle && rawMuscle.toLowerCase() !== 'general') {
+                return rawMuscle;
+            }
+            const combined = `${exName || ''} ${fallbackSplitName || ''}`.toLowerCase();
+            if (/lat|row|pull-?up|chin-?up|pulldown|deadlift|shrug|back/.test(combined)) return 'Back';
+            if (/bench|chest|fly|pec|dip|push-?up/.test(combined)) return 'Chest';
+            if (/squat|leg|curl|lunge|calf|rdl|glute|hamstring|quad/.test(combined)) return 'Legs';
+            if (/shoulder|overhead|lateral|delt|arnold|military/.test(combined)) return 'Shoulders';
+            if (/bicep|curl|hammer|preacher/.test(combined)) return 'Biceps';
+            if (/tricep|pushdown|skullcrusher|extension|close-?grip/.test(combined)) return 'Triceps';
+            return rawMuscle || 'General';
         }
 
         function getExerciseInputModeLabel(exName) {
@@ -2554,6 +2542,55 @@
             return null;
         }
 
+        function findLastSessionForSplit(splitId, splitName) {
+            const sorted = [...sessions].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            for (const sess of sorted) {
+                if ((splitId && splitId !== 'freestyle' && sess.splitId === splitId) ||
+                    (splitName && (sess.splitName || '').toLowerCase() === splitName.toLowerCase())) {
+                    let vol = 0;
+                    (sess.exercises || []).forEach(ex => {
+                        (ex.sets || []).forEach(s => {
+                            vol += getEffectiveSetLoad(ex.name, s.weight) * (Number(s.reps) || 0);
+                        });
+                    });
+                    if (vol > 0) return { session: sess, volume: Math.round(vol) };
+                }
+            }
+            return null;
+        }
+
+        function computeExerciseRepMaxMatrix(exName) {
+            const brackets = [1, 3, 5, 8, 10];
+            const bestByReps = { 1: 0, 3: 0, 5: 0, 8: 0, 10: 0 };
+            let bestWeight = 0;
+            let bestWeightReps = 0;
+            let bestE1rm = 0;
+
+            for (const sess of sessions) {
+                const found = (sess.exercises || []).find(e => e.name.toLowerCase() === exName.toLowerCase());
+                if (!found) continue;
+                for (const s of (found.sets || [])) {
+                    const effW = getEffectiveSetLoad(exName, s.weight);
+                    const reps = Number(s.reps) || 0;
+                    if (effW <= 0 || reps <= 0) continue;
+
+                    if (effW > bestWeight || (effW === bestWeight && reps > bestWeightReps)) {
+                        bestWeight = effW;
+                        bestWeightReps = reps;
+                    }
+                    const e1rm = computeOneRepMax(effW, reps);
+                    if (e1rm > bestE1rm) bestE1rm = e1rm;
+
+                    for (const targetR of brackets) {
+                        if (reps >= targetR && effW > bestByReps[targetR]) {
+                            bestByReps[targetR] = effW;
+                        }
+                    }
+                }
+            }
+            return { bestWeight, bestWeightReps, bestE1rm, bestByReps };
+        }
+
         function getAllTimeExerciseRecords(exName) {
             let bestWeight = 0;
             let bestE1rm = 0;
@@ -2571,6 +2608,94 @@
             return { bestWeight, bestE1rm };
         }
 
+        function cycleSetType(exIdx, setIdx) {
+            if (!activeWorkout || !activeWorkout.exercises[exIdx]) return;
+            const set = activeWorkout.exercises[exIdx].sets[setIdx];
+            if (!set) return;
+            set.type = set.type === 'failure' ? 'normal' : 'failure';
+            triggerHaptic(14);
+            saveActiveWorkoutToStorage();
+            renderActiveWorkout();
+        }
+
+        function getSetTypeDisplayMeta(set, workingNum) {
+            if (set?.type === 'failure') {
+                return { badge: 'F', shortTag: '[F]', cls: 'bg-rose-500/20 border-rose-500/60 text-rose-400' };
+            }
+            return { badge: String(workingNum), shortTag: '', cls: '' };
+        }
+
+        function computeSetOverloadDelta(exName, set, prevSet) {
+            if (!prevSet) return null;
+            const prevW = parseFloat(prevSet.weight);
+            const prevR = parseInt(prevSet.reps, 10);
+            if (isNaN(prevW) || isNaN(prevR) || prevR <= 0) return null;
+
+            const currW = parseFloat(set.weight);
+            const currR = parseInt(set.reps, 10);
+            if (isNaN(currW) || isNaN(currR) || currR <= 0) {
+                return { text: `Beat ${prevW}×${prevR}`, tone: 'neutral' };
+            }
+
+            const diffW = Math.round((currW - prevW) * 100) / 100;
+            const diffR = currR - prevR;
+            const prev1RM = computeOneRepMax(getEffectiveSetLoad(exName, prevW), prevR);
+            const curr1RM = computeOneRepMax(getEffectiveSetLoad(exName, currW), currR);
+
+            if (diffW === 0 && diffR === 0) {
+                return { text: '= Matched', tone: 'neutral' };
+            }
+            if (diffW > 0) {
+                const repPart = diffR !== 0 ? ` (${diffR > 0 ? '+' : ''}${diffR}r)` : '';
+                return {
+                    text: `+${diffW}kg${repPart}`,
+                    tone: curr1RM >= prev1RM ? 'positive' : 'mixed'
+                };
+            }
+            if (diffW === 0) {
+                return {
+                    text: `${diffR > 0 ? '+' : ''}${diffR} rep${Math.abs(diffR) === 1 ? '' : 's'}`,
+                    tone: diffR > 0 ? 'positive' : 'negative'
+                };
+            }
+            return {
+                text: `${diffW}kg${diffR !== 0 ? ` (${diffR > 0 ? '+' : ''}${diffR}r)` : ''}`,
+                tone: curr1RM > prev1RM ? 'positive' : 'negative'
+            };
+        }
+
+        function detectExercisePlateau(exName) {
+            const chronological = [...sessions].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+            const recentBests = [];
+            chronological.forEach(sess => {
+                const found = (sess.exercises || []).find(e => e.name.toLowerCase() === exName.toLowerCase());
+                if (!found || !Array.isArray(found.sets)) return;
+                let best1RM = 0;
+                let topWeight = 0;
+                found.sets.forEach(s => {
+                    const effW = getEffectiveSetLoad(exName, s.weight);
+                    const reps = Number(s.reps) || 0;
+                    if (effW > topWeight) topWeight = effW;
+                    const e1 = computeOneRepMax(effW, reps);
+                    if (e1 > best1RM) best1RM = e1;
+                });
+                if (best1RM > 0) recentBests.push({ date: sess.date, best1RM, topWeight });
+            });
+
+            if (recentBests.length < 3) return null;
+            const lastThree = recentBests.slice(-3);
+            const peakEarlier = Math.max(lastThree[0].best1RM, lastThree[1].best1RM);
+            const stalled = lastThree[2].best1RM <= peakEarlier && lastThree[1].best1RM <= lastThree[0].best1RM;
+            if (!stalled) return null;
+
+            const deloadWeight = Math.round((lastThree[2].topWeight * 0.9) * 2) / 2;
+            return {
+                sessionsCount: 3,
+                peak1RM: peakEarlier,
+                deloadWeight
+            };
+        }
+
         function buildExerciseEntryFromHistory(name, defaultSetsCount = 3) {
             const meta = getExerciseMeta(name);
             const last = findLastSessionForExercise(name);
@@ -2583,7 +2708,7 @@
                     weight: prevSet && prevSet.weight !== '' ? prevSet.weight : '',
                     reps: prevSet && prevSet.reps !== '' ? prevSet.reps : '',
                     rpe: prevSet && prevSet.rpe !== '' ? prevSet.rpe : '',
-                    type: prevSet && prevSet.type === 'failure' ? 'failure' : 'normal',
+                    type: 'normal',
                     done: false
                 });
             }
@@ -2600,77 +2725,18 @@
         function addSetToExercise(exIdx) {
             if (!activeWorkout || !activeWorkout.exercises[exIdx]) return;
             const ex = activeWorkout.exercises[exIdx];
-            const prev = ex.sets[ex.sets.length - 1] || { weight: '', reps: '', rpe: '', type: 'normal' };
+            const prev = ex.sets[ex.sets.length - 1] || { weight: '', reps: '', rpe: '' };
             ex.sets.push({
                 weight: prev.weight,
                 reps: prev.reps,
                 rpe: prev.rpe || '',
-                type: prev.type === 'failure' ? 'failure' : 'normal',
+                type: 'normal',
                 done: false
             });
             lastAddedSetKey = `${exIdx}-${ex.sets.length - 1}`;
             triggerHaptic(12);
             saveActiveWorkoutToStorage();
             renderActiveWorkout();
-        }
-
-        function cycleSetType(exIdx, setIdx) {
-            if (!activeWorkout || !activeWorkout.exercises[exIdx]) return;
-            const ex = activeWorkout.exercises[exIdx];
-            const set = ex.sets[setIdx];
-            if (!set) return;
-            set.type = set.type === 'failure' ? 'normal' : 'failure';
-            triggerHaptic(12);
-            saveActiveWorkoutToStorage();
-            renderActiveWorkout();
-        }
-
-        function getSetTypeDisplayMeta(set, setNumber) {
-            if (set?.type === 'failure') {
-                return { badge: 'F', label: 'Failure', cls: 'bg-rose-500/20 border-rose-500/50 text-rose-400' };
-            }
-            return { badge: String(setNumber), label: '', cls: '' };
-        }
-
-        function getLiveSetDeltaBadgeHtml(exName, set, setIdx, prevSets) {
-            const prevSet = prevSets[setIdx];
-            if (!prevSet) {
-                return `<span class="px-1.5 py-0.5 rounded bg-slatecard border border-slateborder font-mono text-[9px] font-bold text-slate-400">NEW SET</span>`;
-            }
-            const currRawW = parseFloat(set.weight);
-            const currReps = parseInt(set.reps, 10);
-            const prevRawW = parseFloat(prevSet.weight);
-            const prevReps = parseInt(prevSet.reps, 10);
-
-            if (isNaN(currRawW) || isNaN(currReps) || currReps <= 0) {
-                return `<span class="font-mono text-[9px] text-slate-400">Beat: ${prevSet.weight || 0}kg × ${prevSet.reps || 0}</span>`;
-            }
-            if (isNaN(prevRawW) || isNaN(prevReps) || prevReps <= 0) return '';
-
-            const wDiff = Math.round((currRawW - prevRawW) * 100) / 100;
-            const rDiff = currReps - prevReps;
-
-            if (wDiff > 0 && rDiff >= 0) {
-                return `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/50 font-mono text-[9px] font-extrabold text-emerald-400">+${wDiff}kg${rDiff > 0 ? ` +${rDiff}r` : ''}</span>`;
-            }
-            if (wDiff === 0 && rDiff > 0) {
-                return `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/50 font-mono text-[9px] font-extrabold text-emerald-400">+${rDiff} rep${rDiff > 1 ? 's' : ''}</span>`;
-            }
-            if (wDiff > 0 && rDiff < 0) {
-                const currE1 = computeOneRepMax(getEffectiveSetLoad(exName, currRawW), currReps);
-                const prevE1 = computeOneRepMax(getEffectiveSetLoad(exName, prevRawW), prevReps);
-                if (currE1 >= prevE1) {
-                    return `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 font-mono text-[9px] font-extrabold text-emerald-400">+${wDiff}kg (${rDiff}r)</span>`;
-                }
-                return `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 font-mono text-[9px] font-bold text-amber-400">+${wDiff}kg (${rDiff}r)</span>`;
-            }
-            if (wDiff === 0 && rDiff === 0) {
-                return `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/40 font-mono text-[9px] font-extrabold text-sky-400">= Matched</span>`;
-            }
-            const parts = [];
-            if (wDiff !== 0) parts.push(`${wDiff > 0 ? '+' : ''}${wDiff}kg`);
-            if (rDiff !== 0) parts.push(`${rDiff > 0 ? '+' : ''}${rDiff}r`);
-            return `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/40 font-mono text-[9px] font-bold text-rose-400">${parts.join(' ')}</span>`;
         }
 
         function removeSetFromExercise(exIdx, setIdx) {
@@ -2742,7 +2808,7 @@
                     weight: parseFloat(s.weight),
                     reps: parseInt(s.reps, 10),
                     rpe: parseFloat(s.rpe),
-                    type: s.type || 'normal'
+                    isFailure: s.type === 'failure'
                 }))
                 .filter(s => !isNaN(s.weight) && !isNaN(s.reps) && s.reps > 0);
 
@@ -2753,6 +2819,10 @@
             const minSetReps = Math.min(...topWeightSets.map(s => s.reps));
             const maxSetReps = Math.max(...topWeightSets.map(s => s.reps));
 
+            const failureCount = topWeightSets.filter(s => s.isFailure).length;
+            const hasAnyFailure = failureCount > 0;
+            const hasMultiFailure = failureCount >= 2;
+
             const rpeValues = validSets.map(s => s.rpe).filter(r => !isNaN(r) && r > 0);
             const avgRpe = rpeValues.length > 0
                 ? (rpeValues.reduce((a, b) => a + b, 0) / rpeValues.length)
@@ -2761,25 +2831,17 @@
 
             const nextWeight = Math.round((topWeight + step) * 100) / 100;
             const allHitCeiling = topWeightSets.every(s => s.reps >= maxReps);
-            const failureCount = validSets.filter(s => s.type === 'failure').length;
-            const hadAnyFailure = failureCount > 0;
-            const hasNonFailureSets = failureCount < validSets.length;
 
-            // If a set hit failure before the rep ceiling, only add +1 rep to non-failure sets
-            // so you build reserve on earlier sets without burning out on the failure set.
             const repPlan = validSets.map(s => {
                 if (s.weight < topWeight) return s.reps;
-                if (s.type === 'failure' && s.reps < maxReps && hasNonFailureSets) {
-                    return s.reps;
-                }
+                if (s.isFailure) return s.reps;
                 return Math.min(maxReps, s.reps + 1);
             });
-            const repPlanSummary = repPlan.join('/');
+            const repPlanSummary = repPlan.map((r, i) => validSets[i]?.isFailure ? `${r}[F]` : `${r}`).join('/');
 
-            // Multiple failure sets or sharp fatigue drop -> consolidate before adding weight
-            if (sharpFatigueDrop || failureCount >= 2) {
-                const reasonTag = failureCount >= 2
-                    ? `${failureCount}× Failure`
+            if (sharpFatigueDrop || (hasMultiFailure && !allHitCeiling)) {
+                const reasonTag = hasMultiFailure
+                    ? `${failureCount}× [F]`
                     : `RPE ${avgRpe.toFixed(1)}`;
                 return {
                     phase: 'consolidate',
@@ -2794,28 +2856,11 @@
                     primaryMode: 'consolidate',
                     primaryLabel: `⚖️ Consolidate: ${topWeight}kg × ${validSets.map(s => s.reps).join('/')} (${reasonTag})`,
                     secondaryMode: 'reps',
-                    secondaryLabel: `+1 Reserve Rep (${topWeight}kg)`
+                    secondaryLabel: `+1 Non-[F] Rep (${topWeight}kg)`
                 };
             }
 
             if (allHitCeiling) {
-                if (hadAnyFailure) {
-                    return {
-                        phase: 'levelup_or_own',
-                        topWeight,
-                        minSetReps,
-                        maxSetReps,
-                        minReps,
-                        maxReps,
-                        nextWeight,
-                        step,
-                        repPlan: validSets.map(s => s.reps),
-                        primaryMode: 'weight',
-                        primaryLabel: `⬆️ Level Up: ${nextWeight}kg × ${minReps}–${Math.min(maxReps, minReps + 2)} (+${step}kg)`,
-                        secondaryMode: 'consolidate',
-                        secondaryLabel: `Own Without [F]: ${topWeight}kg × ${maxSetReps}`
-                    };
-                }
                 return {
                     phase: 'levelup',
                     topWeight,
@@ -2828,8 +2873,10 @@
                     repPlan,
                     primaryMode: 'weight',
                     primaryLabel: `⬆️ Level Up: ${nextWeight}kg × ${minReps}–${Math.min(maxReps, minReps + 2)} (+${step}kg)`,
-                    secondaryMode: 'reps',
-                    secondaryLabel: `Push Ceiling: ${topWeight}kg × ${maxSetReps + 1}`
+                    secondaryMode: hasAnyFailure ? 'consolidate' : 'reps',
+                    secondaryLabel: hasAnyFailure
+                        ? `Own Without [F]: ${topWeight}kg × ${maxReps}`
+                        : `Push Ceiling: ${topWeight}kg × ${maxSetReps + 1}`
                 };
             }
 
@@ -2844,7 +2891,7 @@
                 step,
                 repPlan,
                 primaryMode: 'reps',
-                primaryLabel: hadAnyFailure
+                primaryLabel: hasAnyFailure
                     ? `🎯 Build Reserve (${minReps}–${maxReps}): ${topWeight}kg × ${repPlanSummary}`
                     : `🎯 Build Reps (${minReps}–${maxReps}): ${topWeight}kg × ${repPlanSummary}`,
                 secondaryMode: 'weight',
@@ -2862,6 +2909,7 @@
             ex.sets.forEach((s, idx) => {
                 const prevSet = last?.exercise?.sets?.[idx];
                 const prevReps = prevSet ? (parseInt(prevSet.reps, 10) || target.minReps) : target.minReps;
+                const prevWasFailure = prevSet?.type === 'failure';
 
                 if (mode === 'weight') {
                     s.weight = target.nextWeight;
@@ -2873,7 +2921,7 @@
                     s.weight = target.topWeight;
                     s.reps = target.repPlan[idx] !== undefined
                         ? target.repPlan[idx]
-                        : Math.min(target.maxReps, prevReps + 1);
+                        : (prevWasFailure ? prevReps : Math.min(target.maxReps, prevReps + 1));
                 }
             });
             triggerHaptic(16);
@@ -2891,11 +2939,10 @@
             const wrap = document.getElementById('header-rest-timer-wrap');
             const label = document.getElementById('header-rest-countdown');
             const renderClock = () => {
+                if (!label) return;
                 const m = Math.floor(restTimerRemainingSec / 60);
                 const s = restTimerRemainingSec % 60;
-                const formatted = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-                if (label) label.textContent = formatted;
-                if (isFloorHudVisible) updateFloorFlatOverlayContent();
+                label.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
             };
 
             if (wrap) wrap.classList.remove('hidden');
@@ -2924,7 +2971,6 @@
                 const s = restTimerRemainingSec % 60;
                 label.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
             }
-            if (isFloorHudVisible) updateFloorFlatOverlayContent();
             triggerHaptic(10);
         }
 
@@ -2935,7 +2981,251 @@
             }
             restTimerRemainingSec = 0;
             document.getElementById('header-rest-timer-wrap')?.classList.add('hidden');
-            if (isFloorHudVisible) updateFloorFlatOverlayContent();
+            updateFloorFlatOverlayContent();
+        }
+
+        // =====================================================================
+        // GYM-FLOOR FLAT OVERLAY (ACCELEROMETER + ORIENTATION MONITOR)
+        // =====================================================================
+        let floorHudState = {
+            isFlat: false,
+            flatSinceMs: 0,
+            isOverlayVisible: false,
+            dismissedUntilPickup: false,
+            stillCheckInterval: null,
+            lastAccelMag: 9.81,
+            lastBeta: null,
+            lastGamma: null,
+            lastRotationAlpha: 0,
+            lastRotationBeta: 0,
+            lastRotationGamma: 0,
+            motionSpikeCount: 0,
+            lastSpikeMs: 0
+        };
+
+        function getFloorHudPickupThresholds() {
+            const level = Math.max(1, Math.min(5, Number(userSettings.floorHudSensitivity) || 2));
+            const presets = {
+                1: { linearThreshold: 4.2, rotationThreshold: 85, maxFlatTiltDeg: 34, spikesRequired: 3 },
+                2: { linearThreshold: 3.1, rotationThreshold: 62, maxFlatTiltDeg: 30, spikesRequired: 3 },
+                3: { linearThreshold: 2.2, rotationThreshold: 45, maxFlatTiltDeg: 26, spikesRequired: 2 },
+                4: { linearThreshold: 1.45, rotationThreshold: 28, maxFlatTiltDeg: 22, spikesRequired: 2 },
+                5: { linearThreshold: 0.85, rotationThreshold: 15, maxFlatTiltDeg: 18, spikesRequired: 1 }
+            };
+            return presets[level] || presets[2];
+        }
+
+        function initFloorFlatMotionMonitor() {
+            window.addEventListener('deviceorientation', (e) => {
+                if (e.beta === null || e.gamma === null) return;
+                floorHudState.lastBeta = e.beta;
+                floorHudState.lastGamma = e.gamma;
+                const thresh = getFloorHudPickupThresholds();
+                const flatTolerance = floorHudState.isOverlayVisible ? thresh.maxFlatTiltDeg : 22;
+                const isWithinFlatTilt = Math.abs(e.beta) <= flatTolerance && Math.abs(e.gamma) <= flatTolerance;
+
+                if (isWithinFlatTilt) {
+                    if (!floorHudState.isFlat) {
+                        floorHudState.isFlat = true;
+                        floorHudState.flatSinceMs = Date.now();
+                    }
+                } else {
+                    floorHudState.isFlat = false;
+                    floorHudState.flatSinceMs = 0;
+                    floorHudState.dismissedUntilPickup = false;
+                    if (floorHudState.isOverlayVisible) {
+                        hideFloorFlatOverlay();
+                    }
+                }
+            }, { passive: true });
+
+            window.addEventListener('devicemotion', (e) => {
+                const acc = e.acceleration || e.accelerationIncludingGravity;
+                if (!acc) return;
+                const ax = acc.x || 0;
+                const ay = acc.y || 0;
+                const az = acc.z || 0;
+                const mag = Math.sqrt(ax * ax + ay * ay + az * az);
+
+                const rot = e.rotationRate;
+                const rotMag = rot
+                    ? Math.sqrt((rot.alpha || 0) ** 2 + (rot.beta || 0) ** 2 + (rot.gamma || 0) ** 2)
+                    : 0;
+
+                let linearDelta = 0;
+                if (e.acceleration && e.acceleration.x !== null) {
+                    linearDelta = mag;
+                } else {
+                    linearDelta = Math.abs(mag - floorHudState.lastAccelMag);
+                }
+                floorHudState.lastAccelMag = mag;
+
+                if (floorHudState.isOverlayVisible) {
+                    const thresh = getFloorHudPickupThresholds();
+                    const exceeded = linearDelta > thresh.linearThreshold || rotMag > thresh.rotationThreshold;
+                    if (exceeded) {
+                        const now = Date.now();
+                        if (now - floorHudState.lastSpikeMs < 650) {
+                            floorHudState.motionSpikeCount++;
+                        } else {
+                            floorHudState.motionSpikeCount = 1;
+                        }
+                        floorHudState.lastSpikeMs = now;
+
+                        if (floorHudState.motionSpikeCount >= thresh.spikesRequired) {
+                            floorHudState.motionSpikeCount = 0;
+                            floorHudState.flatSinceMs = 0;
+                            hideFloorFlatOverlay();
+                        }
+                    }
+                } else if (linearDelta > 0.7) {
+                    if (floorHudState.isFlat) {
+                        floorHudState.flatSinceMs = Date.now();
+                    }
+                }
+            }, { passive: true });
+
+            if (floorHudState.stillCheckInterval) clearInterval(floorHudState.stillCheckInterval);
+            floorHudState.stillCheckInterval = setInterval(() => {
+                if (userSettings.floorHudEnabled === false || !activeWorkout || activeTab !== 'log') {
+                    if (floorHudState.isOverlayVisible) hideFloorFlatOverlay();
+                    return;
+                }
+
+                if (floorHudState.isOverlayVisible) {
+                    updateFloorFlatOverlayContent();
+                    return;
+                }
+
+                if (
+                    floorHudState.isFlat &&
+                    !floorHudState.dismissedUntilPickup &&
+                    floorHudState.flatSinceMs > 0 &&
+                    (Date.now() - floorHudState.flatSinceMs) >= 3000
+                ) {
+                    showFloorFlatOverlay();
+                }
+            }, 300);
+        }
+
+        function showFloorFlatOverlay() {
+            if (userSettings.floorHudEnabled === false || !activeWorkout || floorHudState.isOverlayVisible) return;
+            floorHudState.isOverlayVisible = true;
+            floorHudState.motionSpikeCount = 0;
+            updateFloorFlatOverlayContent();
+            const overlay = document.getElementById('floor-flat-overlay');
+            if (overlay) {
+                overlay.classList.remove('hidden');
+                overlay.classList.add('animate-backdrop-enter');
+            }
+        }
+
+        function hideFloorFlatOverlay() {
+            if (!floorHudState.isOverlayVisible) return;
+            floorHudState.isOverlayVisible = false;
+            const overlay = document.getElementById('floor-flat-overlay');
+            if (overlay) overlay.classList.add('hidden');
+        }
+
+        function dismissFloorFlatOverlay() {
+            floorHudState.dismissedUntilPickup = true;
+            floorHudState.flatSinceMs = 0;
+            hideFloorFlatOverlay();
+        }
+
+        function updateFloorFlatOverlayContent() {
+            if (!activeWorkout || !floorHudState.isOverlayVisible) return;
+
+            const exercises = activeWorkout.exercises || [];
+            let targetEx = exercises.find(ex => Array.isArray(ex.sets) && ex.sets.some(s => !s.done));
+            if (!targetEx && exercises.length > 0) targetEx = exercises[exercises.length - 1];
+
+            const exEl = document.getElementById('floor-hud-exercise');
+            const setBadgeEl = document.getElementById('floor-hud-set-badge');
+            const modeHintEl = document.getElementById('floor-hud-mode-hint');
+            const weightEl = document.getElementById('floor-hud-weight');
+            const repsEl = document.getElementById('floor-hud-reps');
+            const prevEl = document.getElementById('floor-hud-prev');
+            const overloadEl = document.getElementById('floor-hud-overload');
+            const progressEl = document.getElementById('floor-hud-progress');
+            const clockEl = document.getElementById('floor-hud-clock');
+            const restBadgeEl = document.getElementById('floor-hud-rest-badge');
+
+            if (clockEl) {
+                const elapsedSec = Math.max(0, Math.floor((Date.now() - (activeWorkout.startedAt || Date.now())) / 1000));
+                const mins = Math.floor(elapsedSec / 60);
+                const secs = elapsedSec % 60;
+                clockEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+
+            if (restBadgeEl) {
+                if (restTimerRemainingSec > 0) {
+                    const rm = Math.floor(restTimerRemainingSec / 60);
+                    const rs = restTimerRemainingSec % 60;
+                    restBadgeEl.textContent = `REST ${String(rm).padStart(2, '0')}:${String(rs).padStart(2, '0')}`;
+                    restBadgeEl.classList.remove('hidden');
+                } else {
+                    restBadgeEl.classList.add('hidden');
+                }
+            }
+
+            let totalSets = 0;
+            let doneSets = 0;
+            let totalVolume = 0;
+            exercises.forEach(ex => {
+                (ex.sets || []).forEach(s => {
+                    totalSets++;
+                    if (s.done) {
+                        doneSets++;
+                        totalVolume += getEffectiveSetLoad(ex.name, s.weight) * (Number(s.reps) || 0);
+                    }
+                });
+            });
+            if (progressEl) {
+                progressEl.textContent = `${doneSets} / ${totalSets} SETS • ${Math.round(totalVolume).toLocaleString()} KG`;
+            }
+
+            if (!targetEx) {
+                if (exEl) exEl.textContent = 'FREESTYLE SESSION';
+                if (setBadgeEl) setBadgeEl.textContent = 'ADD AN EXERCISE';
+                if (weightEl) weightEl.textContent = '—';
+                if (repsEl) repsEl.textContent = '—';
+                if (modeHintEl) modeHintEl.textContent = '';
+                if (prevEl) prevEl.textContent = '';
+                if (overloadEl) overloadEl.textContent = '';
+                return;
+            }
+
+            const sets = targetEx.sets || [];
+            let nextSetIdx = sets.findIndex(s => !s.done);
+            if (nextSetIdx === -1) nextSetIdx = Math.max(0, sets.length - 1);
+            const activeSet = sets[nextSetIdx] || { weight: '', reps: '' };
+
+            if (exEl) exEl.textContent = targetEx.name.toUpperCase();
+            if (setBadgeEl) {
+                const allDone = sets.length > 0 && sets.every(s => s.done);
+                setBadgeEl.textContent = allDone
+                    ? `ALL ${sets.length} SETS COMPLETE ✓`
+                    : `SET ${nextSetIdx + 1} OF ${sets.length}`;
+            }
+
+            const modeLabel = getExerciseInputModeLabel(targetEx.name);
+            if (modeHintEl) modeHintEl.textContent = modeLabel || '';
+
+            if (weightEl) weightEl.textContent = activeSet.weight !== '' ? String(activeSet.weight) : '—';
+            if (repsEl) repsEl.textContent = activeSet.reps !== '' ? String(activeSet.reps) : '—';
+
+            const last = findLastSessionForExercise(targetEx.name);
+            if (prevEl) {
+                prevEl.textContent = last
+                    ? `LAST: ${last.exercise.sets.map(s => `${s.weight || 0}×${s.reps || 0}`).join(' • ')}`
+                    : 'FIRST TIME LOGGING THIS LIFT';
+            }
+
+            const overload = getOverloadTargetForExercise(targetEx.name);
+            if (overloadEl) {
+                overloadEl.textContent = overload ? overload.primaryLabel : '';
+            }
         }
 
         function toggleLinkWithNextExercise(exIdx) {
@@ -3272,10 +3562,6 @@
 
             const kpiSets = document.getElementById('kpi-sets-done');
             const kpiVol = document.getElementById('kpi-volume');
-            const kpiVolBox = document.getElementById('kpi-volume-box');
-            const kpiGhostWrap = document.getElementById('kpi-volume-ghost-wrap');
-            const kpiGhostLabel = document.getElementById('kpi-volume-ghost-label');
-            const kpiGhostBar = document.getElementById('kpi-volume-ghost-bar');
             const kpiPrs = document.getElementById('kpi-prs');
             const progressFill = document.getElementById('active-session-progress-fill');
 
@@ -3283,64 +3569,19 @@
             const roundedTargetVol = Math.round(totalVolume);
             if (kpiVol) {
                 animateTonnageRollUp(kpiVol, lastRenderedKpiVolume, roundedTargetVol);
-                if (kpiVolBox && roundedTargetVol !== lastRenderedKpiVolume) {
+                const volBox = kpiVol.parentElement;
+                if (volBox && roundedTargetVol !== lastRenderedKpiVolume) {
                     const prevMilestone = Math.floor(lastRenderedKpiVolume / 5000);
                     const newMilestone = Math.floor(roundedTargetVol / 5000);
-                    kpiVolBox.classList.remove('animate-milestone-pulse', 'animate-volume-tick');
-                    void kpiVolBox.offsetWidth;
+                    volBox.classList.remove('animate-milestone-pulse', 'animate-volume-tick');
+                    void volBox.offsetWidth;
                     if (newMilestone > prevMilestone && roundedTargetVol > 0) {
-                        kpiVolBox.classList.add('animate-milestone-pulse');
+                        volBox.classList.add('animate-milestone-pulse');
                     } else {
-                        kpiVolBox.classList.add('animate-volume-tick');
+                        volBox.classList.add('animate-volume-tick');
                     }
                 }
             }
-
-            // Target Tonnage to Beat Ghost Bar (compared to previous session of the same split)
-            if (kpiGhostWrap && kpiGhostLabel && kpiGhostBar && kpiVolBox && kpiVol) {
-                const prevSplitSess = [...sessions]
-                    .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
-                    .find(s =>
-                        (activeWorkout.splitId && activeWorkout.splitId !== 'freestyle' && s.splitId === activeWorkout.splitId) ||
-                        ((s.splitName || '').toLowerCase() === (activeWorkout.splitName || '').toLowerCase() && (s.splitName || '').toLowerCase() !== 'freestyle session')
-                    );
-
-                let prevSplitTonnage = 0;
-                if (prevSplitSess) {
-                    (prevSplitSess.exercises || []).forEach(ex => {
-                        (ex.sets || []).forEach(st => {
-                            prevSplitTonnage += getEffectiveSetLoad(ex.name, st.weight) * (Number(st.reps) || 0);
-                        });
-                    });
-                }
-                prevSplitTonnage = Math.round(prevSplitTonnage);
-
-                if (prevSplitTonnage > 0) {
-                    kpiGhostWrap.classList.remove('hidden');
-                    const pct = Math.min(100, Math.round((roundedTargetVol / prevSplitTonnage) * 100));
-                    const beaten = roundedTargetVol >= prevSplitTonnage;
-                    kpiGhostBar.style.width = `${pct}%`;
-
-                    if (beaten) {
-                        kpiGhostLabel.textContent = `★ BEAT ${prevSplitTonnage.toLocaleString()}kg`;
-                        kpiGhostLabel.className = 'font-mono text-[9px] font-extrabold text-amber-400 truncate';
-                        kpiGhostBar.className = 'h-full bg-amber-400 transition-all duration-300';
-                        kpiVol.className = 'font-mono font-extrabold text-sm text-amber-400 mt-0.5';
-                        kpiVolBox.classList.add('border-amber-500/60');
-                    } else {
-                        kpiGhostLabel.textContent = `/ ${prevSplitTonnage.toLocaleString()} kg (${pct}%)`;
-                        kpiGhostLabel.className = 'font-mono text-[9px] font-bold text-slate-400 truncate';
-                        kpiGhostBar.className = 'h-full bg-emerald-500 transition-all duration-300';
-                        kpiVol.className = 'font-mono font-extrabold text-sm text-emerald-400 mt-0.5';
-                        kpiVolBox.classList.remove('border-amber-500/60');
-                    }
-                } else {
-                    kpiGhostWrap.classList.add('hidden');
-                    kpiVol.className = 'font-mono font-extrabold text-sm text-emerald-400 mt-0.5';
-                    kpiVolBox.classList.remove('border-amber-500/60');
-                }
-            }
-
             lastRenderedKpiVolume = roundedTargetVol;
             lastRenderedKpiDoneSets = doneSets;
 
@@ -3350,10 +3591,46 @@
                 progressFill.style.width = `${pct}%`;
             }
 
+            const ghostWrap = document.getElementById('kpi-tonnage-ghost-wrap');
+            const ghostLabel = document.getElementById('kpi-tonnage-ghost-label');
+            const ghostPctEl = document.getElementById('kpi-tonnage-ghost-pct');
+            const ghostFill = document.getElementById('kpi-tonnage-ghost-fill');
+            const prevSplitData = findLastSessionForSplit(activeWorkout.splitId, activeWorkout.splitName);
+
+            if (ghostWrap) {
+                if (prevSplitData && prevSplitData.volume > 0) {
+                    ghostWrap.classList.remove('hidden');
+                    const targetVol = prevSplitData.volume;
+                    const ratioPct = Math.round((roundedTargetVol / targetVol) * 100);
+                    const surpassed = roundedTargetVol >= targetVol;
+                    if (ghostLabel) {
+                        ghostLabel.textContent = surpassed
+                            ? `★ Surpassed Last ${activeWorkout.splitName}: ${roundedTargetVol.toLocaleString()} / ${targetVol.toLocaleString()} kg`
+                            : `Target to Beat (Last Split): ${roundedTargetVol.toLocaleString()} / ${targetVol.toLocaleString()} kg`;
+                        ghostLabel.className = surpassed ? 'font-extrabold text-amber-400 truncate' : 'font-bold text-slate-400 truncate';
+                    }
+                    if (ghostPctEl) {
+                        ghostPctEl.textContent = `${ratioPct}%`;
+                        ghostPctEl.className = surpassed ? 'font-extrabold text-amber-400 shrink-0' : 'font-extrabold text-emerald-400 shrink-0';
+                    }
+                    if (ghostFill) {
+                        ghostFill.style.width = `${Math.min(100, ratioPct)}%`;
+                        ghostFill.className = surpassed
+                            ? 'h-full bg-amber-400 rounded-full transition-all duration-300'
+                            : 'h-full bg-emerald-500 rounded-full transition-all duration-300';
+                    }
+                    ghostWrap.className = surpassed
+                        ? 'bg-amber-500/10 border border-amber-500/50 rounded-xl p-2.5 space-y-1.5 transition-colors'
+                        : 'bg-obsidian/70 border border-slateborder rounded-xl p-2.5 space-y-1.5 transition-colors';
+                } else {
+                    ghostWrap.classList.add('hidden');
+                }
+            }
+
             const container = document.getElementById('active-exercises-container');
             if (!container) return;
 
-            const activeExIdx = (activeWorkout.exercises || []).findIndex(item =>
+            const currentActiveExIdx = (activeWorkout.exercises || []).findIndex(item =>
                 Array.isArray(item.sets) && item.sets.some(s => !s.done)
             );
 
@@ -3371,7 +3648,7 @@
 
                 const isLinkedNext = Boolean(ex.supersetGroup && activeWorkout.exercises[exIdx + 1]?.supersetGroup === ex.supersetGroup);
                 const isExerciseAllDone = Array.isArray(ex.sets) && ex.sets.length > 0 && ex.sets.every(s => s.done);
-                const isCurrentActiveExercise = exIdx === activeExIdx;
+                const isCurrentActiveExercise = !insideSupersetGroup && exIdx === currentActiveExIdx && !isExerciseAllDone;
                 const isJustCompletedExercise = lastCompletedExerciseIdx === exIdx && isExerciseAllDone;
                 const doneSetsCount = (ex.sets || []).filter(s => s.done).length;
 
@@ -3383,31 +3660,40 @@
                     const isRpeActive = isRowActive && gymKeypadState.field === 'rpe';
 
                     const typeMeta = getSetTypeDisplayMeta(s, setIdx + 1);
+                    const isFailureSet = s.type === 'failure';
 
                     const effWeight = getEffectiveSetLoad(ex.name, s.weight);
                     const repsNum = Number(s.reps) || 0;
                     const setVolume = Math.round(effWeight * repsNum * 100) / 100;
 
+                    const rowStateClass = isRowActive
+                        ? 'keypad-active-row'
+                        : (s.done
+                            ? (isFailureSet ? 'bg-rose-500/10 border-rose-500/50 opacity-75' : 'bg-emerald-500/10 border-emerald-500/40 opacity-75')
+                            : (isFailureSet ? 'bg-rose-500/10 border-rose-500/50' : 'bg-obsidian/70 border-slateborder'));
+
+                    const valueTextClass = s.done ? 'text-slate-400' : 'text-white';
+
                     return `
-                        <div data-set-row="${exIdx}-${setIdx}" class="set-row-box p-2 rounded-xl border transition ${isRowActive ? 'keypad-active-row' : (s.done ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-obsidian/70 border-slateborder')} ${lastCheckedSetKey === setKey ? 'animate-set-flash' : ''} ${lastAddedSetKey === setKey ? 'animate-set-enter' : ''}">
+                        <div data-set-row="${exIdx}-${setIdx}" class="set-row-box p-2 rounded-xl border transition ${rowStateClass} ${lastCheckedSetKey === setKey ? 'animate-set-flash' : ''} ${lastAddedSetKey === setKey ? 'animate-set-enter' : ''}">
                             <div class="flex items-center gap-1.5">
                                 <button type="button" onclick="cycleSetType(${exIdx}, ${setIdx})" title="Tap to toggle Failure (F) tag"
                                     class="w-7 h-8 rounded-lg border font-mono font-extrabold text-xs flex items-center justify-center shrink-0 transition ${typeMeta.cls || (s.done ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400' : 'bg-slatecard border-slateborder text-slate-300')}">
                                     ${typeMeta.badge}
                                 </button>
                                 <button type="button" data-keypad-trigger="true" onclick="openGymKeypad(${exIdx}, ${setIdx}, 'weight')"
-                                    class="set-control-btn flex-1 h-10 px-2 rounded-lg bg-slatepanel border border-slateborder font-mono font-extrabold text-sm text-white flex items-center justify-between transition ${isWeightActive ? 'keypad-active-field' : ''}">
+                                    class="set-control-btn flex-1 h-10 px-2 rounded-lg bg-slatepanel border border-slateborder font-mono font-extrabold text-sm ${valueTextClass} flex items-center justify-between transition ${isWeightActive ? 'keypad-active-field' : ''}">
                                     <span>${s.weight !== '' ? escapeHtml(String(s.weight)) : '—'}</span>
                                     <span class="text-[10px] text-slate-400">kg</span>
                                 </button>
                                 <button type="button" data-keypad-trigger="true" onclick="openGymKeypad(${exIdx}, ${setIdx}, 'reps')"
-                                    class="set-control-btn flex-1 h-10 px-2 rounded-lg bg-slatepanel border border-slateborder font-mono font-extrabold text-sm text-white flex items-center justify-between transition ${isRepsActive ? 'keypad-active-field' : ''}">
+                                    class="set-control-btn flex-1 h-10 px-2 rounded-lg bg-slatepanel border border-slateborder font-mono font-extrabold text-sm ${valueTextClass} flex items-center justify-between transition ${isRepsActive ? 'keypad-active-field' : ''}">
                                     <span>${s.reps !== '' ? escapeHtml(String(s.reps)) : '—'}</span>
                                     <span class="text-[10px] text-slate-400">reps</span>
                                 </button>
                                 ${userSettings.showRpe ? `
                                     <button type="button" data-keypad-trigger="true" onclick="openGymKeypad(${exIdx}, ${setIdx}, 'rpe')"
-                                        class="set-control-btn w-14 h-10 px-1.5 rounded-lg bg-slatepanel border border-slateborder font-mono font-extrabold text-xs text-white flex items-center justify-between transition ${isRpeActive ? 'keypad-active-field' : ''}">
+                                        class="set-control-btn w-14 h-10 px-1.5 rounded-lg bg-slatepanel border border-slateborder font-mono font-extrabold text-xs ${valueTextClass} flex items-center justify-between transition ${isRpeActive ? 'keypad-active-field' : ''}">
                                         <span>${s.rpe !== '' ? escapeHtml(String(s.rpe)) : '—'}</span>
                                         <span class="text-[9px] text-slate-400">RPE</span>
                                     </button>
@@ -3423,12 +3709,24 @@
                             </div>
                             <div class="flex items-center justify-between pl-8 pr-8 pt-1 text-[10px] font-mono text-slate-400 gap-1.5">
                                 <span class="truncate">Load: <strong class="text-slate-200">${effWeight}kg</strong> • Vol: <strong class="text-emerald-400">${setVolume.toLocaleString()}kg</strong></span>
+                                ${isFailureSet ? `<span class="px-1.5 py-0.2 rounded bg-rose-500/20 border border-rose-500/40 text-rose-400 font-extrabold text-[9px] shrink-0">[F] FAILURE</span>` : ''}
                             </div>
                         </div>
                     `;
                 }).join('');
 
-                const cardFrameClasses = insideSupersetGroup
+                const setColumnHeaderHtml = `
+                    <div class="flex items-center gap-1.5 px-2 pt-0.5 text-[9px] font-mono font-extrabold uppercase tracking-wider text-slate-400 select-none">
+                        <span class="w-7 text-center shrink-0">SET</span>
+                        <span class="flex-1 px-2">KG</span>
+                        <span class="flex-1 px-2">REPS</span>
+                        ${userSettings.showRpe ? `<span class="w-14 px-1.5 text-center shrink-0">RPE</span>` : ''}
+                        <span class="w-10 text-center shrink-0">DONE</span>
+                        <span class="w-7 shrink-0"></span>
+                    </div>
+                `;
+
+                const cardFrameClass = insideSupersetGroup
                     ? (isExerciseAllDone
                         ? 'bg-slatepanel p-3.5 rounded-xl border-2 border-green-500'
                         : 'bg-slatepanel p-3.5')
@@ -3447,10 +3745,10 @@
                         <div data-swipe-swap-hint="true" style="opacity: 0;" class="pointer-events-none absolute inset-0 ${insideSupersetGroup ? 'rounded-xl' : 'rounded-2xl'} bg-sky-500/20 border border-sky-500/50 flex items-center justify-start px-5 text-xs font-extrabold text-sky-300 transition-opacity">
                             <span>⇄ Swap Lift</span>
                         </div>
-                        <div data-exercise-card="true" class="relative ${cardFrameClasses} ${isJustCompletedExercise ? 'animate-lift-complete-card' : ''} space-y-2.5">
+                        <div data-exercise-card="true" class="relative ${cardFrameClass} ${isJustCompletedExercise ? 'animate-lift-complete-card' : ''} space-y-2.5">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="flex items-start gap-2 min-w-0 flex-1">
-                                    <button type="button" onpointerdown="startExerciseDragImmediately(event, ${exIdx})" style="touch-action: none;" class="mt-0.5 px-2.5 py-2 rounded-lg bg-slatecard border border-slateborder text-slate-400 cursor-grab active:cursor-grabbing text-xs select-none shrink-0" title="Drag to reorder">☰</button>
+                                    <button type="button" data-drag-handle-idx="${exIdx}" onpointerdown="startExerciseDragImmediately(event, ${exIdx})" style="touch-action: none;" class="mt-0.5 px-2.5 py-2 rounded-lg bg-slatecard border border-slateborder text-slate-400 cursor-grab active:cursor-grabbing text-xs select-none shrink-0" title="Drag to reorder">☰</button>
                                     <div onclick="toggleExerciseCollapsed(${exIdx})" class="min-w-0 flex-1 cursor-pointer select-none">
                                         <div class="flex items-center gap-1.5 flex-wrap">
                                             <h3 class="text-sm sm:text-base font-extrabold text-white truncate">${escapeHtml(ex.name)}</h3>
@@ -3477,6 +3775,7 @@
                             </div>
 
                             <div data-exercise-body="true" class="${ex.collapsed ? 'hidden' : 'space-y-2 animate-sets-reveal'}">
+                                ${setColumnHeaderHtml}
                                 <div class="space-y-1.5">${setsHtml}</div>
                                 <div class="flex items-center justify-between gap-1.5 pt-1 flex-wrap">
                                     <div class="flex items-center gap-1.5">
@@ -3534,7 +3833,7 @@
             lastCheckedSetKey = null;
             lastAddedSetKey = null;
             lastCompletedExerciseIdx = null;
-            if (isFloorHudVisible) updateFloorFlatOverlayContent();
+            updateFloorFlatOverlayContent();
         }
 
         function unlinkSupersetGroup(groupId) {
@@ -3796,7 +4095,6 @@
         }
 
         function startEmptyFreestyleWorkout() {
-            requestFloorSensorPermissionOnGesture();
             activeWorkout = {
                 id: `sess_${Date.now()}`,
                 splitId: 'freestyle',
@@ -4164,7 +4462,6 @@
         }
 
         function startSelectedWorkout() {
-            requestFloorSensorPermissionOnGesture();
             const chosen = splitTemplates.find(s => s.id === selectedSetupSplitId) || splitTemplates[0];
             if (!chosen) {
                 startEmptyFreestyleWorkout();
@@ -4214,11 +4511,8 @@
                 const elapsedSec = Math.max(0, Math.floor((Date.now() - (activeWorkout.startedAt || Date.now())) / 1000));
                 const mins = Math.floor(elapsedSec / 60);
                 const secs = elapsedSec % 60;
-                const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
                 const badge = document.getElementById('active-duration-badge');
-                if (badge) badge.textContent = formatted;
-                const floorElapsed = document.getElementById('floor-hud-elapsed');
-                if (floorElapsed && isFloorHudVisible) floorElapsed.textContent = formatted;
+                if (badge) badge.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
             };
             updateClock();
             activeDurationInterval = setInterval(updateClock, 1000);
@@ -4228,309 +4522,6 @@
             if (activeDurationInterval) {
                 clearInterval(activeDurationInterval);
                 activeDurationInterval = null;
-            }
-        }
-
-        // =====================================================================
-        // GYM-FLOOR FLAT OVERLAY (ACCELEROMETER & ORIENTATION AUTO-HUD)
-        // =====================================================================
-        let floorSensorsBound = false;
-        let floorPermissionRequested = false;
-        let isPhoneFlatAndStill = false;
-        let floorStillnessTimer = null;
-        let isFloorHudVisible = false;
-        let lastAccelSample = null;
-        let pickupMotionStreak = 0;
-
-        function getFloorHudThresholds() {
-            const sens = Math.max(1, Math.min(5, Number(userSettings.floorHudSensitivity ?? 2)));
-            const table = {
-                1: { stillLinear: 0.45, pickupLinear: 4.5, pickupRot: 95, flatTol: 26, unflatTol: 48, streakNeeded: 3 },
-                2: { stillLinear: 0.45, pickupLinear: 3.4, pickupRot: 70, flatTol: 26, unflatTol: 42, streakNeeded: 3 },
-                3: { stillLinear: 0.42, pickupLinear: 2.5, pickupRot: 50, flatTol: 24, unflatTol: 36, streakNeeded: 2 },
-                4: { stillLinear: 0.38, pickupLinear: 1.7, pickupRot: 34, flatTol: 22, unflatTol: 30, streakNeeded: 2 },
-                5: { stillLinear: 0.35, pickupLinear: 1.0, pickupRot: 20, flatTol: 20, unflatTol: 25, streakNeeded: 1 }
-            };
-            return table[sens] || table[2];
-        }
-
-        function requestFloorSensorPermissionOnGesture() {
-            if (floorPermissionRequested) return;
-            floorPermissionRequested = true;
-            try {
-                if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-                    DeviceMotionEvent.requestPermission().catch(() => {});
-                }
-                if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-                    DeviceOrientationEvent.requestPermission().catch(() => {});
-                }
-            } catch (e) {}
-        }
-
-        function initFloorFlatSensors() {
-            if (floorSensorsBound) return;
-            floorSensorsBound = true;
-
-            let latestTiltFlat = null;
-
-            window.addEventListener('deviceorientation', (e) => {
-                if (e.beta === null || e.gamma === null) return;
-                const thresh = getFloorHudThresholds();
-                const absBeta = Math.abs(e.beta);
-                const absGamma = Math.abs(e.gamma);
-                const isFaceUpFlat = absBeta <= thresh.flatTol && absGamma <= thresh.flatTol;
-                const isFaceDownFlat = Math.abs(180 - absBeta) <= thresh.flatTol && absGamma <= thresh.flatTol;
-                const isTiltedAway = (absBeta > thresh.unflatTol && Math.abs(180 - absBeta) > thresh.unflatTol) || absGamma > thresh.unflatTol;
-
-                latestTiltFlat = isFaceUpFlat || isFaceDownFlat;
-                if (isTiltedAway) {
-                    if (floorStillnessTimer) {
-                        clearTimeout(floorStillnessTimer);
-                        floorStillnessTimer = null;
-                    }
-                    isPhoneFlatAndStill = false;
-                    pickupMotionStreak = 0;
-                    if (isFloorHudVisible) hideFloorFlatOverlay();
-                }
-            }, { passive: true });
-
-            window.addEventListener('devicemotion', (e) => {
-                if (!userSettings.floorHudEnabled || !activeWorkout || activeTab !== 'log') {
-                    if (floorStillnessTimer) {
-                        clearTimeout(floorStillnessTimer);
-                        floorStillnessTimer = null;
-                    }
-                    if (isFloorHudVisible) hideFloorFlatOverlay();
-                    return;
-                }
-
-                const modalBackdrop = document.getElementById('app-modal-backdrop');
-                const pickerOverlay = document.getElementById('fullscreen-exercise-picker');
-                if ((modalBackdrop && !modalBackdrop.classList.contains('hidden')) ||
-                    (pickerOverlay && !pickerOverlay.classList.contains('hidden'))) {
-                    if (isFloorHudVisible) hideFloorFlatOverlay();
-                    return;
-                }
-
-                const thresh = getFloorHudThresholds();
-                const accG = e.accelerationIncludingGravity;
-                const accLin = e.acceleration;
-                const rot = e.rotationRate;
-
-                let isFlatByGravity = latestTiltFlat;
-                if (accG && accG.x !== null && accG.y !== null && accG.z !== null) {
-                    const mag = Math.hypot(accG.x, accG.y, accG.z);
-                    if (mag > 4) {
-                        const horizRatio = Math.hypot(accG.x, accG.y) / mag;
-                        const activeSinLimit = Math.sin(((isFloorHudVisible ? thresh.unflatTol : thresh.flatTol) * Math.PI) / 180);
-                        isFlatByGravity = horizRatio <= activeSinLimit;
-                    }
-                }
-
-                let linearDelta = 0;
-                if (accLin && accLin.x !== null && accLin.y !== null && accLin.z !== null) {
-                    linearDelta = Math.hypot(accLin.x, accLin.y, accLin.z);
-                } else if (accG && accG.x !== null && accG.y !== null && accG.z !== null) {
-                    if (lastAccelSample) {
-                        linearDelta = Math.hypot(
-                            accG.x - lastAccelSample.x,
-                            accG.y - lastAccelSample.y,
-                            accG.z - lastAccelSample.z
-                        );
-                    }
-                    lastAccelSample = { x: accG.x, y: accG.y, z: accG.z };
-                }
-
-                let rotSpeed = 0;
-                if (rot && (rot.alpha !== null || rot.beta !== null || rot.gamma !== null)) {
-                    rotSpeed = Math.hypot(rot.alpha || 0, rot.beta || 0, rot.gamma || 0);
-                }
-
-                if (isFloorHudVisible) {
-                    const overLinear = linearDelta > thresh.pickupLinear;
-                    const overRot = rotSpeed > thresh.pickupRot;
-                    const notFlat = isFlatByGravity === false;
-
-                    if (notFlat) {
-                        pickupMotionStreak = 0;
-                        isPhoneFlatAndStill = false;
-                        hideFloorFlatOverlay();
-                        return;
-                    }
-
-                    if (overLinear || overRot) {
-                        pickupMotionStreak++;
-                        if (pickupMotionStreak >= thresh.streakNeeded) {
-                            pickupMotionStreak = 0;
-                            isPhoneFlatAndStill = false;
-                            hideFloorFlatOverlay();
-                        }
-                    } else {
-                        pickupMotionStreak = Math.max(0, pickupMotionStreak - 1);
-                    }
-                    return;
-                }
-
-                const isMovingPreLock = linearDelta > thresh.stillLinear || rotSpeed > 18;
-                if (!isFlatByGravity || isMovingPreLock) {
-                    if (floorStillnessTimer) {
-                        clearTimeout(floorStillnessTimer);
-                        floorStillnessTimer = null;
-                    }
-                    isPhoneFlatAndStill = false;
-                    return;
-                }
-
-                if (!isPhoneFlatAndStill && !floorStillnessTimer) {
-                    floorStillnessTimer = setTimeout(() => {
-                        floorStillnessTimer = null;
-                        if (userSettings.floorHudEnabled && activeWorkout && activeTab === 'log') {
-                            isPhoneFlatAndStill = true;
-                            pickupMotionStreak = 0;
-                            showFloorFlatOverlay();
-                        }
-                    }, 3000);
-                }
-            }, { passive: true });
-        }
-
-        function showFloorFlatOverlay() {
-            if (!userSettings.floorHudEnabled || !activeWorkout || isFloorHudVisible) return;
-            const overlay = document.getElementById('floor-flat-overlay');
-            if (!overlay) return;
-            closeGymKeypad();
-            updateFloorFlatOverlayContent();
-            overlay.classList.remove('hidden');
-            overlay.classList.add('animate-backdrop-enter');
-            isFloorHudVisible = true;
-        }
-
-        function hideFloorFlatOverlay() {
-            const overlay = document.getElementById('floor-flat-overlay');
-            if (overlay) overlay.classList.add('hidden');
-            isFloorHudVisible = false;
-        }
-
-        function dismissFloorFlatOverlay() {
-            if (floorStillnessTimer) {
-                clearTimeout(floorStillnessTimer);
-                floorStillnessTimer = null;
-            }
-            isPhoneFlatAndStill = false;
-            pickupMotionStreak = 0;
-            hideFloorFlatOverlay();
-        }
-
-        function updateFloorFlatOverlayContent() {
-            if (!activeWorkout) return;
-            const splitEl = document.getElementById('floor-hud-split');
-            const elapsedEl = document.getElementById('floor-hud-elapsed');
-            const badgeEl = document.getElementById('floor-hud-set-badge');
-            const exEl = document.getElementById('floor-hud-exercise');
-            const weightEl = document.getElementById('floor-hud-weight');
-            const repsEl = document.getElementById('floor-hud-reps');
-            const cueEl = document.getElementById('floor-hud-cue');
-            const restBox = document.getElementById('floor-hud-rest-box');
-            const restTimeEl = document.getElementById('floor-hud-rest-time');
-            const progTextEl = document.getElementById('floor-hud-progress-text');
-            const volTextEl = document.getElementById('floor-hud-volume-text');
-            const progBarEl = document.getElementById('floor-hud-progress-bar');
-
-            if (splitEl) splitEl.textContent = (activeWorkout.splitName || 'ACTIVE WORKOUT').toUpperCase();
-
-            const elapsedSec = Math.max(0, Math.floor((Date.now() - (activeWorkout.startedAt || Date.now())) / 1000));
-            const mins = Math.floor(elapsedSec / 60);
-            const secs = elapsedSec % 60;
-            if (elapsedEl) elapsedEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-
-            let totalSets = 0;
-            let doneSets = 0;
-            let totalVolume = 0;
-            let currentEx = null;
-            let currentSet = null;
-            let currentSetNumber = 1;
-            let currentExTotalSets = 0;
-            let allCompleted = false;
-
-            (activeWorkout.exercises || []).forEach(ex => {
-                (ex.sets || []).forEach((s, idx) => {
-                    totalSets++;
-                    const effW = getEffectiveSetLoad(ex.name, s.weight);
-                    const reps = Number(s.reps) || 0;
-                    if (s.done) {
-                        doneSets++;
-                        totalVolume += effW * reps;
-                    } else if (!currentEx) {
-                        currentEx = ex;
-                        currentSet = s;
-                        currentSetNumber = idx + 1;
-                        currentExTotalSets = ex.sets.length;
-                    }
-                });
-            });
-
-            if (!currentEx && (activeWorkout.exercises || []).length > 0) {
-                allCompleted = true;
-                currentEx = activeWorkout.exercises[activeWorkout.exercises.length - 1];
-                currentExTotalSets = currentEx.sets.length;
-                currentSetNumber = currentExTotalSets;
-                currentSet = currentEx.sets[currentExTotalSets - 1] || { weight: '—', reps: '—' };
-            }
-
-            if (currentEx) {
-                if (badgeEl) {
-                    badgeEl.textContent = allCompleted
-                        ? 'ALL SETS COMPLETED ✓'
-                        : `NEXT UP • SET ${currentSetNumber} OF ${currentExTotalSets}`;
-                }
-                if (exEl) exEl.textContent = currentEx.name.toUpperCase();
-                if (weightEl) {
-                    weightEl.textContent = currentSet && currentSet.weight !== '' && currentSet.weight !== undefined
-                        ? String(currentSet.weight)
-                        : '—';
-                }
-                if (repsEl) {
-                    repsEl.textContent = currentSet && currentSet.reps !== '' && currentSet.reps !== undefined
-                        ? String(currentSet.reps)
-                        : '—';
-                }
-
-                const last = findLastSessionForExercise(currentEx.name);
-                const modeLabel = getExerciseInputModeLabel(currentEx.name);
-                if (cueEl) {
-                    if (last) {
-                        const setsStr = last.exercise.sets.map(s => `${s.weight || 0}×${s.reps || 0}`).join(', ');
-                        cueEl.textContent = modeLabel
-                            ? `Last: ${setsStr} (${modeLabel})`
-                            : `Last (${formatDisplayDate(last.session.date)}): ${setsStr}`;
-                    } else {
-                        cueEl.textContent = modeLabel || 'First logged session for this lift';
-                    }
-                }
-            } else {
-                if (badgeEl) badgeEl.textContent = 'READY TO LIFT';
-                if (exEl) exEl.textContent = 'ADD AN EXERCISE';
-                if (weightEl) weightEl.textContent = '—';
-                if (repsEl) repsEl.textContent = '—';
-                if (cueEl) cueEl.textContent = 'Pick up phone to add movements';
-            }
-
-            if (restBox && restTimeEl) {
-                if (restTimerRemainingSec > 0) {
-                    const rm = Math.floor(restTimerRemainingSec / 60);
-                    const rs = restTimerRemainingSec % 60;
-                    restTimeEl.textContent = `${String(rm).padStart(2, '0')}:${String(rs).padStart(2, '0')}`;
-                    restBox.classList.remove('hidden');
-                } else {
-                    restBox.classList.add('hidden');
-                }
-            }
-
-            if (progTextEl) progTextEl.textContent = `${doneSets} / ${totalSets} SETS DONE`;
-            if (volTextEl) volTextEl.textContent = `${Math.round(totalVolume).toLocaleString()} KG VOLUME`;
-            if (progBarEl) {
-                const pct = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
-                progBarEl.style.width = `${pct}%`;
             }
         }
 
@@ -4760,7 +4751,7 @@
                                 const r = parseInt(s.reps, 10) || 0;
                                 exVol += effW * r;
                                 const tag = s.type === 'failure' ? '[F]' : '';
-                                return `${tag}${effW}×${r}`;
+                                return `${effW}×${r}${tag}`;
                             }).join(' ');
                             comboVol += exVol;
                             const subCode = `${itemNumber}${String.fromCharCode(65 + mIdx)}`;
@@ -4800,7 +4791,7 @@
                     const r = parseInt(s.reps, 10) || 0;
                     exVol += effW * r;
                     const tag = s.type === 'failure' ? '[F]' : '';
-                    return `${tag}${effW}×${r}`;
+                    return `${effW}×${r}${tag}`;
                 }).join(' ');
                 blocks.push({
                     isCombo: false,
@@ -5321,34 +5312,40 @@
             const exSelect = document.getElementById('analytics-exercise-select');
             if (exSelect) {
                 const prevSelected = exSelect.value;
-                const combinedNamesMap = new Map();
+                const seenNames = new Map();
+
                 exerciseLibrary.forEach(item => {
-                    if (exerciseMatchesMuscleFilter(item.name, analyticsMuscleFilter)) {
-                        combinedNamesMap.set(item.name.toLowerCase(), item.name);
+                    const m = inferExerciseMuscleGroup(item.name);
+                    if (analyticsMuscleFilter === 'ALL' || m.toLowerCase().includes(analyticsMuscleFilter.toLowerCase())) {
+                        seenNames.set(item.name.toLowerCase(), item.name);
                     }
                 });
+
                 sessions.forEach(sess => {
                     (sess.exercises || []).forEach(ex => {
-                        if (ex.name && exerciseMatchesMuscleFilter(ex.name, analyticsMuscleFilter, sess.splitName || '')) {
-                            if (!combinedNamesMap.has(ex.name.toLowerCase())) {
-                                combinedNamesMap.set(ex.name.toLowerCase(), ex.name);
-                            }
+                        const key = (ex.name || '').toLowerCase();
+                        if (!key || seenNames.has(key)) return;
+                        const m = inferExerciseMuscleGroup(ex.name, sess.splitName);
+                        if (analyticsMuscleFilter === 'ALL' || m.toLowerCase().includes(analyticsMuscleFilter.toLowerCase())) {
+                            seenNames.set(key, ex.name);
                         }
                     });
                 });
-                const availableExercises = Array.from(combinedNamesMap.values());
 
-                const allLabel = analyticsMuscleFilter === 'ALL'
-                    ? 'All Exercises (Total Volume)'
+                const matchingNames = Array.from(seenNames.values());
+                const allOptionLabel = analyticsMuscleFilter === 'ALL'
+                    ? 'All Exercises (Total Session Volume)'
                     : `All ${analyticsMuscleFilter} Exercises`;
+
                 exSelect.innerHTML = [
-                    `<option value="ALL_EXERCISES">${escapeHtml(allLabel)}</option>`,
-                    ...availableExercises.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`)
+                    `<option value="__ALL__">${escapeHtml(allOptionLabel)}</option>`,
+                    ...matchingNames.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`)
                 ].join('');
-                if (prevSelected && (prevSelected === 'ALL_EXERCISES' || availableExercises.some(n => n.toLowerCase() === prevSelected.toLowerCase()))) {
+
+                if (prevSelected && (prevSelected === '__ALL__' || matchingNames.includes(prevSelected))) {
                     exSelect.value = prevSelected;
                 } else {
-                    exSelect.value = 'ALL_EXERCISES';
+                    exSelect.value = '__ALL__';
                 }
             }
 
@@ -5379,13 +5376,9 @@
         }
 
         function renderAnalyticsChartAndBreakdown() {
-            const exName = document.getElementById('analytics-exercise-select')?.value || 'ALL_EXERCISES';
-            const isAllExercises = exName === 'ALL_EXERCISES';
-            const metricSelect = document.getElementById('analytics-metric-select');
-            if (isAllExercises && metricSelect && metricSelect.value !== 'volume') {
-                metricSelect.value = 'volume';
-            }
-            const metric = metricSelect?.value || 'volume';
+            const exName = document.getElementById('analytics-exercise-select')?.value || '__ALL__';
+            const metric = document.getElementById('analytics-metric-select')?.value || 'volume';
+            const isAllExercises = exName === '__ALL__';
 
             let cutoffIso = '';
             if (analyticsTimeframe !== 'ALL') {
@@ -5399,46 +5392,48 @@
             const chronological = [...sessions].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
             chronological.forEach(sess => {
                 if (cutoffIso && (sess.date || '') < cutoffIso) return;
-                const groupInfo = getSessionExerciseGroupInfo(sess.exercises || []);
 
                 if (isAllExercises) {
-                    const matchingExercises = (sess.exercises || []).filter(e => {
+                    const matchingExs = (sess.exercises || []).filter(e => {
                         if (!Array.isArray(e.sets) || e.sets.length === 0) return false;
-                        return exerciseMatchesMuscleFilter(e.name, analyticsMuscleFilter, sess.splitName || '');
+                        if (analyticsMuscleFilter === 'ALL') return true;
+                        const m = inferExerciseMuscleGroup(e.name, sess.splitName);
+                        return m.toLowerCase().includes(analyticsMuscleFilter.toLowerCase());
                     });
-                    if (matchingExercises.length === 0) return;
+                    if (matchingExs.length === 0) return;
 
                     let topW = 0;
                     let best1RM = 0;
                     let vol = 0;
-                    let totalSetsCount = 0;
+                    const liftSummaries = [];
 
-                    matchingExercises.forEach(ex => {
+                    matchingExs.forEach(ex => {
+                        let exVol = 0;
                         ex.sets.forEach(s => {
                             const effW = getEffectiveSetLoad(ex.name, s.weight);
                             const reps = Number(s.reps) || 0;
-                            vol += effW * reps;
-                            totalSetsCount++;
                             if (effW > topW) topW = effW;
                             const e1 = computeOneRepMax(effW, reps);
                             if (e1 > best1RM) best1RM = e1;
+                            const v = effW * reps;
+                            vol += v;
+                            exVol += v;
                         });
+                        liftSummaries.push(`${ex.name} (${Math.round(exVol).toLocaleString()}kg)`);
                     });
 
                     const value = metric === 'topWeight' ? topW : (metric === 'e1rm' ? best1RM : Math.round(vol));
-                    const liftNamesSummary = matchingExercises.map(e => e.name).join(', ');
                     points.push({
                         date: sess.date,
                         splitName: sess.splitName || 'Session',
-                        supersetTag: '',
-                        setsText: `${matchingExercises.length} lift${matchingExercises.length === 1 ? '' : 's'} (${totalSetsCount} sets): ${liftNamesSummary}`,
-                        best1RM,
-                        topW,
+                        supersetTag: `${matchingExs.length} lift${matchingExs.length === 1 ? '' : 's'}`,
+                        setsText: liftSummaries.join(' • '),
                         value
                     });
                     return;
                 }
 
+                const groupInfo = getSessionExerciseGroupInfo(sess.exercises || []);
                 const foundIdx = (sess.exercises || []).findIndex(e => e.name.toLowerCase() === exName.toLowerCase());
                 const found = foundIdx !== -1 ? sess.exercises[foundIdx] : null;
                 if (!found || !Array.isArray(found.sets) || found.sets.length === 0) return;
@@ -5446,14 +5441,13 @@
                 let topW = 0;
                 let best1RM = 0;
                 let vol = 0;
-
                 found.sets.forEach(s => {
                     const effW = getEffectiveSetLoad(exName, s.weight);
                     const reps = Number(s.reps) || 0;
-                    vol += effW * reps;
                     if (effW > topW) topW = effW;
                     const e1 = computeOneRepMax(effW, reps);
                     if (e1 > best1RM) best1RM = e1;
+                    vol += effW * reps;
                 });
 
                 const gInfo = groupInfo[foundIdx];
@@ -5462,66 +5456,100 @@
                     date: sess.date,
                     splitName: sess.splitName || 'Session',
                     supersetTag: gInfo && gInfo.isGrouped ? gInfo.typeLabel : '',
-                    setsText: found.sets.map(s => {
-                        const tag = s.type === 'failure' ? '[F]' : '';
-                        return `${tag}${s.weight || 0}×${s.reps || 0}`;
-                    }).join(', '),
-                    best1RM,
-                    topW,
+                    setsText: found.sets.map(s => `${s.weight || 0}×${s.reps || 0}${s.type === 'failure' ? '[F]' : ''}`).join(', '),
                     value
                 });
             });
+
+            const plateauBanner = document.getElementById('analytics-plateau-alert');
+            const plateauInfo = !isAllExercises && exName ? detectExercisePlateau(exName) : null;
+            if (plateauBanner) {
+                if (plateauInfo) {
+                    plateauBanner.classList.remove('hidden');
+                    plateauBanner.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold text-amber-300">⚠️ Plateau Alert • 3 Sessions Stalled</span>
+                            <span class="font-mono text-[10px] font-bold text-amber-200">Peak e1RM: ${plateauInfo.peak1RM} kg</span>
+                        </div>
+                        <p class="text-[11px] text-slate-200 leading-snug">
+                            Top strength on <strong class="text-white">${escapeHtml(exName)}</strong> hasn't increased over your last 3 workouts. Try a 1-week deload at <strong class="font-mono text-amber-300">${plateauInfo.deloadWeight} kg</strong> (90%) or switch rep ranges.
+                        </p>
+                    `;
+                } else {
+                    plateauBanner.classList.add('hidden');
+                }
+            }
+
+            const trophyWall = document.getElementById('analytics-pr-trophy-wall');
+            if (trophyWall) {
+                if (isAllExercises) {
+                    const scopeTitle = analyticsMuscleFilter === 'ALL' ? 'All Muscle Groups' : analyticsMuscleFilter;
+                    const totalScopeTonnage = points.reduce((acc, p) => acc + p.value, 0);
+                    trophyWall.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">🏆 ${escapeHtml(scopeTitle)} Summary</span>
+                            <span class="font-mono text-[10px] text-slate-400">${points.length} matching session${points.length === 1 ? '' : 's'}</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-center">
+                            <div class="p-2 rounded-lg bg-slatepanel border border-slateborder">
+                                <div class="text-[9px] font-bold uppercase text-slate-400">Cumulative Range Total</div>
+                                <div class="font-mono font-extrabold text-xs text-white mt-0.5">${totalScopeTonnage.toLocaleString()} kg</div>
+                            </div>
+                            <div class="p-2 rounded-lg bg-slatepanel border border-slateborder">
+                                <div class="text-[9px] font-bold uppercase text-slate-400">Avg Per Session</div>
+                                <div class="font-mono font-extrabold text-xs text-emerald-400 mt-0.5">${points.length > 0 ? Math.round(totalScopeTonnage / points.length).toLocaleString() : 0} kg</div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    const matrix = computeExerciseRepMaxMatrix(exName);
+                    const brackets = [1, 3, 5, 8, 10];
+                    trophyWall.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">🏆 PR Trophy Wall &amp; Rep-Max Matrix</span>
+                            <span class="font-mono text-[10px] text-slate-400">All-Time Bests</span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-center">
+                            <div class="p-2 rounded-lg bg-slatepanel border border-slateborder">
+                                <div class="text-[9px] font-bold uppercase text-slate-400">Heaviest Load</div>
+                                <div class="font-mono font-extrabold text-xs text-white mt-0.5">${matrix.bestWeight > 0 ? `${matrix.bestWeight} kg × ${matrix.bestWeightReps}` : '—'}</div>
+                            </div>
+                            <div class="p-2 rounded-lg bg-slatepanel border border-slateborder">
+                                <div class="text-[9px] font-bold uppercase text-slate-400">Peak Est. 1RM</div>
+                                <div class="font-mono font-extrabold text-xs text-emerald-400 mt-0.5">${matrix.bestE1rm > 0 ? `${matrix.bestE1rm} kg` : '—'}</div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-5 gap-1.5 pt-0.5 text-center">
+                            ${brackets.map(r => `
+                                <div class="p-1.5 rounded-lg bg-slatepanel border border-slateborder">
+                                    <div class="font-mono text-[9px] font-extrabold text-slate-400">${r}RM</div>
+                                    <div class="font-mono text-[11px] font-extrabold ${matrix.bestByReps[r] > 0 ? 'text-amber-300' : 'text-slate-500'} mt-0.5">
+                                        ${matrix.bestByReps[r] > 0 ? `${matrix.bestByReps[r]}kg` : '—'}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+            }
 
             const bestEl = document.getElementById('stat-best-val');
             const latestEl = document.getElementById('stat-latest-val');
             const deltaEl = document.getElementById('stat-delta-val');
             const countBadge = document.getElementById('analytics-session-count-badge');
-            const plateauBox = document.getElementById('analytics-plateau-alert-box');
-            const trophyWallEl = document.getElementById('analytics-pr-trophy-wall');
             const breakdownEl = document.getElementById('analytics-session-breakdown');
 
-            if (trophyWallEl) {
-                renderExercisePrTrophyWall(isAllExercises ? '' : exName, trophyWallEl);
-            }
-
             if (countBadge) countBadge.textContent = `${points.length} session${points.length === 1 ? '' : 's'}`;
-
-            if (plateauBox) {
-                if (!isAllExercises && points.length >= 3) {
-                    const last3 = points.slice(-3);
-                    const e1rmStalled = last3[2].best1RM <= last3[0].best1RM && last3[1].best1RM <= last3[0].best1RM;
-                    const topWStalled = last3[2].topW <= last3[0].topW && last3[1].topW <= last3[0].topW;
-                    if (e1rmStalled && topWStalled) {
-                        const meta = getExerciseMeta(exName);
-                        const deloadW = Math.max(0, Math.round((last3[2].topW * 0.9) / (meta.step || 2.5)) * (meta.step || 2.5));
-                        plateauBox.innerHTML = `
-                            <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-500/50 space-y-1">
-                                <div class="flex items-center justify-between gap-2">
-                                    <span class="font-mono text-[11px] font-extrabold text-amber-400">⚠ PLATEAU ALERT • 3 SESSIONS STALLED</span>
-                                    <span class="font-mono text-[10px] font-bold text-amber-300">e1RM ${last3[2].best1RM}kg</span>
-                                </div>
-                                <p class="text-[11px] text-slate-300 leading-snug">
-                                    Top load &amp; estimated 1RM haven't climbed over your last 3 sessions. Try a 1-week reset at <strong class="text-white font-mono">${deloadW} kg</strong> (90%), add +1 working set, or swap to a close variation.
-                                </p>
-                            </div>
-                        `;
-                    } else {
-                        plateauBox.innerHTML = '';
-                    }
-                } else {
-                    plateauBox.innerHTML = '';
-                }
-            }
 
             if (points.length === 0) {
                 if (bestEl) bestEl.textContent = '—';
                 if (latestEl) latestEl.textContent = '—';
                 if (deltaEl) deltaEl.textContent = '—';
                 if (breakdownEl) {
-                    const emptyTarget = isAllExercises
-                        ? (analyticsMuscleFilter === 'ALL' ? 'any exercise' : `${analyticsMuscleFilter} exercises`)
-                        : (exName || 'this exercise');
-                    breakdownEl.innerHTML = `<div class="p-4 rounded-xl bg-obsidian border border-slateborder text-xs text-slate-400 text-center">No logged sessions for ${escapeHtml(emptyTarget)} in this timeframe.</div>`;
+                    const emptyLabel = isAllExercises
+                        ? (analyticsMuscleFilter === 'ALL' ? 'any exercise' : analyticsMuscleFilter)
+                        : exName;
+                    breakdownEl.innerHTML = `<div class="p-4 rounded-xl bg-obsidian border border-slateborder text-xs text-slate-400 text-center">No logged sessions for ${escapeHtml(emptyLabel)} in this timeframe.</div>`;
                 }
             } else {
                 const bestVal = Math.max(...points.map(p => p.value));
@@ -5548,7 +5576,7 @@
                 }
             }
 
-            const sig = `${exName}|${metric}|${analyticsTimeframe}|${points.length}|${points[points.length - 1]?.value || 0}`;
+            const sig = `${analyticsMuscleFilter}|${exName}|${metric}|${analyticsTimeframe}|${points.length}|${points[points.length - 1]?.value || 0}`;
             if (sig !== analyticsLastChartSignature && points.length > 1) {
                 analyticsLastChartSignature = sig;
                 if (analyticsChartAnimRaf) cancelAnimationFrame(analyticsChartAnimRaf);
@@ -5590,6 +5618,10 @@
             const accentRgbRaw = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim() || '59 130 246';
             const accentRgbComma = accentRgbRaw.split(/\s+/).join(', ');
             const isLight = document.documentElement.classList.contains('light-theme');
+            const metric = document.getElementById('analytics-metric-select')?.value || 'volume';
+            const yAxisTitle = metric === 'topWeight'
+                ? 'TOP LOAD (KG)'
+                : (metric === 'e1rm' ? 'EST. 1RM (KG)' : 'VOLUME (KG)');
 
             if (points.length === 0) {
                 ctx.fillStyle = isLight ? '#64748b' : '#94a3b8';
@@ -5606,45 +5638,6 @@
             const padB = 34;
             const plotW = w - padL - padR;
             const plotH = h - padT - padB;
-
-            const metric = document.getElementById('analytics-metric-select')?.value || 'volume';
-            const yAxisTitle = metric === 'topWeight'
-                ? 'TOP LOAD (KG)'
-                : (metric === 'e1rm' ? 'EST. 1RM (KG)' : 'VOLUME (KG)');
-
-            // Y-Axis Title (Rotated vertical label on left)
-            ctx.save();
-            ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
-            ctx.font = '800 9px "JetBrains Mono", monospace';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.translate(12, padT + plotH / 2);
-            ctx.rotate(-Math.PI / 2);
-            ctx.fillText(yAxisTitle, 0, 0);
-            ctx.restore();
-
-            // X-Axis Title & Date Range Markers
-            ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
-            ctx.font = '800 9px "JetBrains Mono", monospace';
-            ctx.textAlign = 'center';
-            ctx.fillText('SESSION DATE', padL + plotW / 2, h - 7);
-
-            if (points.length > 0) {
-                const fmtShort = (iso) => {
-                    const parts = String(iso || '').split('-');
-                    if (parts.length !== 3) return '';
-                    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-                    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-                };
-                ctx.font = '600 9px "JetBrains Mono", monospace';
-                ctx.fillStyle = isLight ? '#64748b' : '#71717a';
-                ctx.textAlign = 'left';
-                ctx.fillText(fmtShort(points[0].date), padL, padT + plotH + 12);
-                if (points.length > 1) {
-                    ctx.textAlign = 'right';
-                    ctx.fillText(fmtShort(points[points.length - 1].date), w - padR, padT + plotH + 12);
-                }
-            }
 
             const values = points.map(p => p.value);
             const minV = Math.min(...values);
@@ -5668,6 +5661,40 @@
                 ctx.lineTo(w - padR, y);
                 ctx.stroke();
                 ctx.fillText(String(labelVal), padL - 6, y + 3);
+            }
+
+            ctx.save();
+            ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
+            ctx.font = '700 9px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.translate(12, padT + plotH / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText(yAxisTitle, 0, 0);
+            ctx.restore();
+
+            ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
+            ctx.font = '700 9px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('SESSION DATE', padL + plotW / 2, h - 6);
+
+            if (points.length >= 1) {
+                ctx.font = '600 8.5px "JetBrains Mono", monospace';
+                ctx.fillStyle = isLight ? '#64748b' : '#71717a';
+                const formatShortAxisDate = (iso) => {
+                    const p = String(iso || '').split('-');
+                    if (p.length !== 3) return iso;
+                    const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+                    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+                };
+                if (points.length === 1) {
+                    ctx.textAlign = 'center';
+                    ctx.fillText(formatShortAxisDate(points[0].date), padL + plotW / 2, padT + plotH + 13);
+                } else {
+                    ctx.textAlign = 'left';
+                    ctx.fillText(formatShortAxisDate(points[0].date), padL, padT + plotH + 13);
+                    ctx.textAlign = 'right';
+                    ctx.fillText(formatShortAxisDate(points[points.length - 1].date), w - padR, padT + plotH + 13);
+                }
             }
 
             analyticsRenderedCoords = points.map((p, idx) => {
@@ -5753,109 +5780,6 @@
             };
         }
 
-        function renderExercisePrTrophyWall(exName, containerEl) {
-            if (!containerEl) return;
-            if (!exName) {
-                containerEl.innerHTML = '';
-                return;
-            }
-
-            let allTimeBestW = 0;
-            let allTimeBestWReps = 0;
-            let allTimeBestWDate = '';
-            let allTimeBest1RM = 0;
-            let allTimeBest1RMDate = '';
-
-            const repTargets = [1, 3, 5, 8, 10];
-            const repMaxMap = {};
-            repTargets.forEach(rt => {
-                repMaxMap[rt] = { weight: 0, actualReps: 0, date: '' };
-            });
-
-            sessions.forEach(sess => {
-                const found = (sess.exercises || []).find(e => e.name.toLowerCase() === exName.toLowerCase());
-                if (!found || !Array.isArray(found.sets)) return;
-
-                found.sets.forEach(s => {
-                    const effW = getEffectiveSetLoad(exName, s.weight);
-                    const reps = parseInt(s.reps, 10) || 0;
-                    if (effW <= 0 || reps <= 0) return;
-
-                    if (effW > allTimeBestW || (effW === allTimeBestW && reps > allTimeBestWReps)) {
-                        allTimeBestW = effW;
-                        allTimeBestWReps = reps;
-                        allTimeBestWDate = sess.date || '';
-                    }
-
-                    const e1 = computeOneRepMax(effW, reps);
-                    if (e1 > allTimeBest1RM) {
-                        allTimeBest1RM = e1;
-                        allTimeBest1RMDate = sess.date || '';
-                    }
-
-                    repTargets.forEach(rt => {
-                        if (reps >= rt) {
-                            const curr = repMaxMap[rt];
-                            if (effW > curr.weight || (effW === curr.weight && reps > curr.actualReps)) {
-                                repMaxMap[rt] = { weight: effW, actualReps: reps, date: sess.date || '' };
-                            }
-                        }
-                    });
-                });
-            });
-
-            if (allTimeBestW <= 0) {
-                containerEl.innerHTML = '';
-                return;
-            }
-
-            const repCellsHtml = repTargets.map(rt => {
-                const entry = repMaxMap[rt];
-                const hasVal = entry && entry.weight > 0;
-                return `
-                    <div class="p-2 rounded-xl bg-obsidian/80 border border-slateborder text-center">
-                        <div class="text-[10px] font-mono font-extrabold text-slate-400">${rt}RM</div>
-                        <div class="font-mono font-extrabold text-xs ${hasVal ? 'text-white' : 'text-slate-600'} mt-0.5">
-                            ${hasVal ? `${entry.weight}kg` : '—'}
-                        </div>
-                        <div class="font-mono text-[9px] text-slate-500 mt-0.5 truncate">
-                            ${hasVal ? `×${entry.actualReps}` : 'No set'}
-                        </div>
-                    </div>
-                `;
-            }).join('');
-
-            containerEl.innerHTML = `
-                <div class="p-3 rounded-2xl bg-slatecard/60 border border-slateborder space-y-2.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">🏆 PR Trophy Wall &amp; Rep-Max Matrix</span>
-                        <span class="font-mono text-[10px] text-slate-400">All-Time</span>
-                    </div>
-                    <div class="grid grid-cols-2 gap-2">
-                        <div class="p-2.5 rounded-xl bg-obsidian border border-amber-500/40 flex items-center justify-between gap-2">
-                            <div class="min-w-0">
-                                <div class="text-[10px] font-bold uppercase text-slate-400">Heaviest Load</div>
-                                <div class="font-mono font-extrabold text-sm text-amber-400 mt-0.5">${allTimeBestW} kg × ${allTimeBestWReps}</div>
-                                <div class="font-mono text-[9px] text-slate-500 mt-0.5">${escapeHtml(formatDisplayDate(allTimeBestWDate))}</div>
-                            </div>
-                            <span class="text-base shrink-0">🏋️</span>
-                        </div>
-                        <div class="p-2.5 rounded-xl bg-obsidian border border-emerald-500/40 flex items-center justify-between gap-2">
-                            <div class="min-w-0">
-                                <div class="text-[10px] font-bold uppercase text-slate-400">Peak Est. 1RM</div>
-                                <div class="font-mono font-extrabold text-sm text-emerald-400 mt-0.5">${allTimeBest1RM} kg</div>
-                                <div class="font-mono text-[9px] text-slate-500 mt-0.5">${escapeHtml(formatDisplayDate(allTimeBest1RMDate))}</div>
-                            </div>
-                            <span class="text-base shrink-0">⚡</span>
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-5 gap-1.5">
-                        ${repCellsHtml}
-                    </div>
-                </div>
-            `;
-        }
-
         function renderWeeklyMuscleVolume() {
             const container = document.getElementById('weekly-muscle-volume-container');
             const badge = document.getElementById('weekly-volume-total-badge');
@@ -5870,7 +5794,7 @@
             sessions.forEach(sess => {
                 if ((sess.date || '') < cutoffIso) return;
                 (sess.exercises || []).forEach(ex => {
-                    const muscle = getExerciseMeta(ex.name).muscle || 'General';
+                    const muscle = inferExerciseMuscleGroup(ex.name, sess.splitName) || 'General';
                     const sCount = (ex.sets || []).length;
                     counts[muscle] = (counts[muscle] || 0) + sCount;
                     totalSets += sCount;
@@ -5990,7 +5914,7 @@
                 if (historySelectedDate && sess.date !== historySelectedDate) return false;
                 if (historyMuscleFilter !== 'ALL') {
                     const hasMuscle = (sess.exercises || []).some(ex =>
-                        (getExerciseMeta(ex.name).muscle || '').toLowerCase() === historyMuscleFilter.toLowerCase()
+                        inferExerciseMuscleGroup(ex.name, sess.splitName).toLowerCase().includes(historyMuscleFilter.toLowerCase())
                     );
                     if (!hasMuscle) return false;
                 }
@@ -6031,11 +5955,13 @@
                         const effW = getEffectiveSetLoad(ex.name, s.weight);
                         const reps = Number(s.reps) || 0;
                         exVol += effW * reps;
+                        const isFailure = s.type === 'failure';
+                        const setBadge = isFailure ? 'F' : `S${sIdx + 1}`;
                         const rpePart = s.rpe !== '' && s.rpe !== undefined && s.rpe !== null ? ` @${escapeHtml(String(s.rpe))}` : '';
-                        const tagBadge = s.type === 'failure'
-                            ? '<span class="text-rose-400 font-extrabold">F</span>'
-                            : `<span class="text-slate-400">S${sIdx + 1}</span>`;
-                        return `<span class="px-2 py-0.5 rounded-md bg-slatepanel border border-slateborder/80 font-mono text-[10px] font-semibold text-slate-200">${tagBadge}: ${effW}kg × ${reps}${rpePart}</span>`;
+                        const chipTone = isFailure
+                            ? 'bg-rose-500/15 border-rose-500/40 text-rose-200'
+                            : 'bg-slatepanel border-slateborder/80 text-slate-200';
+                        return `<span class="px-2 py-0.5 rounded-md border font-mono text-[10px] font-semibold ${chipTone}"><span class="text-slate-400">${setBadge}:</span> ${effW}kg × ${reps}${rpePart}</span>`;
                     }).join('');
 
                     return `
@@ -6786,9 +6712,6 @@
         function applyUserSettingsToUI() {
             applyThemeAndPalette();
             document.body.classList.toggle('compact-ui', Boolean(userSettings.compactMode));
-            if (!userSettings.floorHudEnabled && isFloorHudVisible) {
-                hideFloorFlatOverlay();
-            }
             renderSettingsUI();
         }
 
@@ -6820,6 +6743,13 @@
             userSettings[key] = value;
             saveSettingsToStorage();
             applyUserSettingsToUI();
+        }
+
+        function updateFloorHudSensitivitySetting(val) {
+            const num = Math.max(1, Math.min(5, parseInt(val, 10) || 2));
+            userSettings.floorHudSensitivity = num;
+            saveSettingsToStorage();
+            renderSettingsUI();
         }
 
         function renderSettingsUI() {
@@ -6857,15 +6787,22 @@
             setChecked('setting-pr-toasts', userSettings.prToasts);
             setChecked('setting-wake-lock', userSettings.wakeLock);
             setChecked('setting-compact-mode', userSettings.compactMode);
-            setChecked('setting-floor-hud', userSettings.floorHudEnabled !== false);
 
-            const sensVal = Math.max(1, Math.min(5, Number(userSettings.floorHudSensitivity ?? 2)));
-            setVal('setting-floor-hud-sens', sensVal);
-            const sensNames = { 1: 'Very Low', 2: 'Low', 3: 'Medium', 4: 'High', 5: 'Very High' };
+            const hudOn = userSettings.floorHudEnabled !== false;
+            const sensLevel = Math.max(1, Math.min(5, Number(userSettings.floorHudSensitivity) || 2));
+            const sensDescriptions = {
+                1: '1 / 5 (Ultra Low)',
+                2: '2 / 5 (Low)',
+                3: '3 / 5 (Balanced)',
+                4: '4 / 5 (Responsive)',
+                5: '5 / 5 (Instant)'
+            };
+            setChecked('setting-floor-hud', hudOn);
+            setVal('setting-floor-hud-sens', sensLevel);
             const sensLabel = document.getElementById('setting-floor-hud-sens-label');
-            if (sensLabel) sensLabel.textContent = `${sensNames[sensVal]} (${sensVal}/5)`;
-            const sensWrap = document.getElementById('setting-floor-hud-sensitivity-wrap');
-            if (sensWrap) sensWrap.classList.toggle('opacity-45', userSettings.floorHudEnabled === false);
+            if (sensLabel) sensLabel.textContent = sensDescriptions[sensLevel] || '2 / 5 (Low)';
+            const sensWrap = document.getElementById('setting-floor-hud-sens-wrap');
+            if (sensWrap) sensWrap.classList.toggle('opacity-45', !hudOn);
         }
 
         function exportDataAsJSON() {
@@ -6887,11 +6824,11 @@
         }
 
         function exportDataAsCSV() {
-            const rows = [['Date', 'Split', 'Exercise', 'Set', 'Weight_kg', 'Reps', 'RPE']];
+            const rows = [['Date', 'Split', 'Exercise', 'Set', 'Weight_kg', 'Reps', 'RPE', 'Set_Type']];
             sessions.forEach(s => {
                 (s.exercises || []).forEach(ex => {
                     (ex.sets || []).forEach((st, idx) => {
-                        rows.push([s.date, `"${(s.splitName || '').replace(/"/g, '""')}"`, `"${ex.name.replace(/"/g, '""')}"`, idx + 1, st.weight || 0, st.reps || 0, st.rpe || '']);
+                        rows.push([s.date, `"${(s.splitName || '').replace(/"/g, '""')}"`, `"${ex.name.replace(/"/g, '""')}"`, idx + 1, st.weight || 0, st.reps || 0, st.rpe || '', st.type || 'normal']);
                     });
                 });
             });
