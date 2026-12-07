@@ -1173,7 +1173,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.7</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.8</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -2419,10 +2419,41 @@
         // =====================================================================
         // ACTIVE WORKOUT SET & EXERCISE ACTIONS
         // =====================================================================
+        function inferExerciseMuscleGroup(exName, fallbackSplitName = '') {
+            const found = exerciseLibrary.find(e => e.name.toLowerCase() === (exName || '').toLowerCase());
+            if (found && found.muscle && found.muscle.toLowerCase() !== 'general') {
+                return found.muscle;
+            }
+            const n = (exName || '').toLowerCase();
+            if (/(row|pulldown|pull-down|pull up|pull-up|chin up|chin-up|lat|deadlift|rack pull|shrug|back|rear delt|face pull)/.test(n)) return 'Back';
+            if (/(bench|chest|fly|pec|dip|push up|push-up)/.test(n)) return 'Chest';
+            if (/(squat|leg|lunge|calf|calves|rdl|hamstring|quad|glute|hip thrust)/.test(n)) return 'Legs';
+            if (/(shoulder|overhead|ohp|military|lateral|front raise|arnold|upright row)/.test(n)) return 'Shoulders';
+            if (/(bicep|curl|hammer|preacher)/.test(n)) return 'Biceps';
+            if (/(tricep|pushdown|skullcrusher|skull crusher|kickback|close grip|close-grip)/.test(n)) return 'Triceps';
+
+            const sp = (fallbackSplitName || '').toLowerCase();
+            if (sp.includes('back')) return 'Back';
+            if (sp.includes('chest')) return 'Chest';
+            if (sp.includes('leg')) return 'Legs';
+            if (sp.includes('shoulder')) return 'Shoulders';
+            if (sp.includes('bicep') || sp.includes('bis')) return 'Biceps';
+            if (sp.includes('tricep') || sp.includes('tris')) return 'Triceps';
+
+            return (found && found.muscle) ? found.muscle : 'General';
+        }
+
+        function exerciseMatchesMuscleFilter(exName, filterMuscle, fallbackSplitName = '') {
+            if (!filterMuscle || filterMuscle === 'ALL') return true;
+            const resolved = inferExerciseMuscleGroup(exName, fallbackSplitName).toLowerCase();
+            const target = filterMuscle.toLowerCase();
+            return resolved === target || resolved.includes(target);
+        }
+
         function getExerciseMeta(name) {
             return exerciseLibrary.find(e => e.name.toLowerCase() === (name || '').toLowerCase()) || {
                 name,
-                muscle: 'General',
+                muscle: inferExerciseMuscleGroup(name),
                 targetRange: '3×8-12',
                 step: userSettings.defaultWeightStep || 2.5,
                 hasMachineWeight: false,
@@ -5246,17 +5277,31 @@
             const exSelect = document.getElementById('analytics-exercise-select');
             if (exSelect) {
                 const prevSelected = exSelect.value;
-                const filteredLib = exerciseLibrary.filter(item =>
-                    analyticsMuscleFilter === 'ALL' || (item.muscle || '').toLowerCase() === analyticsMuscleFilter.toLowerCase()
-                );
+                const combinedNamesMap = new Map();
+                exerciseLibrary.forEach(item => {
+                    if (exerciseMatchesMuscleFilter(item.name, analyticsMuscleFilter)) {
+                        combinedNamesMap.set(item.name.toLowerCase(), item.name);
+                    }
+                });
+                sessions.forEach(sess => {
+                    (sess.exercises || []).forEach(ex => {
+                        if (ex.name && exerciseMatchesMuscleFilter(ex.name, analyticsMuscleFilter, sess.splitName || '')) {
+                            if (!combinedNamesMap.has(ex.name.toLowerCase())) {
+                                combinedNamesMap.set(ex.name.toLowerCase(), ex.name);
+                            }
+                        }
+                    });
+                });
+                const availableExercises = Array.from(combinedNamesMap.values());
+
                 const allLabel = analyticsMuscleFilter === 'ALL'
                     ? 'All Exercises (Total Volume)'
                     : `All ${analyticsMuscleFilter} Exercises`;
                 exSelect.innerHTML = [
                     `<option value="ALL_EXERCISES">${escapeHtml(allLabel)}</option>`,
-                    ...filteredLib.map(item => `<option value="${escapeHtml(item.name)}">${escapeHtml(item.name)}</option>`)
+                    ...availableExercises.map(name => `<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`)
                 ].join('');
-                if (prevSelected && (prevSelected === 'ALL_EXERCISES' || filteredLib.some(i => i.name === prevSelected))) {
+                if (prevSelected && (prevSelected === 'ALL_EXERCISES' || availableExercises.some(n => n.toLowerCase() === prevSelected.toLowerCase()))) {
                     exSelect.value = prevSelected;
                 } else {
                     exSelect.value = 'ALL_EXERCISES';
@@ -5315,9 +5360,7 @@
                 if (isAllExercises) {
                     const matchingExercises = (sess.exercises || []).filter(e => {
                         if (!Array.isArray(e.sets) || e.sets.length === 0) return false;
-                        if (analyticsMuscleFilter === 'ALL') return true;
-                        const muscle = getExerciseMeta(e.name).muscle || '';
-                        return muscle.toLowerCase() === analyticsMuscleFilter.toLowerCase();
+                        return exerciseMatchesMuscleFilter(e.name, analyticsMuscleFilter, sess.splitName || '');
                     });
                     if (matchingExercises.length === 0) return;
 
