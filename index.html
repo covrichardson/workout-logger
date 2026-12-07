@@ -1173,7 +1173,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.6</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.7</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -5513,12 +5513,51 @@
                 return;
             }
 
-            const padL = 44;
+            const padL = 56;
             const padR = 16;
             const padT = 18;
-            const padB = 26;
+            const padB = 34;
             const plotW = w - padL - padR;
             const plotH = h - padT - padB;
+
+            const metric = document.getElementById('analytics-metric-select')?.value || 'volume';
+            const yAxisTitle = metric === 'topWeight'
+                ? 'TOP LOAD (KG)'
+                : (metric === 'e1rm' ? 'EST. 1RM (KG)' : 'VOLUME (KG)');
+
+            // Y-Axis Title (Rotated vertical label on left)
+            ctx.save();
+            ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
+            ctx.font = '800 9px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.translate(12, padT + plotH / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText(yAxisTitle, 0, 0);
+            ctx.restore();
+
+            // X-Axis Title & Date Range Markers
+            ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
+            ctx.font = '800 9px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('SESSION DATE', padL + plotW / 2, h - 7);
+
+            if (points.length > 0) {
+                const fmtShort = (iso) => {
+                    const parts = String(iso || '').split('-');
+                    if (parts.length !== 3) return '';
+                    const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+                    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+                };
+                ctx.font = '600 9px "JetBrains Mono", monospace';
+                ctx.fillStyle = isLight ? '#64748b' : '#71717a';
+                ctx.textAlign = 'left';
+                ctx.fillText(fmtShort(points[0].date), padL, padT + plotH + 12);
+                if (points.length > 1) {
+                    ctx.textAlign = 'right';
+                    ctx.fillText(fmtShort(points[points.length - 1].date), w - padR, padT + plotH + 12);
+                }
+            }
 
             const values = points.map(p => p.value);
             const minV = Math.min(...values);
