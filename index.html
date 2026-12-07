@@ -1115,6 +1115,29 @@
                     </div>
                     <input type="checkbox" id="setting-compact-mode" onchange="updateSetting('compactMode', this.checked)" class="w-5 h-5 accent-emerald-500 rounded">
                 </label>
+
+                <!-- Floor HUD Overlay Toggle & Sensitivity Slider -->
+                <div class="p-3 rounded-xl bg-slatecard/60 border border-slateborder space-y-3">
+                    <label class="flex items-center justify-between gap-3 cursor-pointer">
+                        <div>
+                            <div class="text-xs font-extrabold text-white">Gym-Floor HUD Overlay</div>
+                            <div class="text-[11px] text-slate-400">Show high-contrast lift display when phone rests flat for 3s</div>
+                        </div>
+                        <input type="checkbox" id="setting-floor-hud" onchange="updateSetting('floorHudEnabled', this.checked)" class="w-5 h-5 accent-emerald-500 rounded">
+                    </label>
+                    <div id="setting-floor-hud-sensitivity-wrap" class="space-y-1.5 pt-2 border-t border-slateborder/60">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="font-bold text-slate-300">Pickup Exit Sensitivity</span>
+                            <span id="setting-floor-hud-sensitivity-label" class="font-mono font-extrabold text-emerald-400">Low (Heavy Drop Proof)</span>
+                        </div>
+                        <input type="range" id="setting-floor-hud-sensitivity" min="1" max="5" step="1" value="2" oninput="updateSetting('floorHudSensitivity', parseInt(this.value, 10))" class="w-full accent-emerald-500 cursor-pointer">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-400">
+                            <span>1 • Least Sensitive</span>
+                            <span>3 • Balanced</span>
+                            <span>5 • Most Sensitive</span>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- Data Backup & Restore -->
@@ -1358,7 +1381,9 @@
             showRpe: false,
             prToasts: true,
             wakeLock: true,
-            compactMode: false
+            compactMode: false,
+            floorHudEnabled: true,
+            floorHudSensitivity: 2
         };
 
         const DEFAULT_EXERCISE_LIBRARY = [
@@ -1492,8 +1517,24 @@
         let floorStillSinceMs = null;
         let floorOverlayVisible = false;
         let floorManualDismissCooldownUntil = 0;
+        let floorPickupStreakMs = 0;
+        let floorLastMotionEventMs = 0;
+
+        function getFloorHudSensitivityConfig() {
+            const level = Math.max(1, Math.min(5, Number(userSettings.floorHudSensitivity ?? 2)));
+            // Level 1 = Least sensitive (requires deliberate pickup/tilt), Level 5 = Most sensitive
+            const presets = {
+                1: { minZ: 6.2, maxLateral: 7.4, tiltDeg: 45, linThresh: 6.5, deltaThresh: 5.5, rotThresh: 150, holdMs: 320, label: '1 • Very Low (Drop-Proof)' },
+                2: { minZ: 6.8, maxLateral: 6.8, tiltDeg: 40, linThresh: 4.8, deltaThresh: 4.2, rotThresh: 115, holdMs: 240, label: '2 • Low (Gym Floor Safe)' },
+                3: { minZ: 7.4, maxLateral: 6.0, tiltDeg: 35, linThresh: 3.4, deltaThresh: 3.0, rotThresh: 85,  holdMs: 160, label: '3 • Balanced' },
+                4: { minZ: 8.0, maxLateral: 5.0, tiltDeg: 28, linThresh: 2.2, deltaThresh: 2.0, rotThresh: 55,  holdMs: 90,  label: '4 • Responsive' },
+                5: { minZ: 8.5, maxLateral: 4.2, tiltDeg: 22, linThresh: 1.2, deltaThresh: 1.2, rotThresh: 30,  holdMs: 0,   label: '5 • High Sensitivity' }
+            };
+            return presets[level] || presets[2];
+        }
 
         function requestFloorMotionPermissionIfNeeded() {
+            if (userSettings.floorHudEnabled === false) return;
             try {
                 if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
                     DeviceMotionEvent.requestPermission().catch(() => {});
@@ -1515,10 +1556,11 @@
             }, { passive: true });
 
             window.addEventListener('devicemotion', (e) => {
-                if (!activeWorkout || activeTab !== 'log') {
+                if (!activeWorkout || activeTab !== 'log' || userSettings.floorHudEnabled === false) {
                     if (floorOverlayVisible) hideFloorFlatOverlay();
                     floorStillSinceMs = null;
                     floorLastAccSample = null;
+                    floorPickupStreakMs = 0;
                     return;
                 }
 
@@ -1526,19 +1568,22 @@
                 const linAcc = e.acceleration;
                 const rot = e.rotationRate;
                 const now = performance.now();
+                const dt = floorLastMotionEventMs > 0 ? Math.min(250, now - floorLastMotionEventMs) : 50;
+                floorLastMotionEventMs = now;
 
+                const sens = getFloorHudSensitivityConfig();
                 let isFlat = false;
                 let deltaMag = 0;
+                let linMag = 0;
+                let rotMag = 0;
 
                 if (accG && typeof accG.x === 'number' && typeof accG.y === 'number' && typeof accG.z === 'number') {
                     const x = accG.x;
                     const y = accG.y;
                     const z = accG.z;
                     const lateralTilt = Math.hypot(x, y);
-                    // Generous ~28 deg tolerance so gym mats, camera bumps & cases still register flat
-                    // Slightly wider tolerance once overlay is active so minor floor shifts don't exit
-                    const minZ = floorOverlayVisible ? 7.6 : 8.2;
-                    const maxLateral = floorOverlayVisible ? 5.6 : 4.6;
+                    const minZ = floorOverlayVisible ? sens.minZ : 8.2;
+                    const maxLateral = floorOverlayVisible ? sens.maxLateral : 4.6;
                     isFlat = Math.abs(z) >= minZ && lateralTilt <= maxLateral;
 
                     if (floorLastAccSample) {
@@ -1550,30 +1595,42 @@
                     }
                     floorLastAccSample = { x, y, z };
                 } else if (floorLatestBeta !== null && floorLatestGamma !== null) {
-                    const tiltTolerance = floorOverlayVisible ? 35 : 28;
+                    const tiltTolerance = floorOverlayVisible ? sens.tiltDeg : 28;
                     const betaFlat = Math.abs(floorLatestBeta) <= tiltTolerance || Math.abs(Math.abs(floorLatestBeta) - 180) <= tiltTolerance;
                     const gammaFlat = Math.abs(floorLatestGamma) <= tiltTolerance;
                     isFlat = betaFlat && gammaFlat;
                 }
 
                 if (linAcc && typeof linAcc.x === 'number' && typeof linAcc.y === 'number' && typeof linAcc.z === 'number') {
-                    const linMag = Math.hypot(linAcc.x, linAcc.y, linAcc.z);
-                    deltaMag = Math.max(deltaMag, linMag);
+                    linMag = Math.hypot(linAcc.x, linAcc.y, linAcc.z);
                 }
 
                 if (rot && typeof rot.alpha === 'number' && typeof rot.beta === 'number' && typeof rot.gamma === 'number') {
-                    const rotMag = Math.hypot(rot.alpha, rot.beta, rot.gamma);
-                    const rotThreshold = floorOverlayVisible ? 55 : 18;
-                    if (rotMag > rotThreshold) deltaMag = Math.max(deltaMag, 3.2);
+                    rotMag = Math.hypot(rot.alpha, rot.beta, rot.gamma);
                 }
 
-                const movementThreshold = floorOverlayVisible ? 2.6 : 0.65;
+                if (floorOverlayVisible) {
+                    // Require sustained motion or genuine tilt/pickup rather than a single floor thud/knock
+                    const isTiltedAway = !isFlat;
+                    const isSustainedMove = deltaMag > sens.deltaThresh || linMag > sens.linThresh || rotMag > sens.rotThresh;
 
-                if (!isFlat || deltaMag > movementThreshold) {
-                    floorStillSinceMs = null;
-                    if (floorOverlayVisible) {
-                        hideFloorFlatOverlay();
+                    if (isTiltedAway || isSustainedMove) {
+                        floorPickupStreakMs += dt;
+                        if (isTiltedAway || floorPickupStreakMs >= sens.holdMs) {
+                            floorStillSinceMs = null;
+                            floorPickupStreakMs = 0;
+                            hideFloorFlatOverlay();
+                        }
+                    } else {
+                        floorPickupStreakMs = Math.max(0, floorPickupStreakMs - dt * 1.5);
                     }
+                    return;
+                }
+
+                // Entry detection (waiting 3s while laid flat & still)
+                const entryMoved = !isFlat || deltaMag > 0.75 || linMag > 0.85 || rotMag > 22;
+                if (entryMoved) {
+                    floorStillSinceMs = null;
                     return;
                 }
 
@@ -1583,14 +1640,15 @@
 
                 if (floorStillSinceMs === null) {
                     floorStillSinceMs = now;
-                } else if (!floorOverlayVisible && (now - floorStillSinceMs) >= 3000) {
+                } else if ((now - floorStillSinceMs) >= 3000) {
+                    floorPickupStreakMs = 0;
                     showFloorFlatOverlay();
                 }
             }, { passive: true });
         }
 
         function showFloorFlatOverlay() {
-            if (!activeWorkout || floorOverlayVisible) return;
+            if (!activeWorkout || floorOverlayVisible || userSettings.floorHudEnabled === false) return;
             floorOverlayVisible = true;
             const overlay = document.getElementById('floor-flat-overlay');
             if (overlay) {
@@ -1602,6 +1660,7 @@
         function hideFloorFlatOverlay() {
             floorOverlayVisible = false;
             floorStillSinceMs = null;
+            floorPickupStreakMs = 0;
             const overlay = document.getElementById('floor-flat-overlay');
             if (overlay) {
                 overlay.classList.add('hidden');
@@ -6323,6 +6382,9 @@
 
         function updateSetting(key, value) {
             userSettings[key] = value;
+            if (key === 'floorHudEnabled' && !value && floorOverlayVisible) {
+                hideFloorFlatOverlay();
+            }
             saveSettingsToStorage();
             applyUserSettingsToUI();
         }
@@ -6362,6 +6424,15 @@
             setChecked('setting-pr-toasts', userSettings.prToasts);
             setChecked('setting-wake-lock', userSettings.wakeLock);
             setChecked('setting-compact-mode', userSettings.compactMode);
+
+            const hudEnabled = userSettings.floorHudEnabled !== false;
+            setChecked('setting-floor-hud', hudEnabled);
+            const sensLevel = Math.max(1, Math.min(5, Number(userSettings.floorHudSensitivity ?? 2)));
+            setVal('setting-floor-hud-sensitivity', sensLevel);
+            const sensLabel = document.getElementById('setting-floor-hud-sensitivity-label');
+            if (sensLabel) sensLabel.textContent = getFloorHudSensitivityConfig().label;
+            const sensWrap = document.getElementById('setting-floor-hud-sensitivity-wrap');
+            if (sensWrap) sensWrap.classList.toggle('opacity-50', !hudEnabled);
         }
 
         function exportDataAsJSON() {
