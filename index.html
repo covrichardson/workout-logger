@@ -1173,7 +1173,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.8</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.9</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -1971,10 +1971,8 @@
             e.stopPropagation();
             closeGymKeypad();
 
-            const handleEl = e.currentTarget;
-            if (handleEl && typeof handleEl.setPointerCapture === 'function' && e.pointerId !== undefined) {
-                try { handleEl.setPointerCapture(e.pointerId); } catch (err) {}
-            }
+            const pointerId = e.pointerId;
+            const startY = e.clientY;
 
             const container = document.getElementById('active-exercises-container');
             if (!container) return;
@@ -1989,7 +1987,19 @@
             const draggedWrapper = wrappers[fromIdx];
             if (!draggedWrapper || !rects[fromIdx]) return;
 
-            const startY = e.clientY;
+            const newHandleEl = draggedWrapper.querySelector('button[onpointerdown*="startExerciseDragImmediately"]');
+            if (newHandleEl && typeof newHandleEl.setPointerCapture === 'function' && pointerId !== undefined) {
+                try { newHandleEl.setPointerCapture(pointerId); } catch (err) {}
+            }
+
+            // Compensate for the vertical jump when expanded exercises above collapse so the card stays glued under your finger
+            const collapsedCardTop = rects[fromIdx].top;
+            const collapsedCardBottom = rects[fromIdx].bottom;
+            let collapseCompensationY = 0;
+            if (startY > collapsedCardBottom) {
+                collapseCompensationY = startY - (collapsedCardTop + rects[fromIdx].height / 2);
+            }
+
             let currentTargetIdx = fromIdx;
 
             supersetContainers.forEach(sc => {
@@ -2007,6 +2017,9 @@
             draggedWrapper.style.zIndex = '50';
             draggedWrapper.style.position = 'relative';
             draggedWrapper.style.transition = 'none';
+            if (collapseCompensationY !== 0) {
+                draggedWrapper.style.transform = `translateY(${collapseCompensationY}px) scale(1.02)`;
+            }
             applyActiveDragCardStyling(draggedCardEl);
 
             const triggerSlotCrossVibrate = () => {
@@ -2017,7 +2030,7 @@
 
             const onPointerMove = (moveEvt) => {
                 if (moveEvt.cancelable) moveEvt.preventDefault();
-                const dy = moveEvt.clientY - startY;
+                const dy = (moveEvt.clientY - startY) + collapseCompensationY;
                 draggedWrapper.style.transform = `translateY(${dy}px) scale(1.02)`;
 
                 const draggedCenterY = rects[fromIdx].top + rects[fromIdx].height / 2 + dy;
