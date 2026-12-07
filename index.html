@@ -1199,7 +1199,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.15</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.16</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -1506,6 +1506,7 @@
         let historyCalendarCursor = new Date();
         let historySelectedDate = null;
         let historyMuscleFilter = 'ALL';
+        let historyExpandedSessionIds = new Set();
         let libraryMuscleFilter = 'ALL';
         let lastCheckedSetKey = null;
         let lastAddedSetKey = null;
@@ -5987,6 +5988,16 @@
             renderHistoryView();
         }
 
+        function toggleHistorySessionExercises(sessionId) {
+            if (historyExpandedSessionIds.has(sessionId)) {
+                historyExpandedSessionIds.delete(sessionId);
+            } else {
+                historyExpandedSessionIds.add(sessionId);
+            }
+            triggerHaptic(10);
+            renderHistoryView();
+        }
+
         function renderHistoryView() {
             const monthLabel = document.getElementById('history-calendar-month-label');
             const calGrid = document.getElementById('history-calendar-grid');
@@ -6089,6 +6100,7 @@
                 });
 
                 const exList = sess.exercises || [];
+                const isExpanded = historyExpandedSessionIds.has(sess.id);
                 const groupInfo = getSessionExerciseGroupInfo(exList);
                 const exerciseBlocksHtml = [];
 
@@ -6155,10 +6167,13 @@
                 const hasNotes = Boolean((sess.notes || '').trim());
 
                 return `
-                    <div onclick="openHistorySessionReceipt('${escapeJsString(sess.id)}')" class="p-3.5 rounded-2xl bg-slatepanel hover:bg-slatecard/80 border border-slateborder border-l-4 border-l-emerald-500 cursor-pointer space-y-2.5 shadow-sm transition">
+                    <div onclick="toggleHistorySessionExercises('${escapeJsString(sess.id)}')" class="p-3.5 rounded-2xl bg-slatepanel hover:bg-slatecard/80 border border-slateborder border-l-4 border-l-emerald-500 cursor-pointer space-y-2.5 shadow-sm transition">
                         <div class="flex items-start justify-between gap-2">
                             <div class="min-w-0">
-                                <div class="text-sm font-extrabold text-white truncate">${escapeHtml(sess.splitName || 'Workout Session')}</div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-sm font-extrabold text-white truncate">${escapeHtml(sess.splitName || 'Workout Session')}</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-slatecard border border-slateborder font-mono text-[10px] font-bold text-slate-300 shrink-0">${exList.length} lift${exList.length === 1 ? '' : 's'} ${isExpanded ? '▲' : '▼'}</span>
+                                </div>
                                 <div class="text-[11px] font-mono text-slate-400 mt-0.5">${escapeHtml(formatDisplayDate(sess.date))} • ${setsCount} sets • ${Math.round(vol).toLocaleString()} kg</div>
                             </div>
                             <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
@@ -6167,7 +6182,7 @@
                                 <button type="button" onclick="deleteHistorySession('${escapeJsString(sess.id)}')" class="px-2.5 py-1 rounded-lg bg-slatecard hover:bg-rose-500/20 border border-slateborder text-[11px] font-extrabold text-slate-400 hover:text-rose-300">Delete</button>
                             </div>
                         </div>
-                        <div class="space-y-2">${exerciseBlocksHtml.join('')}</div>
+                        ${isExpanded ? `<div class="space-y-2 animate-sets-reveal">${exerciseBlocksHtml.join('')}</div>` : ''}
                         ${hasNotes ? `<div class="px-2.5 py-1.5 rounded-xl bg-slatecard/70 border border-slateborder/80 text-[11px] text-slate-300"><span class="font-bold text-slate-400">Note:</span> ${escapeHtml(sess.notes)}</div>` : ''}
                     </div>
                 `;
