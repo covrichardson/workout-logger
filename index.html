@@ -853,9 +853,9 @@
                     <div>
                         <label for="analytics-metric-select" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Metric</label>
                         <select id="analytics-metric-select" onchange="onAnalyticsMetricChange()" class="w-full h-11 px-3 rounded-xl bg-obsidian border border-slateborder text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="volume" selected>Session Volume (kg)</option>
                             <option value="e1rm">Estimated 1RM (kg)</option>
                             <option value="topWeight">Top Set Weight (kg)</option>
-                            <option value="volume">Session Volume (kg)</option>
                         </select>
                     </div>
                 </div>
@@ -1173,7 +1173,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.5</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.6</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -5249,11 +5249,17 @@
                 const filteredLib = exerciseLibrary.filter(item =>
                     analyticsMuscleFilter === 'ALL' || (item.muscle || '').toLowerCase() === analyticsMuscleFilter.toLowerCase()
                 );
-                exSelect.innerHTML = filteredLib.map(item =>
-                    `<option value="${escapeHtml(item.name)}">${escapeHtml(item.name)}</option>`
-                ).join('');
-                if (prevSelected && filteredLib.some(i => i.name === prevSelected)) {
+                const allLabel = analyticsMuscleFilter === 'ALL'
+                    ? 'All Exercises (Total Volume)'
+                    : `All ${analyticsMuscleFilter} Exercises`;
+                exSelect.innerHTML = [
+                    `<option value="ALL_EXERCISES">${escapeHtml(allLabel)}</option>`,
+                    ...filteredLib.map(item => `<option value="${escapeHtml(item.name)}">${escapeHtml(item.name)}</option>`)
+                ].join('');
+                if (prevSelected && (prevSelected === 'ALL_EXERCISES' || filteredLib.some(i => i.name === prevSelected))) {
                     exSelect.value = prevSelected;
+                } else {
+                    exSelect.value = 'ALL_EXERCISES';
                 }
             }
 
@@ -5284,8 +5290,13 @@
         }
 
         function renderAnalyticsChartAndBreakdown() {
-            const exName = document.getElementById('analytics-exercise-select')?.value || '';
-            const metric = document.getElementById('analytics-metric-select')?.value || 'e1rm';
+            const exName = document.getElementById('analytics-exercise-select')?.value || 'ALL_EXERCISES';
+            const isAllExercises = exName === 'ALL_EXERCISES';
+            const metricSelect = document.getElementById('analytics-metric-select');
+            if (isAllExercises && metricSelect && metricSelect.value !== 'volume') {
+                metricSelect.value = 'volume';
+            }
+            const metric = metricSelect?.value || 'volume';
 
             let cutoffIso = '';
             if (analyticsTimeframe !== 'ALL') {
@@ -5300,6 +5311,47 @@
             chronological.forEach(sess => {
                 if (cutoffIso && (sess.date || '') < cutoffIso) return;
                 const groupInfo = getSessionExerciseGroupInfo(sess.exercises || []);
+
+                if (isAllExercises) {
+                    const matchingExercises = (sess.exercises || []).filter(e => {
+                        if (!Array.isArray(e.sets) || e.sets.length === 0) return false;
+                        if (analyticsMuscleFilter === 'ALL') return true;
+                        const muscle = getExerciseMeta(e.name).muscle || '';
+                        return muscle.toLowerCase() === analyticsMuscleFilter.toLowerCase();
+                    });
+                    if (matchingExercises.length === 0) return;
+
+                    let topW = 0;
+                    let best1RM = 0;
+                    let vol = 0;
+                    let totalSetsCount = 0;
+
+                    matchingExercises.forEach(ex => {
+                        ex.sets.forEach(s => {
+                            const effW = getEffectiveSetLoad(ex.name, s.weight);
+                            const reps = Number(s.reps) || 0;
+                            vol += effW * reps;
+                            totalSetsCount++;
+                            if (effW > topW) topW = effW;
+                            const e1 = computeOneRepMax(effW, reps);
+                            if (e1 > best1RM) best1RM = e1;
+                        });
+                    });
+
+                    const value = metric === 'topWeight' ? topW : (metric === 'e1rm' ? best1RM : Math.round(vol));
+                    const liftNamesSummary = matchingExercises.map(e => e.name).join(', ');
+                    points.push({
+                        date: sess.date,
+                        splitName: sess.splitName || 'Session',
+                        supersetTag: '',
+                        setsText: `${matchingExercises.length} lift${matchingExercises.length === 1 ? '' : 's'} (${totalSetsCount} sets): ${liftNamesSummary}`,
+                        best1RM,
+                        topW,
+                        value
+                    });
+                    return;
+                }
+
                 const foundIdx = (sess.exercises || []).findIndex(e => e.name.toLowerCase() === exName.toLowerCase());
                 const found = foundIdx !== -1 ? sess.exercises[foundIdx] : null;
                 if (!found || !Array.isArray(found.sets) || found.sets.length === 0) return;
@@ -5342,13 +5394,13 @@
             const breakdownEl = document.getElementById('analytics-session-breakdown');
 
             if (trophyWallEl) {
-                renderExercisePrTrophyWall(exName, trophyWallEl);
+                renderExercisePrTrophyWall(isAllExercises ? '' : exName, trophyWallEl);
             }
 
             if (countBadge) countBadge.textContent = `${points.length} session${points.length === 1 ? '' : 's'}`;
 
             if (plateauBox) {
-                if (points.length >= 3) {
+                if (!isAllExercises && points.length >= 3) {
                     const last3 = points.slice(-3);
                     const e1rmStalled = last3[2].best1RM <= last3[0].best1RM && last3[1].best1RM <= last3[0].best1RM;
                     const topWStalled = last3[2].topW <= last3[0].topW && last3[1].topW <= last3[0].topW;
@@ -5379,7 +5431,10 @@
                 if (latestEl) latestEl.textContent = '—';
                 if (deltaEl) deltaEl.textContent = '—';
                 if (breakdownEl) {
-                    breakdownEl.innerHTML = `<div class="p-4 rounded-xl bg-obsidian border border-slateborder text-xs text-slate-400 text-center">No logged sessions for ${escapeHtml(exName || 'this exercise')} in this timeframe.</div>`;
+                    const emptyTarget = isAllExercises
+                        ? (analyticsMuscleFilter === 'ALL' ? 'any exercise' : `${analyticsMuscleFilter} exercises`)
+                        : (exName || 'this exercise');
+                    breakdownEl.innerHTML = `<div class="p-4 rounded-xl bg-obsidian border border-slateborder text-xs text-slate-400 text-center">No logged sessions for ${escapeHtml(emptyTarget)} in this timeframe.</div>`;
                 }
             } else {
                 const bestVal = Math.max(...points.map(p => p.value));
