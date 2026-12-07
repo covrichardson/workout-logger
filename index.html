@@ -746,9 +746,15 @@
                             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sets Done</div>
                             <div id="kpi-sets-done" class="font-mono font-extrabold text-sm text-white mt-0.5">0 / 0</div>
                         </div>
-                        <div class="bg-obsidian/80 border border-slateborder rounded-xl p-2 text-center">
+                        <div id="kpi-volume-box" class="bg-obsidian/80 border border-slateborder rounded-xl p-2 text-center relative overflow-hidden">
                             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Volume (kg)</div>
                             <div id="kpi-volume" class="font-mono font-extrabold text-sm text-emerald-400 mt-0.5">0 kg</div>
+                            <div id="kpi-volume-ghost-wrap" class="hidden mt-1 space-y-0.5">
+                                <div id="kpi-volume-ghost-label" class="font-mono text-[9px] font-bold text-slate-400 truncate">Target: 0 kg</div>
+                                <div class="w-full h-1 rounded-full bg-slatepanel overflow-hidden">
+                                    <div id="kpi-volume-ghost-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%;"></div>
+                                </div>
+                            </div>
                         </div>
                         <div class="bg-obsidian/80 border border-slateborder rounded-xl p-2 text-center">
                             <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Session PRs</div>
@@ -881,6 +887,10 @@
                     <div class="w-full h-60 relative">
                         <canvas id="progression-canvas" class="w-full h-full block cursor-pointer touch-pan-y"></canvas>
                     </div>
+                </div>
+
+                <!-- PR Trophy Wall & Rep-Max Matrix -->
+                <div id="analytics-pr-trophy-wall" class="space-y-2 pt-1">
                 </div>
 
                 <!-- Session-by-Session Breakdown Table -->
@@ -1163,7 +1173,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.1</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.2</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -3208,6 +3218,10 @@
 
             const kpiSets = document.getElementById('kpi-sets-done');
             const kpiVol = document.getElementById('kpi-volume');
+            const kpiVolBox = document.getElementById('kpi-volume-box');
+            const kpiGhostWrap = document.getElementById('kpi-volume-ghost-wrap');
+            const kpiGhostLabel = document.getElementById('kpi-volume-ghost-label');
+            const kpiGhostBar = document.getElementById('kpi-volume-ghost-bar');
             const kpiPrs = document.getElementById('kpi-prs');
             const progressFill = document.getElementById('active-session-progress-fill');
 
@@ -3215,19 +3229,64 @@
             const roundedTargetVol = Math.round(totalVolume);
             if (kpiVol) {
                 animateTonnageRollUp(kpiVol, lastRenderedKpiVolume, roundedTargetVol);
-                const volBox = kpiVol.parentElement;
-                if (volBox && roundedTargetVol !== lastRenderedKpiVolume) {
+                if (kpiVolBox && roundedTargetVol !== lastRenderedKpiVolume) {
                     const prevMilestone = Math.floor(lastRenderedKpiVolume / 5000);
                     const newMilestone = Math.floor(roundedTargetVol / 5000);
-                    volBox.classList.remove('animate-milestone-pulse', 'animate-volume-tick');
-                    void volBox.offsetWidth;
+                    kpiVolBox.classList.remove('animate-milestone-pulse', 'animate-volume-tick');
+                    void kpiVolBox.offsetWidth;
                     if (newMilestone > prevMilestone && roundedTargetVol > 0) {
-                        volBox.classList.add('animate-milestone-pulse');
+                        kpiVolBox.classList.add('animate-milestone-pulse');
                     } else {
-                        volBox.classList.add('animate-volume-tick');
+                        kpiVolBox.classList.add('animate-volume-tick');
                     }
                 }
             }
+
+            // Target Tonnage to Beat Ghost Bar (compared to previous session of the same split)
+            if (kpiGhostWrap && kpiGhostLabel && kpiGhostBar && kpiVolBox && kpiVol) {
+                const prevSplitSess = [...sessions]
+                    .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+                    .find(s =>
+                        (activeWorkout.splitId && activeWorkout.splitId !== 'freestyle' && s.splitId === activeWorkout.splitId) ||
+                        ((s.splitName || '').toLowerCase() === (activeWorkout.splitName || '').toLowerCase() && (s.splitName || '').toLowerCase() !== 'freestyle session')
+                    );
+
+                let prevSplitTonnage = 0;
+                if (prevSplitSess) {
+                    (prevSplitSess.exercises || []).forEach(ex => {
+                        (ex.sets || []).forEach(st => {
+                            prevSplitTonnage += getEffectiveSetLoad(ex.name, st.weight) * (Number(st.reps) || 0);
+                        });
+                    });
+                }
+                prevSplitTonnage = Math.round(prevSplitTonnage);
+
+                if (prevSplitTonnage > 0) {
+                    kpiGhostWrap.classList.remove('hidden');
+                    const pct = Math.min(100, Math.round((roundedTargetVol / prevSplitTonnage) * 100));
+                    const beaten = roundedTargetVol >= prevSplitTonnage;
+                    kpiGhostBar.style.width = `${pct}%`;
+
+                    if (beaten) {
+                        kpiGhostLabel.textContent = `★ BEAT ${prevSplitTonnage.toLocaleString()}kg`;
+                        kpiGhostLabel.className = 'font-mono text-[9px] font-extrabold text-amber-400 truncate';
+                        kpiGhostBar.className = 'h-full bg-amber-400 transition-all duration-300';
+                        kpiVol.className = 'font-mono font-extrabold text-sm text-amber-400 mt-0.5';
+                        kpiVolBox.classList.add('border-amber-500/60');
+                    } else {
+                        kpiGhostLabel.textContent = `/ ${prevSplitTonnage.toLocaleString()} kg (${pct}%)`;
+                        kpiGhostLabel.className = 'font-mono text-[9px] font-bold text-slate-400 truncate';
+                        kpiGhostBar.className = 'h-full bg-emerald-500 transition-all duration-300';
+                        kpiVol.className = 'font-mono font-extrabold text-sm text-emerald-400 mt-0.5';
+                        kpiVolBox.classList.remove('border-amber-500/60');
+                    }
+                } else {
+                    kpiGhostWrap.classList.add('hidden');
+                    kpiVol.className = 'font-mono font-extrabold text-sm text-emerald-400 mt-0.5';
+                    kpiVolBox.classList.remove('border-amber-500/60');
+                }
+            }
+
             lastRenderedKpiVolume = roundedTargetVol;
             lastRenderedKpiDoneSets = doneSets;
 
@@ -5308,7 +5367,12 @@
             const deltaEl = document.getElementById('stat-delta-val');
             const countBadge = document.getElementById('analytics-session-count-badge');
             const plateauBox = document.getElementById('analytics-plateau-alert-box');
+            const trophyWallEl = document.getElementById('analytics-pr-trophy-wall');
             const breakdownEl = document.getElementById('analytics-session-breakdown');
+
+            if (trophyWallEl) {
+                renderExercisePrTrophyWall(exName, trophyWallEl);
+            }
 
             if (countBadge) countBadge.textContent = `${points.length} session${points.length === 1 ? '' : 's'}`;
 
@@ -5535,6 +5599,110 @@
                     drawProgressionCanvasChart(points, 1);
                 }
             };
+        }
+
+        function renderExercisePrTrophyWall(exName, containerEl) {
+            if (!containerEl) return;
+            if (!exName) {
+                containerEl.innerHTML = '';
+                return;
+            }
+
+            let allTimeBestW = 0;
+            let allTimeBestWReps = 0;
+            let allTimeBestWDate = '';
+            let allTimeBest1RM = 0;
+            let allTimeBest1RMDate = '';
+
+            const repTargets = [1, 3, 5, 8, 10];
+            const repMaxMap = {};
+            repTargets.forEach(rt => {
+                repMaxMap[rt] = { weight: 0, actualReps: 0, date: '' };
+            });
+
+            sessions.forEach(sess => {
+                const found = (sess.exercises || []).find(e => e.name.toLowerCase() === exName.toLowerCase());
+                if (!found || !Array.isArray(found.sets)) return;
+
+                found.sets.forEach(s => {
+                    if ((s.type || 'normal') === 'warmup') return;
+                    const effW = getEffectiveSetLoad(exName, s.weight);
+                    const reps = parseInt(s.reps, 10) || 0;
+                    if (effW <= 0 || reps <= 0) return;
+
+                    if (effW > allTimeBestW || (effW === allTimeBestW && reps > allTimeBestWReps)) {
+                        allTimeBestW = effW;
+                        allTimeBestWReps = reps;
+                        allTimeBestWDate = sess.date || '';
+                    }
+
+                    const e1 = computeOneRepMax(effW, reps);
+                    if (e1 > allTimeBest1RM) {
+                        allTimeBest1RM = e1;
+                        allTimeBest1RMDate = sess.date || '';
+                    }
+
+                    repTargets.forEach(rt => {
+                        if (reps >= rt) {
+                            const curr = repMaxMap[rt];
+                            if (effW > curr.weight || (effW === curr.weight && reps > curr.actualReps)) {
+                                repMaxMap[rt] = { weight: effW, actualReps: reps, date: sess.date || '' };
+                            }
+                        }
+                    });
+                });
+            });
+
+            if (allTimeBestW <= 0) {
+                containerEl.innerHTML = '';
+                return;
+            }
+
+            const repCellsHtml = repTargets.map(rt => {
+                const entry = repMaxMap[rt];
+                const hasVal = entry && entry.weight > 0;
+                return `
+                    <div class="p-2 rounded-xl bg-obsidian/80 border border-slateborder text-center">
+                        <div class="text-[10px] font-mono font-extrabold text-slate-400">${rt}RM</div>
+                        <div class="font-mono font-extrabold text-xs ${hasVal ? 'text-white' : 'text-slate-600'} mt-0.5">
+                            ${hasVal ? `${entry.weight}kg` : '—'}
+                        </div>
+                        <div class="font-mono text-[9px] text-slate-500 mt-0.5 truncate">
+                            ${hasVal ? `×${entry.actualReps}` : 'No set'}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            containerEl.innerHTML = `
+                <div class="p-3 rounded-2xl bg-slatecard/60 border border-slateborder space-y-2.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">🏆 PR Trophy Wall &amp; Rep-Max Matrix</span>
+                        <span class="font-mono text-[10px] text-slate-400">All-Time</span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="p-2.5 rounded-xl bg-obsidian border border-amber-500/40 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="text-[10px] font-bold uppercase text-slate-400">Heaviest Load</div>
+                                <div class="font-mono font-extrabold text-sm text-amber-400 mt-0.5">${allTimeBestW} kg × ${allTimeBestWReps}</div>
+                                <div class="font-mono text-[9px] text-slate-500 mt-0.5">${escapeHtml(formatDisplayDate(allTimeBestWDate))}</div>
+                            </div>
+                            <span class="text-base shrink-0">🏋️</span>
+                        </div>
+                        <div class="p-2.5 rounded-xl bg-obsidian border border-emerald-500/40 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="text-[10px] font-bold uppercase text-slate-400">Peak Est. 1RM</div>
+                                <div class="font-mono font-extrabold text-sm text-emerald-400 mt-0.5">${allTimeBest1RM} kg</div>
+                                <div class="font-mono text-[9px] text-slate-500 mt-0.5">${escapeHtml(formatDisplayDate(allTimeBest1RMDate))}</div>
+                            </div>
+                            <span class="text-base shrink-0">⚡</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-5 gap-1.5">
+                        ${repCellsHtml}
+                    </div>
+                </div>
+            `;
         }
 
         function renderWeeklyMuscleVolume() {
