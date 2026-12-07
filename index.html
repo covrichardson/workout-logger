@@ -889,6 +889,7 @@
                         <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Session Breakdown</div>
                         <span id="analytics-session-count-badge" class="text-[10px] font-mono text-slate-400">0 sessions</span>
                     </div>
+                    <div id="analytics-plateau-alert-box"></div>
                     <div id="analytics-session-breakdown" class="space-y-1.5">
                     </div>
                 </div>
@@ -1116,25 +1117,23 @@
                     <input type="checkbox" id="setting-compact-mode" onchange="updateSetting('compactMode', this.checked)" class="w-5 h-5 accent-emerald-500 rounded">
                 </label>
 
-                <!-- Floor HUD Overlay Toggle & Sensitivity Slider -->
-                <div class="p-3 rounded-xl bg-slatecard/60 border border-slateborder space-y-3">
+                <div class="p-3 rounded-xl bg-slatecard/60 border border-slateborder space-y-2.5">
                     <label class="flex items-center justify-between gap-3 cursor-pointer">
                         <div>
                             <div class="text-xs font-extrabold text-white">Gym-Floor HUD Overlay</div>
-                            <div class="text-[11px] text-slate-400">Show high-contrast lift display when phone rests flat for 3s</div>
+                            <div class="text-[11px] text-slate-400">Auto-show high-contrast lift display when laid flat for 3s</div>
                         </div>
                         <input type="checkbox" id="setting-floor-hud" onchange="updateSetting('floorHudEnabled', this.checked)" class="w-5 h-5 accent-emerald-500 rounded">
                     </label>
-                    <div id="setting-floor-hud-sensitivity-wrap" class="space-y-1.5 pt-2 border-t border-slateborder/60">
-                        <div class="flex items-center justify-between text-xs">
+                    <div id="setting-floor-hud-sensitivity-wrap" class="pt-2 border-t border-slateborder/70 space-y-1.5">
+                        <div class="flex items-center justify-between text-[11px]">
                             <span class="font-bold text-slate-300">Pickup Exit Sensitivity</span>
-                            <span id="setting-floor-hud-sensitivity-label" class="font-mono font-extrabold text-emerald-400">Low (Heavy Drop Proof)</span>
+                            <span id="setting-floor-hud-sens-label" class="font-mono font-extrabold text-emerald-400">Low (2/5)</span>
                         </div>
-                        <input type="range" id="setting-floor-hud-sensitivity" min="1" max="5" step="1" value="2" oninput="updateSetting('floorHudSensitivity', parseInt(this.value, 10))" class="w-full accent-emerald-500 cursor-pointer">
-                        <div class="flex justify-between text-[10px] font-mono text-slate-400">
-                            <span>1 • Least Sensitive</span>
-                            <span>3 • Balanced</span>
-                            <span>5 • Most Sensitive</span>
+                        <input type="range" id="setting-floor-hud-sens" min="1" max="5" step="1" value="2" oninput="updateSetting('floorHudSensitivity', parseInt(this.value, 10))" class="w-full accent-emerald-500 cursor-pointer">
+                        <div class="flex justify-between text-[9px] font-mono text-slate-500">
+                            <span>1 • Ignore Heavy Drops</span>
+                            <span>5 • Easy Pickup</span>
                         </div>
                     </div>
                 </div>
@@ -1164,7 +1163,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.0</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.1</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -1192,6 +1191,66 @@
             </button>
         </div>
     </nav>
+
+    <!-- Solid Floor HUD Overlay (Auto-shows when laid flat & still for 3s during active workout) -->
+    <div id="floor-flat-overlay" onclick="dismissFloorFlatOverlay()" class="fixed inset-0 z-[70] hidden bg-obsidian text-white flex flex-col justify-between p-6 sm:p-8 select-none">
+        <!-- Top Status Bar -->
+        <div class="flex items-center justify-between gap-3 border-b border-slateborder pb-4">
+            <div class="flex items-center gap-2.5">
+                <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span id="floor-hud-split" class="font-mono text-xs sm:text-sm font-extrabold uppercase tracking-widest text-emerald-400">CHEST & TRIS</span>
+            </div>
+            <span id="floor-hud-elapsed" class="font-mono text-base sm:text-lg font-extrabold text-slate-300">00:00</span>
+        </div>
+
+        <!-- Center High-Contrast Lift Readout -->
+        <div class="my-auto py-4 space-y-6 text-center">
+            <div id="floor-hud-set-badge" class="inline-block px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/40 font-mono text-xs sm:text-sm font-extrabold uppercase tracking-wider text-emerald-400">
+                NEXT UP • SET 1 OF 3
+            </div>
+
+            <h2 id="floor-hud-exercise" class="slambo-wordmark text-3xl sm:text-5xl text-white leading-tight tracking-wide px-2">
+                FLAT BARBELL BENCH PRESS
+            </h2>
+
+            <!-- Huge Weight & Reps Boxes -->
+            <div class="grid grid-cols-2 gap-4 max-w-md mx-auto pt-2">
+                <div class="rounded-3xl bg-slatepanel border-2 border-slateborder p-5 flex flex-col items-center justify-center">
+                    <span class="text-[11px] font-mono font-extrabold uppercase tracking-widest text-slate-400">WEIGHT (KG)</span>
+                    <span id="floor-hud-weight" class="font-mono font-black text-5xl sm:text-6xl text-emerald-400 mt-1">80</span>
+                </div>
+                <div class="rounded-3xl bg-slatepanel border-2 border-slateborder p-5 flex flex-col items-center justify-center">
+                    <span class="text-[11px] font-mono font-extrabold uppercase tracking-widest text-slate-400">TARGET REPS</span>
+                    <span id="floor-hud-reps" class="font-mono font-black text-5xl sm:text-6xl text-white mt-1">10</span>
+                </div>
+            </div>
+
+            <!-- Helpful Overload / Last Session Cue -->
+            <div id="floor-hud-cue" class="max-w-md mx-auto px-4 py-2.5 rounded-2xl bg-slatecard/80 border border-slateborder font-mono text-xs sm:text-sm font-bold text-slate-300">
+                Last: 80kg × 9, 9, 8
+            </div>
+
+            <!-- Live Rest Countdown Pill (Visible when resting) -->
+            <div id="floor-hud-rest-box" class="hidden max-w-xs mx-auto px-5 py-3 rounded-2xl bg-amber-500/20 border-2 border-amber-500/60">
+                <div class="text-[10px] font-mono font-extrabold uppercase tracking-widest text-amber-400">REST TIMER</div>
+                <div id="floor-hud-rest-time" class="font-mono font-black text-3xl text-amber-300 mt-0.5">01:30</div>
+            </div>
+        </div>
+
+        <!-- Bottom Progress & Hint -->
+        <div class="space-y-3 border-t border-slateborder pt-4">
+            <div class="flex items-center justify-between font-mono text-xs font-bold text-slate-400">
+                <span id="floor-hud-progress-text">0 / 15 SETS DONE</span>
+                <span id="floor-hud-volume-text">0 KG VOLUME</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slatepanel border border-slateborder overflow-hidden">
+                <div id="floor-hud-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <div class="text-center text-[11px] font-mono text-slate-500 pt-1">
+                Pick up phone or tap screen to return to logger
+            </div>
+        </div>
+    </div>
 
     <!-- Universal Modal Backdrop -->
     <div id="app-modal-backdrop" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
@@ -1226,83 +1285,6 @@
 
     <!-- Non-blocking Particle Burst Canvas for PRs & Session Completion -->
     <canvas id="celebration-particle-canvas" class="fixed inset-0 z-50 pointer-events-none hidden"></canvas>
-
-    <!-- Solid High-Contrast Gym-Floor HUD Overlay (Laid Flat & Still for 3s) -->
-    <div id="floor-flat-overlay" onclick="dismissFloorFlatOverlayManually()" class="fixed inset-0 z-50 hidden flex flex-col justify-between p-5 sm:p-8 select-none bg-obsidian text-white">
-        <!-- Top Bar: Floor Mode Badge + Session Clock & Tonnage -->
-        <div class="flex items-center justify-between gap-3 border-b border-slateborder pb-4">
-            <div class="flex items-center gap-2.5">
-                <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span class="font-mono font-extrabold text-xs sm:text-sm tracking-[0.2em] uppercase text-slate-400">FLOOR HUD • PICK UP TO EXIT</span>
-            </div>
-            <div class="flex items-center gap-3 font-mono font-extrabold text-sm sm:text-base">
-                <span id="floor-hud-clock" class="text-slate-300">00:00</span>
-                <span class="text-slate-500">•</span>
-                <span id="floor-hud-tonnage" class="text-emerald-400">0 kg</span>
-            </div>
-        </div>
-
-        <!-- Center Stage: Rest Status, Exercise Name, Massive Weight & Reps -->
-        <div class="my-auto py-4 space-y-6 text-center max-w-2xl mx-auto w-full">
-            <!-- Live Rest Countdown / Ready Pill -->
-            <div id="floor-hud-rest-pill" class="inline-flex items-center justify-center gap-3 px-5 py-2.5 rounded-2xl bg-slatepanel border border-slateborder">
-                <span id="floor-hud-rest-label" class="font-mono font-extrabold text-xs sm:text-sm tracking-widest uppercase text-emerald-400">READY TO LIFT</span>
-                <span id="floor-hud-rest-timer" class="hidden font-mono font-black text-2xl sm:text-3xl text-amber-400">01:30</span>
-            </div>
-
-            <!-- Set Counter & Superset Indicator -->
-            <div class="space-y-2">
-                <div id="floor-hud-set-badge" class="font-mono font-extrabold text-base sm:text-xl tracking-widest uppercase text-emerald-400">
-                    SET 1 OF 3
-                </div>
-                <h2 id="floor-hud-exercise-name" class="slambo-wordmark text-4xl sm:text-6xl leading-none tracking-wide px-2 text-white">
-                    Flat Barbell Bench Press
-                </h2>
-                <div id="floor-hud-equipment-note" class="hidden font-mono font-bold text-xs sm:text-sm text-slate-400"></div>
-            </div>
-
-            <!-- Massive High-Contrast Weight & Reps Readout -->
-            <div class="grid grid-cols-2 gap-3 sm:gap-5 pt-1">
-                <div class="rounded-3xl p-5 sm:p-7 bg-slatepanel border-2 border-slateborder flex flex-col items-center justify-center shadow-sm">
-                    <span class="font-mono font-extrabold text-xs sm:text-sm tracking-[0.2em] uppercase mb-1 text-slate-400">WEIGHT</span>
-                    <div class="flex items-baseline justify-center gap-1.5">
-                        <span id="floor-hud-weight" class="font-mono font-black text-5xl sm:text-7xl tracking-tight text-white">80</span>
-                        <span class="font-mono font-extrabold text-xl sm:text-2xl text-emerald-400">kg</span>
-                    </div>
-                    <span id="floor-hud-effective-weight" class="hidden font-mono font-bold text-xs mt-1.5 text-slate-400">Total: 160 kg</span>
-                </div>
-
-                <div class="rounded-3xl p-5 sm:p-7 bg-slatepanel border-2 border-slateborder flex flex-col items-center justify-center shadow-sm">
-                    <span class="font-mono font-extrabold text-xs sm:text-sm tracking-[0.2em] uppercase mb-1 text-slate-400">REPS</span>
-                    <div class="flex items-baseline justify-center gap-1.5">
-                        <span id="floor-hud-reps" class="font-mono font-black text-5xl sm:text-7xl tracking-tight text-emerald-400">10</span>
-                        <span class="font-mono font-extrabold text-lg sm:text-xl text-slate-400">reps</span>
-                    </div>
-                    <span id="floor-hud-rpe" class="hidden font-mono font-bold text-xs mt-1.5 text-amber-400">Target RPE 8</span>
-                </div>
-            </div>
-
-            <!-- Previous Session Benchmark & Up-Next Preview -->
-            <div class="space-y-1.5 pt-1">
-                <div id="floor-hud-prev-best" class="font-mono font-bold text-xs sm:text-base text-slate-300">
-                    LAST SESSION: 77.5 kg × 10
-                </div>
-                <div id="floor-hud-up-next" class="font-mono text-xs sm:text-sm truncate px-4 text-slate-500">
-                    NEXT: Incline Dumbbell Press
-                </div>
-            </div>
-        </div>
-
-        <!-- Bottom Bar: Sets Progress & Manual Tap Dismiss -->
-        <div class="flex items-center justify-between gap-3 border-t border-slateborder pt-4">
-            <div id="floor-hud-sets-summary" class="font-mono font-bold text-xs sm:text-sm text-slate-400">
-                0 / 15 SETS COMPLETED
-            </div>
-            <button type="button" onclick="dismissFloorFlatOverlayManually()" class="px-4 py-2 rounded-xl bg-slatecard border border-slateborder font-mono font-extrabold text-xs uppercase tracking-wider text-slate-200">
-                Tap to Dismiss
-            </button>
-        </div>
-    </div>
 
     <!-- Custom Thumb-Friendly Gym-Floor Numeric Keypad Drawer -->
     <div id="gym-keypad-drawer" class="fixed inset-x-0 bottom-0 z-40 hidden bg-slatepanel/95 backdrop-blur-md border-t border-slateborder shadow-2xl px-3 pt-2.5 pb-4 select-none">
@@ -1508,328 +1490,6 @@
         let gymKeypadState = null;
 
         // =====================================================================
-        // GYM-FLOOR FLAT & STILLNESS ACCELEROMETER OVERLAY
-        // =====================================================================
-        let floorSensorsBound = false;
-        let floorLastAccSample = null;
-        let floorLatestBeta = null;
-        let floorLatestGamma = null;
-        let floorStillSinceMs = null;
-        let floorOverlayVisible = false;
-        let floorManualDismissCooldownUntil = 0;
-        let floorPickupStreakMs = 0;
-        let floorLastMotionEventMs = 0;
-
-        function getFloorHudSensitivityConfig() {
-            const level = Math.max(1, Math.min(5, Number(userSettings.floorHudSensitivity ?? 2)));
-            // Level 1 = Least sensitive (requires deliberate pickup/tilt), Level 5 = Most sensitive
-            const presets = {
-                1: { minZ: 6.2, maxLateral: 7.4, tiltDeg: 45, linThresh: 6.5, deltaThresh: 5.5, rotThresh: 150, holdMs: 320, label: '1 • Very Low (Drop-Proof)' },
-                2: { minZ: 6.8, maxLateral: 6.8, tiltDeg: 40, linThresh: 4.8, deltaThresh: 4.2, rotThresh: 115, holdMs: 240, label: '2 • Low (Gym Floor Safe)' },
-                3: { minZ: 7.4, maxLateral: 6.0, tiltDeg: 35, linThresh: 3.4, deltaThresh: 3.0, rotThresh: 85,  holdMs: 160, label: '3 • Balanced' },
-                4: { minZ: 8.0, maxLateral: 5.0, tiltDeg: 28, linThresh: 2.2, deltaThresh: 2.0, rotThresh: 55,  holdMs: 90,  label: '4 • Responsive' },
-                5: { minZ: 8.5, maxLateral: 4.2, tiltDeg: 22, linThresh: 1.2, deltaThresh: 1.2, rotThresh: 30,  holdMs: 0,   label: '5 • High Sensitivity' }
-            };
-            return presets[level] || presets[2];
-        }
-
-        function requestFloorMotionPermissionIfNeeded() {
-            if (userSettings.floorHudEnabled === false) return;
-            try {
-                if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-                    DeviceMotionEvent.requestPermission().catch(() => {});
-                }
-                if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-                    DeviceOrientationEvent.requestPermission().catch(() => {});
-                }
-            } catch (e) {}
-            bindFloorFlatMotionSensors();
-        }
-
-        function bindFloorFlatMotionSensors() {
-            if (floorSensorsBound) return;
-            floorSensorsBound = true;
-
-            window.addEventListener('deviceorientation', (e) => {
-                if (typeof e.beta === 'number') floorLatestBeta = e.beta;
-                if (typeof e.gamma === 'number') floorLatestGamma = e.gamma;
-            }, { passive: true });
-
-            window.addEventListener('devicemotion', (e) => {
-                if (!activeWorkout || activeTab !== 'log' || userSettings.floorHudEnabled === false) {
-                    if (floorOverlayVisible) hideFloorFlatOverlay();
-                    floorStillSinceMs = null;
-                    floorLastAccSample = null;
-                    floorPickupStreakMs = 0;
-                    return;
-                }
-
-                const accG = e.accelerationIncludingGravity;
-                const linAcc = e.acceleration;
-                const rot = e.rotationRate;
-                const now = performance.now();
-                const dt = floorLastMotionEventMs > 0 ? Math.min(250, now - floorLastMotionEventMs) : 50;
-                floorLastMotionEventMs = now;
-
-                const sens = getFloorHudSensitivityConfig();
-                let isFlat = false;
-                let deltaMag = 0;
-                let linMag = 0;
-                let rotMag = 0;
-
-                if (accG && typeof accG.x === 'number' && typeof accG.y === 'number' && typeof accG.z === 'number') {
-                    const x = accG.x;
-                    const y = accG.y;
-                    const z = accG.z;
-                    const lateralTilt = Math.hypot(x, y);
-                    const minZ = floorOverlayVisible ? sens.minZ : 8.2;
-                    const maxLateral = floorOverlayVisible ? sens.maxLateral : 4.6;
-                    isFlat = Math.abs(z) >= minZ && lateralTilt <= maxLateral;
-
-                    if (floorLastAccSample) {
-                        deltaMag = Math.hypot(
-                            x - floorLastAccSample.x,
-                            y - floorLastAccSample.y,
-                            z - floorLastAccSample.z
-                        );
-                    }
-                    floorLastAccSample = { x, y, z };
-                } else if (floorLatestBeta !== null && floorLatestGamma !== null) {
-                    const tiltTolerance = floorOverlayVisible ? sens.tiltDeg : 28;
-                    const betaFlat = Math.abs(floorLatestBeta) <= tiltTolerance || Math.abs(Math.abs(floorLatestBeta) - 180) <= tiltTolerance;
-                    const gammaFlat = Math.abs(floorLatestGamma) <= tiltTolerance;
-                    isFlat = betaFlat && gammaFlat;
-                }
-
-                if (linAcc && typeof linAcc.x === 'number' && typeof linAcc.y === 'number' && typeof linAcc.z === 'number') {
-                    linMag = Math.hypot(linAcc.x, linAcc.y, linAcc.z);
-                }
-
-                if (rot && typeof rot.alpha === 'number' && typeof rot.beta === 'number' && typeof rot.gamma === 'number') {
-                    rotMag = Math.hypot(rot.alpha, rot.beta, rot.gamma);
-                }
-
-                if (floorOverlayVisible) {
-                    // Require sustained motion or genuine tilt/pickup rather than a single floor thud/knock
-                    const isTiltedAway = !isFlat;
-                    const isSustainedMove = deltaMag > sens.deltaThresh || linMag > sens.linThresh || rotMag > sens.rotThresh;
-
-                    if (isTiltedAway || isSustainedMove) {
-                        floorPickupStreakMs += dt;
-                        if (isTiltedAway || floorPickupStreakMs >= sens.holdMs) {
-                            floorStillSinceMs = null;
-                            floorPickupStreakMs = 0;
-                            hideFloorFlatOverlay();
-                        }
-                    } else {
-                        floorPickupStreakMs = Math.max(0, floorPickupStreakMs - dt * 1.5);
-                    }
-                    return;
-                }
-
-                // Entry detection (waiting 3s while laid flat & still)
-                const entryMoved = !isFlat || deltaMag > 0.75 || linMag > 0.85 || rotMag > 22;
-                if (entryMoved) {
-                    floorStillSinceMs = null;
-                    return;
-                }
-
-                if (now < floorManualDismissCooldownUntil) {
-                    return;
-                }
-
-                if (floorStillSinceMs === null) {
-                    floorStillSinceMs = now;
-                } else if ((now - floorStillSinceMs) >= 3000) {
-                    floorPickupStreakMs = 0;
-                    showFloorFlatOverlay();
-                }
-            }, { passive: true });
-        }
-
-        function showFloorFlatOverlay() {
-            if (!activeWorkout || floorOverlayVisible || userSettings.floorHudEnabled === false) return;
-            floorOverlayVisible = true;
-            const overlay = document.getElementById('floor-flat-overlay');
-            if (overlay) {
-                overlay.classList.remove('hidden');
-            }
-            updateFloorFlatOverlayContent();
-        }
-
-        function hideFloorFlatOverlay() {
-            floorOverlayVisible = false;
-            floorStillSinceMs = null;
-            floorPickupStreakMs = 0;
-            const overlay = document.getElementById('floor-flat-overlay');
-            if (overlay) {
-                overlay.classList.add('hidden');
-            }
-        }
-
-        function dismissFloorFlatOverlayManually() {
-            floorManualDismissCooldownUntil = performance.now() + 4000;
-            hideFloorFlatOverlay();
-        }
-
-        function updateFloorFlatOverlayContent() {
-            const overlay = document.getElementById('floor-flat-overlay');
-            if (!overlay || !activeWorkout) return;
-
-            const elapsedSec = Math.max(0, Math.floor((Date.now() - (activeWorkout.startedAt || Date.now())) / 1000));
-            const mins = Math.floor(elapsedSec / 60);
-            const secs = elapsedSec % 60;
-            const clockEl = document.getElementById('floor-hud-clock');
-            if (clockEl) clockEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-
-            const restPill = document.getElementById('floor-hud-rest-pill');
-            const restLabel = document.getElementById('floor-hud-rest-label');
-            const restTimerEl = document.getElementById('floor-hud-rest-timer');
-            if (restTimerRemainingSec > 0) {
-                const rm = Math.floor(restTimerRemainingSec / 60);
-                const rs = restTimerRemainingSec % 60;
-                if (restPill) {
-                    restPill.classList.remove('border-slateborder');
-                    restPill.classList.add('border-amber-500');
-                }
-                if (restLabel) {
-                    restLabel.textContent = 'RESTING';
-                    restLabel.className = 'font-mono font-extrabold text-xs sm:text-sm tracking-widest uppercase text-amber-400';
-                }
-                if (restTimerEl) {
-                    restTimerEl.textContent = `${String(rm).padStart(2, '0')}:${String(rs).padStart(2, '0')}`;
-                    restTimerEl.classList.remove('hidden');
-                }
-            } else {
-                if (restPill) {
-                    restPill.classList.remove('border-amber-500');
-                    restPill.classList.add('border-slateborder');
-                }
-                if (restLabel) {
-                    restLabel.textContent = 'READY TO LIFT';
-                    restLabel.className = 'font-mono font-extrabold text-xs sm:text-sm tracking-widest uppercase text-emerald-400';
-                }
-                if (restTimerEl) restTimerEl.classList.add('hidden');
-            }
-
-            let totalSets = 0;
-            let doneSets = 0;
-            let totalVolume = 0;
-            let targetExIdx = -1;
-            let targetSetIdx = -1;
-
-            (activeWorkout.exercises || []).forEach((ex, exIdx) => {
-                (ex.sets || []).forEach((s, setIdx) => {
-                    totalSets++;
-                    const effW = getEffectiveSetLoad(ex.name, s.weight);
-                    const reps = Number(s.reps) || 0;
-                    if (s.done) {
-                        doneSets++;
-                        totalVolume += effW * reps;
-                    } else if (targetExIdx === -1) {
-                        targetExIdx = exIdx;
-                        targetSetIdx = setIdx;
-                    }
-                });
-            });
-
-            const tonnageEl = document.getElementById('floor-hud-tonnage');
-            const setsSummaryEl = document.getElementById('floor-hud-sets-summary');
-            if (tonnageEl) tonnageEl.textContent = `${Math.round(totalVolume).toLocaleString()} kg`;
-            if (setsSummaryEl) setsSummaryEl.textContent = `${doneSets} / ${totalSets} SETS COMPLETED`;
-
-            const setBadgeEl = document.getElementById('floor-hud-set-badge');
-            const exNameEl = document.getElementById('floor-hud-exercise-name');
-            const equipNoteEl = document.getElementById('floor-hud-equipment-note');
-            const weightEl = document.getElementById('floor-hud-weight');
-            const effWeightEl = document.getElementById('floor-hud-effective-weight');
-            const repsEl = document.getElementById('floor-hud-reps');
-            const rpeEl = document.getElementById('floor-hud-rpe');
-            const prevBestEl = document.getElementById('floor-hud-prev-best');
-            const upNextEl = document.getElementById('floor-hud-up-next');
-
-            if (targetExIdx === -1) {
-                if (setBadgeEl) setBadgeEl.textContent = 'SESSION COMPLETE';
-                if (exNameEl) exNameEl.textContent = activeWorkout.exercises.length > 0 ? 'All Sets Done!' : 'Add an Exercise';
-                if (equipNoteEl) equipNoteEl.classList.add('hidden');
-                if (weightEl) weightEl.textContent = '✓';
-                if (effWeightEl) effWeightEl.classList.add('hidden');
-                if (repsEl) repsEl.textContent = '✓';
-                if (rpeEl) rpeEl.classList.add('hidden');
-                if (prevBestEl) prevBestEl.textContent = 'Pick up phone & slide to finish session';
-                if (upNextEl) upNextEl.textContent = '';
-                return;
-            }
-
-            const ex = activeWorkout.exercises[targetExIdx];
-            const set = ex.sets[targetSetIdx];
-            const groupInfo = getSessionExerciseGroupInfo(activeWorkout.exercises || []);
-            const gInfo = groupInfo[targetExIdx];
-
-            if (setBadgeEl) {
-                const ssTag = gInfo && gInfo.isGrouped ? ` • ⇄ ${gInfo.typeLabel}` : '';
-                setBadgeEl.textContent = `SET ${targetSetIdx + 1} OF ${ex.sets.length}${ssTag}`;
-            }
-            if (exNameEl) exNameEl.textContent = ex.name;
-
-            const modeLabel = getExerciseInputModeLabel(ex.name);
-            if (equipNoteEl) {
-                if (modeLabel) {
-                    equipNoteEl.textContent = modeLabel;
-                    equipNoteEl.classList.remove('hidden');
-                } else {
-                    equipNoteEl.classList.add('hidden');
-                }
-            }
-
-            const rawW = set.weight !== '' && set.weight !== undefined ? set.weight : '—';
-            const rawR = set.reps !== '' && set.reps !== undefined ? set.reps : '—';
-            if (weightEl) weightEl.textContent = String(rawW);
-            if (repsEl) repsEl.textContent = String(rawR);
-
-            const effW = getEffectiveSetLoad(ex.name, set.weight);
-            if (effWeightEl) {
-                if (set.weight !== '' && effW !== Number(set.weight)) {
-                    effWeightEl.textContent = `Effective: ${effW} kg`;
-                    effWeightEl.classList.remove('hidden');
-                } else {
-                    effWeightEl.classList.add('hidden');
-                }
-            }
-
-            if (rpeEl) {
-                if (userSettings.showRpe && set.rpe !== '' && set.rpe !== undefined) {
-                    rpeEl.textContent = `RPE ${set.rpe}`;
-                    rpeEl.classList.remove('hidden');
-                } else {
-                    rpeEl.classList.add('hidden');
-                }
-            }
-
-            const last = findLastSessionForExercise(ex.name);
-            if (prevBestEl) {
-                if (last && Array.isArray(last.exercise.sets) && last.exercise.sets.length > 0) {
-                    const matchingSet = last.exercise.sets[targetSetIdx] || last.exercise.sets[last.exercise.sets.length - 1];
-                    prevBestEl.textContent = `LAST (${formatDisplayDate(last.session.date)}): ${matchingSet.weight || 0} kg × ${matchingSet.reps || 0}`;
-                } else {
-                    prevBestEl.textContent = 'FIRST TIME LOGGING THIS LIFT';
-                }
-            }
-
-            if (upNextEl) {
-                const nextEx = activeWorkout.exercises[targetExIdx + 1];
-                if (targetSetIdx + 1 < ex.sets.length) {
-                    const nextSet = ex.sets[targetSetIdx + 1];
-                    upNextEl.textContent = `NEXT SET: ${nextSet.weight || rawW} kg × ${nextSet.reps || rawR} reps`;
-                } else if (nextEx) {
-                    upNextEl.textContent = `NEXT EXERCISE: ${nextEx.name}`;
-                } else {
-                    upNextEl.textContent = 'FINAL SET OF WORKOUT';
-                }
-            }
-        }
-
-        // =====================================================================
         // INITIALIZATION & STORAGE
         // =====================================================================
         function initializeInstallablePWASupport() {
@@ -1946,11 +1606,11 @@
             initKeyboardSafeInputScroll();
             initEndSufferingSlider();
             bindSplitCarouselInteractions();
+            initFloorFlatSensors();
 
             if (activeWorkout && Array.isArray(activeWorkout.exercises)) {
                 renderLogTabView();
                 startActiveDurationTicker();
-                bindFloorFlatMotionSensors();
                 if (userSettings.wakeLock) requestScreenWakeLock();
             } else {
                 renderLogTabView();
@@ -2847,6 +2507,7 @@
                 const found = (sess.exercises || []).find(e => e.name.toLowerCase() === exName.toLowerCase());
                 if (!found) continue;
                 for (const s of (found.sets || [])) {
+                    if ((s.type || 'normal') === 'warmup') continue;
                     const effW = getEffectiveSetLoad(exName, s.weight);
                     const reps = Number(s.reps) || 0;
                     if (effW > bestWeight) bestWeight = effW;
@@ -2869,6 +2530,7 @@
                     weight: prevSet && prevSet.weight !== '' ? prevSet.weight : '',
                     reps: prevSet && prevSet.reps !== '' ? prevSet.reps : '',
                     rpe: prevSet && prevSet.rpe !== '' ? prevSet.rpe : '',
+                    type: prevSet && prevSet.type ? prevSet.type : 'normal',
                     done: false
                 });
             }
@@ -2885,17 +2547,89 @@
         function addSetToExercise(exIdx) {
             if (!activeWorkout || !activeWorkout.exercises[exIdx]) return;
             const ex = activeWorkout.exercises[exIdx];
-            const prev = ex.sets[ex.sets.length - 1] || { weight: '', reps: '', rpe: '' };
+            const prev = ex.sets[ex.sets.length - 1] || { weight: '', reps: '', rpe: '', type: 'normal' };
             ex.sets.push({
                 weight: prev.weight,
                 reps: prev.reps,
                 rpe: prev.rpe || '',
+                type: prev.type === 'warmup' ? 'normal' : (prev.type || 'normal'),
                 done: false
             });
             lastAddedSetKey = `${exIdx}-${ex.sets.length - 1}`;
             triggerHaptic(12);
             saveActiveWorkoutToStorage();
             renderActiveWorkout();
+        }
+
+        function cycleSetType(exIdx, setIdx) {
+            if (!activeWorkout || !activeWorkout.exercises[exIdx]) return;
+            const ex = activeWorkout.exercises[exIdx];
+            const set = ex.sets[setIdx];
+            if (!set) return;
+            const order = ['normal', 'warmup', 'dropset', 'failure'];
+            const curr = order.includes(set.type) ? set.type : 'normal';
+            set.type = order[(order.indexOf(curr) + 1) % order.length];
+            triggerHaptic(12);
+            saveActiveWorkoutToStorage();
+            renderActiveWorkout();
+        }
+
+        function getSetTypeDisplayMeta(set, workingNumber) {
+            const t = set?.type || 'normal';
+            if (t === 'warmup') {
+                return { badge: 'W', label: 'Warm-Up', cls: 'bg-amber-500/20 border-amber-500/50 text-amber-400' };
+            }
+            if (t === 'dropset') {
+                return { badge: 'D', label: 'Drop Set', cls: 'bg-sky-500/20 border-sky-500/50 text-sky-400' };
+            }
+            if (t === 'failure') {
+                return { badge: 'F', label: 'Failure', cls: 'bg-rose-500/20 border-rose-500/50 text-rose-400' };
+            }
+            return { badge: String(workingNumber), label: '', cls: '' };
+        }
+
+        function getLiveSetDeltaBadgeHtml(exName, set, workingIdx, prevWorkingSets) {
+            if ((set?.type || 'normal') === 'warmup') {
+                return `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 font-mono text-[9px] font-extrabold text-amber-400">WARM-UP</span>`;
+            }
+            const prevSet = prevWorkingSets[workingIdx];
+            if (!prevSet) {
+                return `<span class="px-1.5 py-0.5 rounded bg-slatecard border border-slateborder font-mono text-[9px] font-bold text-slate-400">NEW SET</span>`;
+            }
+            const currRawW = parseFloat(set.weight);
+            const currReps = parseInt(set.reps, 10);
+            const prevRawW = parseFloat(prevSet.weight);
+            const prevReps = parseInt(prevSet.reps, 10);
+
+            if (isNaN(currRawW) || isNaN(currReps) || currReps <= 0) {
+                return `<span class="font-mono text-[9px] text-slate-400">Beat: ${prevSet.weight || 0}kg × ${prevSet.reps || 0}</span>`;
+            }
+            if (isNaN(prevRawW) || isNaN(prevReps) || prevReps <= 0) return '';
+
+            const wDiff = Math.round((currRawW - prevRawW) * 100) / 100;
+            const rDiff = currReps - prevReps;
+
+            if (wDiff > 0 && rDiff >= 0) {
+                return `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/50 font-mono text-[9px] font-extrabold text-emerald-400">+${wDiff}kg${rDiff > 0 ? ` +${rDiff}r` : ''}</span>`;
+            }
+            if (wDiff === 0 && rDiff > 0) {
+                return `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-500/50 font-mono text-[9px] font-extrabold text-emerald-400">+${rDiff} rep${rDiff > 1 ? 's' : ''}</span>`;
+            }
+            if (wDiff > 0 && rDiff < 0) {
+                const currE1 = computeOneRepMax(getEffectiveSetLoad(exName, currRawW), currReps);
+                const prevE1 = computeOneRepMax(getEffectiveSetLoad(exName, prevRawW), prevReps);
+                if (currE1 >= prevE1) {
+                    return `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 font-mono text-[9px] font-extrabold text-emerald-400">+${wDiff}kg (${rDiff}r)</span>`;
+                }
+                return `<span class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/40 font-mono text-[9px] font-bold text-amber-400">+${wDiff}kg (${rDiff}r)</span>`;
+            }
+            if (wDiff === 0 && rDiff === 0) {
+                return `<span class="px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/40 font-mono text-[9px] font-extrabold text-sky-400">= Matched</span>`;
+            }
+            const parts = [];
+            if (wDiff !== 0) parts.push(`${wDiff > 0 ? '+' : ''}${wDiff}kg`);
+            if (rDiff !== 0) parts.push(`${rDiff > 0 ? '+' : ''}${rDiff}r`);
+            return `<span class="px-1.5 py-0.5 rounded bg-rose-500/15 border border-rose-500/40 font-mono text-[9px] font-bold text-rose-400">${parts.join(' ')}</span>`;
         }
 
         function removeSetFromExercise(exIdx, setIdx) {
@@ -2962,18 +2696,24 @@
             const step = Number(meta.step || userSettings.defaultWeightStep || 2.5);
             const { minReps, maxReps } = parseExerciseRepRange(meta.targetRange);
 
-            const validSets = last.exercise.sets
+            const workingSourceSets = last.exercise.sets.filter(s => (s.type || 'normal') !== 'warmup');
+            const sourcePool = workingSourceSets.length > 0 ? workingSourceSets : last.exercise.sets;
+
+            const validSets = sourcePool
                 .map(s => ({
                     weight: parseFloat(s.weight),
                     reps: parseInt(s.reps, 10),
-                    rpe: parseFloat(s.rpe)
+                    rpe: parseFloat(s.rpe),
+                    type: s.type || 'normal'
                 }))
                 .filter(s => !isNaN(s.weight) && !isNaN(s.reps) && s.reps > 0);
 
             if (validSets.length === 0) return null;
 
-            const topWeight = Math.max(...validSets.map(s => s.weight));
-            const topWeightSets = validSets.filter(s => s.weight === topWeight);
+            const nonDropSets = validSets.filter(s => s.type !== 'dropset');
+            const baselineSets = nonDropSets.length > 0 ? nonDropSets : validSets;
+            const topWeight = Math.max(...baselineSets.map(s => s.weight));
+            const topWeightSets = baselineSets.filter(s => s.weight === topWeight);
             const minSetReps = Math.min(...topWeightSets.map(s => s.reps));
             const maxSetReps = Math.max(...topWeightSets.map(s => s.reps));
 
@@ -3084,11 +2824,11 @@
             const wrap = document.getElementById('header-rest-timer-wrap');
             const label = document.getElementById('header-rest-countdown');
             const renderClock = () => {
-                if (!label) return;
                 const m = Math.floor(restTimerRemainingSec / 60);
                 const s = restTimerRemainingSec % 60;
-                label.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-                if (floorOverlayVisible) updateFloorFlatOverlayContent();
+                const formatted = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                if (label) label.textContent = formatted;
+                if (isFloorHudVisible) updateFloorFlatOverlayContent();
             };
 
             if (wrap) wrap.classList.remove('hidden');
@@ -3117,7 +2857,7 @@
                 const s = restTimerRemainingSec % 60;
                 label.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
             }
-            if (floorOverlayVisible) updateFloorFlatOverlayContent();
+            if (isFloorHudVisible) updateFloorFlatOverlayContent();
             triggerHaptic(10);
         }
 
@@ -3128,7 +2868,7 @@
             }
             restTimerRemainingSec = 0;
             document.getElementById('header-rest-timer-wrap')?.classList.add('hidden');
-            if (floorOverlayVisible) updateFloorFlatOverlayContent();
+            if (isFloorHudVisible) updateFloorFlatOverlayContent();
         }
 
         function toggleLinkWithNextExercise(exIdx) {
@@ -3449,15 +3189,18 @@
             (activeWorkout.exercises || []).forEach(ex => {
                 const records = getAllTimeExerciseRecords(ex.name);
                 (ex.sets || []).forEach(s => {
-                    totalSets++;
+                    const isWarmup = (s.type || 'normal') === 'warmup';
+                    if (!isWarmup) totalSets++;
                     const effW = getEffectiveSetLoad(ex.name, s.weight);
                     const reps = Number(s.reps) || 0;
                     if (s.done) {
-                        doneSets++;
+                        if (!isWarmup) doneSets++;
                         totalVolume += effW * reps;
-                        const e1rm = computeOneRepMax(effW, reps);
-                        if (records.bestWeight > 0 && (effW > records.bestWeight || e1rm > records.bestE1rm)) {
-                            prCount++;
+                        if (!isWarmup) {
+                            const e1rm = computeOneRepMax(effW, reps);
+                            if (records.bestWeight > 0 && (effW > records.bestWeight || e1rm > records.bestE1rm)) {
+                                prCount++;
+                            }
                         }
                     }
                 });
@@ -3514,6 +3257,11 @@
                 const isJustCompletedExercise = lastCompletedExerciseIdx === exIdx && isExerciseAllDone;
                 const doneSetsCount = (ex.sets || []).filter(s => s.done).length;
 
+                const prevWorkingSets = last
+                    ? (last.exercise.sets || []).filter(ps => (ps.type || 'normal') !== 'warmup')
+                    : [];
+                let workingCounter = 0;
+
                 const setsHtml = (ex.sets || []).map((s, setIdx) => {
                     const setKey = `${exIdx}-${setIdx}`;
                     const isRowActive = gymKeypadState && gymKeypadState.exIdx === exIdx && gymKeypadState.setIdx === setIdx;
@@ -3521,14 +3269,23 @@
                     const isRepsActive = isRowActive && gymKeypadState.field === 'reps';
                     const isRpeActive = isRowActive && gymKeypadState.field === 'rpe';
 
+                    const isWarmup = (s.type || 'normal') === 'warmup';
+                    const currentWorkingIdx = workingCounter;
+                    if (!isWarmup) workingCounter++;
+                    const typeMeta = getSetTypeDisplayMeta(s, workingCounter);
+                    const deltaBadgeHtml = getLiveSetDeltaBadgeHtml(ex.name, s, currentWorkingIdx, prevWorkingSets);
+
                     const effWeight = getEffectiveSetLoad(ex.name, s.weight);
                     const repsNum = Number(s.reps) || 0;
                     const setVolume = Math.round(effWeight * repsNum * 100) / 100;
 
                     return `
-                        <div data-set-row="${exIdx}-${setIdx}" class="set-row-box p-2 rounded-xl border transition ${isRowActive ? 'keypad-active-row' : (s.done ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-obsidian/70 border-slateborder')} ${lastCheckedSetKey === setKey ? 'animate-set-flash' : ''} ${lastAddedSetKey === setKey ? 'animate-set-enter' : ''}">
+                        <div data-set-row="${exIdx}-${setIdx}" class="set-row-box p-2 rounded-xl border transition ${isRowActive ? 'keypad-active-row' : (s.done ? 'bg-emerald-500/10 border-emerald-500/40' : (isWarmup ? 'bg-amber-500/5 border-amber-500/30' : 'bg-obsidian/70 border-slateborder'))} ${lastCheckedSetKey === setKey ? 'animate-set-flash' : ''} ${lastAddedSetKey === setKey ? 'animate-set-enter' : ''}">
                             <div class="flex items-center gap-1.5">
-                                <span class="w-6 text-center font-mono font-extrabold text-xs ${s.done ? 'text-emerald-400' : 'text-slate-400'}">${setIdx + 1}</span>
+                                <button type="button" onclick="cycleSetType(${exIdx}, ${setIdx})" title="Tap to cycle set tag: Normal → Warm-up (W) → Drop Set (D) → Failure (F)"
+                                    class="w-7 h-8 rounded-lg border font-mono font-extrabold text-xs flex items-center justify-center shrink-0 transition ${typeMeta.cls || (s.done ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400' : 'bg-slatecard border-slateborder text-slate-300')}">
+                                    ${typeMeta.badge}
+                                </button>
                                 <button type="button" data-keypad-trigger="true" onclick="openGymKeypad(${exIdx}, ${setIdx}, 'weight')"
                                     class="set-control-btn flex-1 h-10 px-2 rounded-lg bg-slatepanel border border-slateborder font-mono font-extrabold text-sm text-white flex items-center justify-between transition ${isWeightActive ? 'keypad-active-field' : ''}">
                                     <span>${s.weight !== '' ? escapeHtml(String(s.weight)) : '—'}</span>
@@ -3555,9 +3312,9 @@
                                     ✕
                                 </button>
                             </div>
-                            <div class="flex items-center justify-between pl-7 pr-8 pt-1 text-[10px] font-mono text-slate-400">
-                                <span>Total Weight: <strong class="text-slate-200">${effWeight} kg</strong></span>
-                                <span>Volume: <strong class="text-emerald-400">${setVolume.toLocaleString()} kg</strong></span>
+                            <div class="flex items-center justify-between pl-8 pr-8 pt-1 text-[10px] font-mono text-slate-400 gap-1.5">
+                                <span class="truncate">Load: <strong class="text-slate-200">${effWeight}kg</strong> • Vol: <strong class="text-emerald-400">${setVolume.toLocaleString()}kg</strong></span>
+                                <span class="shrink-0">${deltaBadgeHtml}</span>
                             </div>
                         </div>
                     `;
@@ -3659,7 +3416,7 @@
             lastCheckedSetKey = null;
             lastAddedSetKey = null;
             lastCompletedExerciseIdx = null;
-            if (floorOverlayVisible) updateFloorFlatOverlayContent();
+            if (isFloorHudVisible) updateFloorFlatOverlayContent();
         }
 
         function unlinkSupersetGroup(groupId) {
@@ -3921,7 +3678,7 @@
         }
 
         function startEmptyFreestyleWorkout() {
-            requestFloorMotionPermissionIfNeeded();
+            requestFloorSensorPermissionOnGesture();
             activeWorkout = {
                 id: `sess_${Date.now()}`,
                 splitId: 'freestyle',
@@ -4289,7 +4046,7 @@
         }
 
         function startSelectedWorkout() {
-            requestFloorMotionPermissionIfNeeded();
+            requestFloorSensorPermissionOnGesture();
             const chosen = splitTemplates.find(s => s.id === selectedSetupSplitId) || splitTemplates[0];
             if (!chosen) {
                 startEmptyFreestyleWorkout();
@@ -4339,9 +4096,11 @@
                 const elapsedSec = Math.max(0, Math.floor((Date.now() - (activeWorkout.startedAt || Date.now())) / 1000));
                 const mins = Math.floor(elapsedSec / 60);
                 const secs = elapsedSec % 60;
+                const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
                 const badge = document.getElementById('active-duration-badge');
-                if (badge) badge.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-                if (floorOverlayVisible) updateFloorFlatOverlayContent();
+                if (badge) badge.textContent = formatted;
+                const floorElapsed = document.getElementById('floor-hud-elapsed');
+                if (floorElapsed && isFloorHudVisible) floorElapsed.textContent = formatted;
             };
             updateClock();
             activeDurationInterval = setInterval(updateClock, 1000);
@@ -4351,6 +4110,309 @@
             if (activeDurationInterval) {
                 clearInterval(activeDurationInterval);
                 activeDurationInterval = null;
+            }
+        }
+
+        // =====================================================================
+        // GYM-FLOOR FLAT OVERLAY (ACCELEROMETER & ORIENTATION AUTO-HUD)
+        // =====================================================================
+        let floorSensorsBound = false;
+        let floorPermissionRequested = false;
+        let isPhoneFlatAndStill = false;
+        let floorStillnessTimer = null;
+        let isFloorHudVisible = false;
+        let lastAccelSample = null;
+        let pickupMotionStreak = 0;
+
+        function getFloorHudThresholds() {
+            const sens = Math.max(1, Math.min(5, Number(userSettings.floorHudSensitivity ?? 2)));
+            const table = {
+                1: { stillLinear: 0.45, pickupLinear: 4.5, pickupRot: 95, flatTol: 26, unflatTol: 48, streakNeeded: 3 },
+                2: { stillLinear: 0.45, pickupLinear: 3.4, pickupRot: 70, flatTol: 26, unflatTol: 42, streakNeeded: 3 },
+                3: { stillLinear: 0.42, pickupLinear: 2.5, pickupRot: 50, flatTol: 24, unflatTol: 36, streakNeeded: 2 },
+                4: { stillLinear: 0.38, pickupLinear: 1.7, pickupRot: 34, flatTol: 22, unflatTol: 30, streakNeeded: 2 },
+                5: { stillLinear: 0.35, pickupLinear: 1.0, pickupRot: 20, flatTol: 20, unflatTol: 25, streakNeeded: 1 }
+            };
+            return table[sens] || table[2];
+        }
+
+        function requestFloorSensorPermissionOnGesture() {
+            if (floorPermissionRequested) return;
+            floorPermissionRequested = true;
+            try {
+                if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+                    DeviceMotionEvent.requestPermission().catch(() => {});
+                }
+                if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                    DeviceOrientationEvent.requestPermission().catch(() => {});
+                }
+            } catch (e) {}
+        }
+
+        function initFloorFlatSensors() {
+            if (floorSensorsBound) return;
+            floorSensorsBound = true;
+
+            let latestTiltFlat = null;
+
+            window.addEventListener('deviceorientation', (e) => {
+                if (e.beta === null || e.gamma === null) return;
+                const thresh = getFloorHudThresholds();
+                const absBeta = Math.abs(e.beta);
+                const absGamma = Math.abs(e.gamma);
+                const isFaceUpFlat = absBeta <= thresh.flatTol && absGamma <= thresh.flatTol;
+                const isFaceDownFlat = Math.abs(180 - absBeta) <= thresh.flatTol && absGamma <= thresh.flatTol;
+                const isTiltedAway = (absBeta > thresh.unflatTol && Math.abs(180 - absBeta) > thresh.unflatTol) || absGamma > thresh.unflatTol;
+
+                latestTiltFlat = isFaceUpFlat || isFaceDownFlat;
+                if (isTiltedAway) {
+                    if (floorStillnessTimer) {
+                        clearTimeout(floorStillnessTimer);
+                        floorStillnessTimer = null;
+                    }
+                    isPhoneFlatAndStill = false;
+                    pickupMotionStreak = 0;
+                    if (isFloorHudVisible) hideFloorFlatOverlay();
+                }
+            }, { passive: true });
+
+            window.addEventListener('devicemotion', (e) => {
+                if (!userSettings.floorHudEnabled || !activeWorkout || activeTab !== 'log') {
+                    if (floorStillnessTimer) {
+                        clearTimeout(floorStillnessTimer);
+                        floorStillnessTimer = null;
+                    }
+                    if (isFloorHudVisible) hideFloorFlatOverlay();
+                    return;
+                }
+
+                const modalBackdrop = document.getElementById('app-modal-backdrop');
+                const pickerOverlay = document.getElementById('fullscreen-exercise-picker');
+                if ((modalBackdrop && !modalBackdrop.classList.contains('hidden')) ||
+                    (pickerOverlay && !pickerOverlay.classList.contains('hidden'))) {
+                    if (isFloorHudVisible) hideFloorFlatOverlay();
+                    return;
+                }
+
+                const thresh = getFloorHudThresholds();
+                const accG = e.accelerationIncludingGravity;
+                const accLin = e.acceleration;
+                const rot = e.rotationRate;
+
+                let isFlatByGravity = latestTiltFlat;
+                if (accG && accG.x !== null && accG.y !== null && accG.z !== null) {
+                    const mag = Math.hypot(accG.x, accG.y, accG.z);
+                    if (mag > 4) {
+                        const horizRatio = Math.hypot(accG.x, accG.y) / mag;
+                        const activeSinLimit = Math.sin(((isFloorHudVisible ? thresh.unflatTol : thresh.flatTol) * Math.PI) / 180);
+                        isFlatByGravity = horizRatio <= activeSinLimit;
+                    }
+                }
+
+                let linearDelta = 0;
+                if (accLin && accLin.x !== null && accLin.y !== null && accLin.z !== null) {
+                    linearDelta = Math.hypot(accLin.x, accLin.y, accLin.z);
+                } else if (accG && accG.x !== null && accG.y !== null && accG.z !== null) {
+                    if (lastAccelSample) {
+                        linearDelta = Math.hypot(
+                            accG.x - lastAccelSample.x,
+                            accG.y - lastAccelSample.y,
+                            accG.z - lastAccelSample.z
+                        );
+                    }
+                    lastAccelSample = { x: accG.x, y: accG.y, z: accG.z };
+                }
+
+                let rotSpeed = 0;
+                if (rot && (rot.alpha !== null || rot.beta !== null || rot.gamma !== null)) {
+                    rotSpeed = Math.hypot(rot.alpha || 0, rot.beta || 0, rot.gamma || 0);
+                }
+
+                if (isFloorHudVisible) {
+                    const overLinear = linearDelta > thresh.pickupLinear;
+                    const overRot = rotSpeed > thresh.pickupRot;
+                    const notFlat = isFlatByGravity === false;
+
+                    if (notFlat) {
+                        pickupMotionStreak = 0;
+                        isPhoneFlatAndStill = false;
+                        hideFloorFlatOverlay();
+                        return;
+                    }
+
+                    if (overLinear || overRot) {
+                        pickupMotionStreak++;
+                        if (pickupMotionStreak >= thresh.streakNeeded) {
+                            pickupMotionStreak = 0;
+                            isPhoneFlatAndStill = false;
+                            hideFloorFlatOverlay();
+                        }
+                    } else {
+                        pickupMotionStreak = Math.max(0, pickupMotionStreak - 1);
+                    }
+                    return;
+                }
+
+                const isMovingPreLock = linearDelta > thresh.stillLinear || rotSpeed > 18;
+                if (!isFlatByGravity || isMovingPreLock) {
+                    if (floorStillnessTimer) {
+                        clearTimeout(floorStillnessTimer);
+                        floorStillnessTimer = null;
+                    }
+                    isPhoneFlatAndStill = false;
+                    return;
+                }
+
+                if (!isPhoneFlatAndStill && !floorStillnessTimer) {
+                    floorStillnessTimer = setTimeout(() => {
+                        floorStillnessTimer = null;
+                        if (userSettings.floorHudEnabled && activeWorkout && activeTab === 'log') {
+                            isPhoneFlatAndStill = true;
+                            pickupMotionStreak = 0;
+                            showFloorFlatOverlay();
+                        }
+                    }, 3000);
+                }
+            }, { passive: true });
+        }
+
+        function showFloorFlatOverlay() {
+            if (!userSettings.floorHudEnabled || !activeWorkout || isFloorHudVisible) return;
+            const overlay = document.getElementById('floor-flat-overlay');
+            if (!overlay) return;
+            closeGymKeypad();
+            updateFloorFlatOverlayContent();
+            overlay.classList.remove('hidden');
+            overlay.classList.add('animate-backdrop-enter');
+            isFloorHudVisible = true;
+        }
+
+        function hideFloorFlatOverlay() {
+            const overlay = document.getElementById('floor-flat-overlay');
+            if (overlay) overlay.classList.add('hidden');
+            isFloorHudVisible = false;
+        }
+
+        function dismissFloorFlatOverlay() {
+            if (floorStillnessTimer) {
+                clearTimeout(floorStillnessTimer);
+                floorStillnessTimer = null;
+            }
+            isPhoneFlatAndStill = false;
+            pickupMotionStreak = 0;
+            hideFloorFlatOverlay();
+        }
+
+        function updateFloorFlatOverlayContent() {
+            if (!activeWorkout) return;
+            const splitEl = document.getElementById('floor-hud-split');
+            const elapsedEl = document.getElementById('floor-hud-elapsed');
+            const badgeEl = document.getElementById('floor-hud-set-badge');
+            const exEl = document.getElementById('floor-hud-exercise');
+            const weightEl = document.getElementById('floor-hud-weight');
+            const repsEl = document.getElementById('floor-hud-reps');
+            const cueEl = document.getElementById('floor-hud-cue');
+            const restBox = document.getElementById('floor-hud-rest-box');
+            const restTimeEl = document.getElementById('floor-hud-rest-time');
+            const progTextEl = document.getElementById('floor-hud-progress-text');
+            const volTextEl = document.getElementById('floor-hud-volume-text');
+            const progBarEl = document.getElementById('floor-hud-progress-bar');
+
+            if (splitEl) splitEl.textContent = (activeWorkout.splitName || 'ACTIVE WORKOUT').toUpperCase();
+
+            const elapsedSec = Math.max(0, Math.floor((Date.now() - (activeWorkout.startedAt || Date.now())) / 1000));
+            const mins = Math.floor(elapsedSec / 60);
+            const secs = elapsedSec % 60;
+            if (elapsedEl) elapsedEl.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+            let totalSets = 0;
+            let doneSets = 0;
+            let totalVolume = 0;
+            let currentEx = null;
+            let currentSet = null;
+            let currentSetNumber = 1;
+            let currentExTotalSets = 0;
+            let allCompleted = false;
+
+            (activeWorkout.exercises || []).forEach(ex => {
+                (ex.sets || []).forEach((s, idx) => {
+                    totalSets++;
+                    const effW = getEffectiveSetLoad(ex.name, s.weight);
+                    const reps = Number(s.reps) || 0;
+                    if (s.done) {
+                        doneSets++;
+                        totalVolume += effW * reps;
+                    } else if (!currentEx) {
+                        currentEx = ex;
+                        currentSet = s;
+                        currentSetNumber = idx + 1;
+                        currentExTotalSets = ex.sets.length;
+                    }
+                });
+            });
+
+            if (!currentEx && (activeWorkout.exercises || []).length > 0) {
+                allCompleted = true;
+                currentEx = activeWorkout.exercises[activeWorkout.exercises.length - 1];
+                currentExTotalSets = currentEx.sets.length;
+                currentSetNumber = currentExTotalSets;
+                currentSet = currentEx.sets[currentExTotalSets - 1] || { weight: '—', reps: '—' };
+            }
+
+            if (currentEx) {
+                if (badgeEl) {
+                    badgeEl.textContent = allCompleted
+                        ? 'ALL SETS COMPLETED ✓'
+                        : `NEXT UP • SET ${currentSetNumber} OF ${currentExTotalSets}`;
+                }
+                if (exEl) exEl.textContent = currentEx.name.toUpperCase();
+                if (weightEl) {
+                    weightEl.textContent = currentSet && currentSet.weight !== '' && currentSet.weight !== undefined
+                        ? String(currentSet.weight)
+                        : '—';
+                }
+                if (repsEl) {
+                    repsEl.textContent = currentSet && currentSet.reps !== '' && currentSet.reps !== undefined
+                        ? String(currentSet.reps)
+                        : '—';
+                }
+
+                const last = findLastSessionForExercise(currentEx.name);
+                const modeLabel = getExerciseInputModeLabel(currentEx.name);
+                if (cueEl) {
+                    if (last) {
+                        const setsStr = last.exercise.sets.map(s => `${s.weight || 0}×${s.reps || 0}`).join(', ');
+                        cueEl.textContent = modeLabel
+                            ? `Last: ${setsStr} (${modeLabel})`
+                            : `Last (${formatDisplayDate(last.session.date)}): ${setsStr}`;
+                    } else {
+                        cueEl.textContent = modeLabel || 'First logged session for this lift';
+                    }
+                }
+            } else {
+                if (badgeEl) badgeEl.textContent = 'READY TO LIFT';
+                if (exEl) exEl.textContent = 'ADD AN EXERCISE';
+                if (weightEl) weightEl.textContent = '—';
+                if (repsEl) repsEl.textContent = '—';
+                if (cueEl) cueEl.textContent = 'Pick up phone to add movements';
+            }
+
+            if (restBox && restTimeEl) {
+                if (restTimerRemainingSec > 0) {
+                    const rm = Math.floor(restTimerRemainingSec / 60);
+                    const rs = restTimerRemainingSec % 60;
+                    restTimeEl.textContent = `${String(rm).padStart(2, '0')}:${String(rs).padStart(2, '0')}`;
+                    restBox.classList.remove('hidden');
+                } else {
+                    restBox.classList.add('hidden');
+                }
+            }
+
+            if (progTextEl) progTextEl.textContent = `${doneSets} / ${totalSets} SETS DONE`;
+            if (volTextEl) volTextEl.textContent = `${Math.round(totalVolume).toLocaleString()} KG VOLUME`;
+            if (progBarEl) {
+                const pct = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
+                progBarEl.style.width = `${pct}%`;
             }
         }
 
@@ -4382,6 +4444,7 @@
         function finishAndSaveWorkout() {
             if (!activeWorkout) return;
             closeGymKeypad();
+            hideFloorFlatOverlay();
 
             const validGroupIds = new Set();
             const groupCounts = {};
@@ -4438,16 +4501,19 @@
                 let exBestReps = 0;
                 let exBest1RM = 0;
                 ex.sets.forEach(s => {
-                    totalSets++;
+                    const isWarmup = (s.type || 'normal') === 'warmup';
+                    if (!isWarmup) totalSets++;
                     const effW = getEffectiveSetLoad(ex.name, s.weight);
                     const reps = Number(s.reps) || 0;
                     totalVolume += effW * reps;
-                    const e1rm = computeOneRepMax(effW, reps);
-                    if (effW > exBestW || (effW === exBestW && reps > exBestReps)) {
-                        exBestW = effW;
-                        exBestReps = reps;
+                    if (!isWarmup) {
+                        const e1rm = computeOneRepMax(effW, reps);
+                        if (effW > exBestW || (effW === exBestW && reps > exBestReps)) {
+                            exBestW = effW;
+                            exBestReps = reps;
+                        }
+                        if (e1rm > exBest1RM) exBest1RM = e1rm;
                     }
-                    if (e1rm > exBest1RM) exBest1RM = e1rm;
                 });
                 if (exBestW > 0 && exBestReps > 0) {
                     if (records.bestWeight === 0) {
@@ -4475,7 +4541,6 @@
             const afterStats = computeLifetimeIronStats(sessions);
             const rankedUp = afterStats.currentRank.name !== beforeStats.currentRank.name;
 
-            hideFloorFlatOverlay();
             stopActiveDurationTicker();
             stopActiveRestTimer();
             activeWorkout = null;
@@ -4510,6 +4575,7 @@
                     const found = (ps.exercises || []).find(e => e.name.toLowerCase() === ex.name.toLowerCase());
                     if (!found) return;
                     (found.sets || []).forEach(st => {
+                        if ((st.type || 'normal') === 'warmup') return;
                         const pw = getEffectiveSetLoad(ex.name, st.weight);
                         const pr = Number(st.reps) || 0;
                         if (pw > priorBestW) priorBestW = pw;
@@ -4522,16 +4588,19 @@
                 let exBestReps = 0;
                 let exBest1RM = 0;
                 (ex.sets || []).forEach(s => {
-                    totalSets++;
+                    const isWarmup = (s.type || 'normal') === 'warmup';
+                    if (!isWarmup) totalSets++;
                     const effW = getEffectiveSetLoad(ex.name, s.weight);
                     const reps = Number(s.reps) || 0;
                     totalVolume += effW * reps;
-                    const e1rm = computeOneRepMax(effW, reps);
-                    if (effW > exBestW || (effW === exBestW && reps > exBestReps)) {
-                        exBestW = effW;
-                        exBestReps = reps;
+                    if (!isWarmup) {
+                        const e1rm = computeOneRepMax(effW, reps);
+                        if (effW > exBestW || (effW === exBestW && reps > exBestReps)) {
+                            exBestW = effW;
+                            exBestReps = reps;
+                        }
+                        if (e1rm > exBest1RM) exBest1RM = e1rm;
                     }
-                    if (e1rm > exBest1RM) exBest1RM = e1rm;
                 });
 
                 if (exBestW > 0 && exBestReps > 0) {
@@ -4579,7 +4648,8 @@
                                 const effW = getEffectiveSetLoad(m.ex.name, s.weight);
                                 const r = parseInt(s.reps, 10) || 0;
                                 exVol += effW * r;
-                                return `${effW}×${r}`;
+                                const tag = s.type === 'warmup' ? '[W]' : (s.type === 'dropset' ? '[D]' : (s.type === 'failure' ? '[F]' : ''));
+                                return `${tag}${effW}×${r}`;
                             }).join(' ');
                             comboVol += exVol;
                             const subCode = `${itemNumber}${String.fromCharCode(65 + mIdx)}`;
@@ -4618,7 +4688,8 @@
                     const effW = getEffectiveSetLoad(singleEx.name, s.weight);
                     const r = parseInt(s.reps, 10) || 0;
                     exVol += effW * r;
-                    return `${effW}×${r}`;
+                    const tag = s.type === 'warmup' ? '[W]' : (s.type === 'dropset' ? '[D]' : (s.type === 'failure' ? '[F]' : ''));
+                    return `${tag}${effW}×${r}`;
                 }).join(' ');
                 blocks.push({
                     isCombo: false,
@@ -5200,13 +5271,20 @@
                 let topW = 0;
                 let best1RM = 0;
                 let vol = 0;
+                const workingSets = found.sets.filter(s => (s.type || 'normal') !== 'warmup');
+                const evalSets = workingSets.length > 0 ? workingSets : found.sets;
+
                 found.sets.forEach(s => {
+                    const effW = getEffectiveSetLoad(exName, s.weight);
+                    const reps = Number(s.reps) || 0;
+                    vol += effW * reps;
+                });
+                evalSets.forEach(s => {
                     const effW = getEffectiveSetLoad(exName, s.weight);
                     const reps = Number(s.reps) || 0;
                     if (effW > topW) topW = effW;
                     const e1 = computeOneRepMax(effW, reps);
                     if (e1 > best1RM) best1RM = e1;
-                    vol += effW * reps;
                 });
 
                 const gInfo = groupInfo[foundIdx];
@@ -5215,7 +5293,12 @@
                     date: sess.date,
                     splitName: sess.splitName || 'Session',
                     supersetTag: gInfo && gInfo.isGrouped ? gInfo.typeLabel : '',
-                    setsText: found.sets.map(s => `${s.weight || 0}×${s.reps || 0}`).join(', '),
+                    setsText: found.sets.map(s => {
+                        const tag = s.type === 'warmup' ? '[W]' : (s.type === 'dropset' ? '[D]' : (s.type === 'failure' ? '[F]' : ''));
+                        return `${tag}${s.weight || 0}×${s.reps || 0}`;
+                    }).join(', '),
+                    best1RM,
+                    topW,
                     value
                 });
             });
@@ -5224,9 +5307,37 @@
             const latestEl = document.getElementById('stat-latest-val');
             const deltaEl = document.getElementById('stat-delta-val');
             const countBadge = document.getElementById('analytics-session-count-badge');
+            const plateauBox = document.getElementById('analytics-plateau-alert-box');
             const breakdownEl = document.getElementById('analytics-session-breakdown');
 
             if (countBadge) countBadge.textContent = `${points.length} session${points.length === 1 ? '' : 's'}`;
+
+            if (plateauBox) {
+                if (points.length >= 3) {
+                    const last3 = points.slice(-3);
+                    const e1rmStalled = last3[2].best1RM <= last3[0].best1RM && last3[1].best1RM <= last3[0].best1RM;
+                    const topWStalled = last3[2].topW <= last3[0].topW && last3[1].topW <= last3[0].topW;
+                    if (e1rmStalled && topWStalled) {
+                        const meta = getExerciseMeta(exName);
+                        const deloadW = Math.max(0, Math.round((last3[2].topW * 0.9) / (meta.step || 2.5)) * (meta.step || 2.5));
+                        plateauBox.innerHTML = `
+                            <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-500/50 space-y-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-mono text-[11px] font-extrabold text-amber-400">⚠ PLATEAU ALERT • 3 SESSIONS STALLED</span>
+                                    <span class="font-mono text-[10px] font-bold text-amber-300">e1RM ${last3[2].best1RM}kg</span>
+                                </div>
+                                <p class="text-[11px] text-slate-300 leading-snug">
+                                    Top load &amp; estimated 1RM haven't climbed over your last 3 sessions. Try a 1-week reset at <strong class="text-white font-mono">${deloadW} kg</strong> (90%), add +1 working set, or swap to a close variation.
+                                </p>
+                            </div>
+                        `;
+                    } else {
+                        plateauBox.innerHTML = '';
+                    }
+                } else {
+                    plateauBox.innerHTML = '';
+                }
+            }
 
             if (points.length === 0) {
                 if (bestEl) bestEl.textContent = '—';
@@ -5441,7 +5552,7 @@
                 if ((sess.date || '') < cutoffIso) return;
                 (sess.exercises || []).forEach(ex => {
                     const muscle = getExerciseMeta(ex.name).muscle || 'General';
-                    const sCount = (ex.sets || []).length;
+                    const sCount = (ex.sets || []).filter(s => (s.type || 'normal') !== 'warmup').length;
                     counts[muscle] = (counts[muscle] || 0) + sCount;
                     totalSets += sCount;
                 });
@@ -5586,7 +5697,7 @@
                 let setsCount = 0;
                 (sess.exercises || []).forEach(ex => {
                     (ex.sets || []).forEach(s => {
-                        setsCount++;
+                        if ((s.type || 'normal') !== 'warmup') setsCount++;
                         vol += getEffectiveSetLoad(ex.name, s.weight) * (Number(s.reps) || 0);
                     });
                 });
@@ -5602,7 +5713,14 @@
                         const reps = Number(s.reps) || 0;
                         exVol += effW * reps;
                         const rpePart = s.rpe !== '' && s.rpe !== undefined && s.rpe !== null ? ` @${escapeHtml(String(s.rpe))}` : '';
-                        return `<span class="px-2 py-0.5 rounded-md bg-slatepanel border border-slateborder/80 font-mono text-[10px] font-semibold text-slate-200"><span class="text-slate-400">S${sIdx + 1}:</span> ${effW}kg × ${reps}${rpePart}</span>`;
+                        const tagBadge = s.type === 'warmup'
+                            ? '<span class="text-amber-400 font-extrabold">W</span>'
+                            : (s.type === 'dropset'
+                                ? '<span class="text-sky-400 font-extrabold">D</span>'
+                                : (s.type === 'failure'
+                                    ? '<span class="text-rose-400 font-extrabold">F</span>'
+                                    : `<span class="text-slate-400">S${sIdx + 1}</span>`));
+                        return `<span class="px-2 py-0.5 rounded-md bg-slatepanel border border-slateborder/80 font-mono text-[10px] font-semibold text-slate-200">${tagBadge}: ${effW}kg × ${reps}${rpePart}</span>`;
                     }).join('');
 
                     return `
@@ -6353,6 +6471,9 @@
         function applyUserSettingsToUI() {
             applyThemeAndPalette();
             document.body.classList.toggle('compact-ui', Boolean(userSettings.compactMode));
+            if (!userSettings.floorHudEnabled && isFloorHudVisible) {
+                hideFloorFlatOverlay();
+            }
             renderSettingsUI();
         }
 
@@ -6382,9 +6503,6 @@
 
         function updateSetting(key, value) {
             userSettings[key] = value;
-            if (key === 'floorHudEnabled' && !value && floorOverlayVisible) {
-                hideFloorFlatOverlay();
-            }
             saveSettingsToStorage();
             applyUserSettingsToUI();
         }
@@ -6424,15 +6542,15 @@
             setChecked('setting-pr-toasts', userSettings.prToasts);
             setChecked('setting-wake-lock', userSettings.wakeLock);
             setChecked('setting-compact-mode', userSettings.compactMode);
+            setChecked('setting-floor-hud', userSettings.floorHudEnabled !== false);
 
-            const hudEnabled = userSettings.floorHudEnabled !== false;
-            setChecked('setting-floor-hud', hudEnabled);
-            const sensLevel = Math.max(1, Math.min(5, Number(userSettings.floorHudSensitivity ?? 2)));
-            setVal('setting-floor-hud-sensitivity', sensLevel);
-            const sensLabel = document.getElementById('setting-floor-hud-sensitivity-label');
-            if (sensLabel) sensLabel.textContent = getFloorHudSensitivityConfig().label;
+            const sensVal = Math.max(1, Math.min(5, Number(userSettings.floorHudSensitivity ?? 2)));
+            setVal('setting-floor-hud-sens', sensVal);
+            const sensNames = { 1: 'Very Low', 2: 'Low', 3: 'Medium', 4: 'High', 5: 'Very High' };
+            const sensLabel = document.getElementById('setting-floor-hud-sens-label');
+            if (sensLabel) sensLabel.textContent = `${sensNames[sensVal]} (${sensVal}/5)`;
             const sensWrap = document.getElementById('setting-floor-hud-sensitivity-wrap');
-            if (sensWrap) sensWrap.classList.toggle('opacity-50', !hudEnabled);
+            if (sensWrap) sensWrap.classList.toggle('opacity-45', userSettings.floorHudEnabled === false);
         }
 
         function exportDataAsJSON() {
