@@ -946,6 +946,9 @@
                         <p id="history-streak-subtitle" class="text-xs text-slate-400">0 week streak • 0 sessions this month</p>
                     </div>
                     <div class="flex items-center gap-1.5">
+                        <button type="button" onclick="shareWeeklySlamboRecap()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-extrabold text-emerald-400 transition shrink-0">
+                            Share Weekly Recap
+                        </button>
                         <button type="button" onclick="changeHistoryCalendarMonth(-1)" class="w-8 h-8 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-bold text-slate-300" title="Previous Month">◀</button>
                         <span id="history-calendar-month-label" class="px-2 text-xs font-mono font-extrabold text-white min-w-[84px] text-center">Dec 2026</span>
                         <button type="button" onclick="changeHistoryCalendarMonth(1)" class="w-8 h-8 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-bold text-slate-300" title="Next Month">▶</button>
@@ -1188,7 +1191,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.13</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.14</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -1499,6 +1502,7 @@
         let lastCheckedSetKey = null;
         let lastAddedSetKey = null;
         let lastCompletedExerciseIdx = null;
+        let supersetNextTargetSetKey = null;
         let lastRenderedKpiVolume = 0;
         let lastRenderedKpiDoneSets = 0;
         let analyticsChartAnimProgress = 1;
@@ -3269,15 +3273,31 @@
             if (!set) return;
 
             set.done = !set.done;
+            supersetNextTargetSetKey = null;
             if (set.done) {
                 lastCheckedSetKey = `${exIdx}-${setIdx}`;
                 triggerHaptic([18, 30, 24]);
 
                 let shouldStartRest = true;
                 if (ex.supersetGroup && activeWorkout) {
-                    const groupExercises = activeWorkout.exercises.filter(item => item.supersetGroup === ex.supersetGroup);
-                    const isLastInSuperset = groupExercises.length > 1 && groupExercises[groupExercises.length - 1] === ex;
+                    const groupIndices = [];
+                    activeWorkout.exercises.forEach((item, idx) => {
+                        if (item.supersetGroup === ex.supersetGroup) groupIndices.push(idx);
+                    });
+                    const posInGroup = groupIndices.indexOf(exIdx);
+                    const isLastInSuperset = groupIndices.length > 1 && posInGroup === groupIndices.length - 1;
                     if (!isLastInSuperset) shouldStartRest = false;
+
+                    if (posInGroup !== -1 && groupIndices.length > 1) {
+                        const nextPos = (posInGroup + 1) % groupIndices.length;
+                        const nextExIdx = groupIndices[nextPos];
+                        const nextSetIdx = nextPos === 0 ? setIdx + 1 : setIdx;
+                        const nextEx = activeWorkout.exercises[nextExIdx];
+                        if (nextEx && nextEx.sets[nextSetIdx] && !nextEx.sets[nextSetIdx].done) {
+                            if (nextEx.collapsed) nextEx.collapsed = false;
+                            supersetNextTargetSetKey = `${nextExIdx}-${nextSetIdx}`;
+                        }
+                    }
                 }
                 if (shouldStartRest) {
                     startActiveRestTimer();
@@ -3646,6 +3666,40 @@
                 const overloadTarget = getOverloadTargetForExercise(ex.name);
                 const modeSubtitle = getExerciseInputModeLabel(ex.name);
 
+                let currentExVolume = 0;
+                (ex.sets || []).forEach(s => {
+                    if (s.done) {
+                        currentExVolume += getEffectiveSetLoad(ex.name, s.weight) * (Number(s.reps) || 0);
+                    }
+                });
+                currentExVolume = Math.round(currentExVolume);
+
+                let prevExVolume = 0;
+                if (last && Array.isArray(last.exercise.sets)) {
+                    last.exercise.sets.forEach(s => {
+                        prevExVolume += getEffectiveSetLoad(ex.name, s.weight) * (Number(s.reps) || 0);
+                    });
+                }
+                prevExVolume = Math.round(prevExVolume);
+
+                const ghostPaceBarHtml = prevExVolume > 0 ? (() => {
+                    const exPct = Math.round((currentExVolume / prevExVolume) * 100);
+                    const exSurpassed = currentExVolume >= prevExVolume;
+                    return `
+                        <div class="pt-1.5 space-y-1">
+                            <div class="flex items-center justify-between gap-2 text-[9px] font-mono">
+                                <span class="${exSurpassed ? 'font-extrabold text-amber-400' : 'font-bold text-slate-400'}">
+                                    ${exSurpassed ? `★ Beat Last Lift: ${currentExVolume.toLocaleString()} / ${prevExVolume.toLocaleString()} kg` : `Lift Ghost: ${currentExVolume.toLocaleString()} / ${prevExVolume.toLocaleString()} kg`}
+                                </span>
+                                <span class="${exSurpassed ? 'font-extrabold text-amber-400' : 'font-extrabold text-emerald-400'}">${exPct}%</span>
+                            </div>
+                            <div class="w-full h-1 rounded-full bg-obsidian border border-slateborder overflow-hidden">
+                                <div class="h-full ${exSurpassed ? 'bg-amber-400' : 'bg-emerald-500'} rounded-full transition-all duration-300" style="width: ${Math.min(100, exPct)}%;"></div>
+                            </div>
+                        </div>
+                    `;
+                })() : '';
+
                 const isLinkedNext = Boolean(ex.supersetGroup && activeWorkout.exercises[exIdx + 1]?.supersetGroup === ex.supersetGroup);
                 const isExerciseAllDone = Array.isArray(ex.sets) && ex.sets.length > 0 && ex.sets.every(s => s.done);
                 const isCurrentActiveExercise = !insideSupersetGroup && exIdx === currentActiveExIdx && !isExerciseAllDone;
@@ -3654,10 +3708,10 @@
 
                 const setsHtml = (ex.sets || []).map((s, setIdx) => {
                     const setKey = `${exIdx}-${setIdx}`;
-                    const isRowActive = gymKeypadState && gymKeypadState.exIdx === exIdx && gymKeypadState.setIdx === setIdx;
-                    const isWeightActive = isRowActive && gymKeypadState.field === 'weight';
-                    const isRepsActive = isRowActive && gymKeypadState.field === 'reps';
-                    const isRpeActive = isRowActive && gymKeypadState.field === 'rpe';
+                    const isRowActive = (gymKeypadState && gymKeypadState.exIdx === exIdx && gymKeypadState.setIdx === setIdx) || supersetNextTargetSetKey === setKey;
+                    const isWeightActive = gymKeypadState && gymKeypadState.exIdx === exIdx && gymKeypadState.setIdx === setIdx && gymKeypadState.field === 'weight';
+                    const isRepsActive = gymKeypadState && gymKeypadState.exIdx === exIdx && gymKeypadState.setIdx === setIdx && gymKeypadState.field === 'reps';
+                    const isRpeActive = gymKeypadState && gymKeypadState.exIdx === exIdx && gymKeypadState.setIdx === setIdx && gymKeypadState.field === 'rpe';
 
                     const typeMeta = getSetTypeDisplayMeta(s, setIdx + 1);
                     const isFailureSet = s.type === 'failure';
@@ -3756,6 +3810,7 @@
                                         </div>
                                         ${modeSubtitle ? `<div class="text-[10px] font-mono font-bold text-emerald-400 mt-0.5">${escapeHtml(modeSubtitle)}</div>` : ''}
                                         <div class="text-[11px] font-mono text-slate-400 mt-0.5 truncate">${escapeHtml(prevSummary)}</div>
+                                        ${ghostPaceBarHtml}
                                         ${!ex.collapsed && overloadTarget ? `
                                             <div onclick="event.stopPropagation()" class="flex items-center gap-1.5 flex-wrap mt-1">
                                                 <button type="button" onclick="applyOverloadTargetToExercise(${exIdx}, '${overloadTarget.primaryMode}')" class="px-2 py-0.5 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-mono font-extrabold text-emerald-400 transition" title="Tap to apply recommended double-progression target">
@@ -3830,9 +3885,20 @@
 
             container.innerHTML = blocks.join('');
 
+            if (supersetNextTargetSetKey) {
+                const targetKeyToScroll = supersetNextTargetSetKey;
+                requestAnimationFrame(() => {
+                    const targetRow = document.querySelector(`[data-set-row="${targetKeyToScroll}"]`);
+                    if (targetRow) {
+                        targetRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
+            }
+
             lastCheckedSetKey = null;
             lastAddedSetKey = null;
             lastCompletedExerciseIdx = null;
+            supersetNextTargetSetKey = null;
             updateFloorFlatOverlayContent();
         }
 
@@ -6820,8 +6886,231 @@
             a.download = `sambos-slambo-backup-${getTodayIsoDate()}.json`;
             a.click();
             setTimeout(() => URL.revokeObjectURL(url), 4000);
-            showToast('JSON backup exported');
         }
+
+        async function shareWeeklySlamboRecap() {
+            const cutoff = new Date();
+            cutoff.setDate(cutoff.getDate() - 7);
+        cutoff.setDate(cutoff.getDate() - 7);
+        const cutoffIso = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, '0')}-${String(cutoff.getDate()).padStart(2, '0')}`;
+        const todayIso = getTodayIsoDate();
+
+        const weeklySessions = [...sessions]
+            .filter(s => (s.date || '') >= cutoffIso)
+            .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+
+        let weeklyTonnage = 0;
+        let weeklySets = 0;
+        let weeklyMinutes = 0;
+        const muscleSets = {};
+        let topLiftName = '';
+        let topLiftText = '';
+        let topLift1RM = 0;
+
+        weeklySessions.forEach(sess => {
+            weeklyMinutes += Number(sess.durationMin) || 45;
+            (sess.exercises || []).forEach(ex => {
+                const muscle = inferExerciseMuscleGroup(ex.name, sess.splitName) || 'General';
+                (ex.sets || []).forEach(st => {
+                    weeklySets++;
+                    muscleSets[muscle] = (muscleSets[muscle] || 0) + 1;
+                    const effW = getEffectiveSetLoad(ex.name, st.weight);
+                    const reps = Number(st.reps) || 0;
+                    weeklyTonnage += effW * reps;
+                    const e1 = computeOneRepMax(effW, reps);
+                    if (e1 > topLift1RM && effW > 0 && reps > 0) {
+                        topLift1RM = e1;
+                        topLiftName = ex.name;
+                        topLiftText = `${effW} kg × ${reps}`;
+                    }
+                });
+            });
+        });
+
+        weeklyTonnage = Math.round(weeklyTonnage);
+        const lifetimeStats = computeLifetimeIronStats(sessions);
+        const accentHex = getComputedStyle(document.documentElement).getPropertyValue('--accent-hex').trim() || '#3b82f6';
+        const topMuscles = Object.entries(muscleSets).sort((a, b) => b[1] - a[1]).slice(0, 4);
+
+        const canvas = document.createElement('canvas');
+        const scale = 2;
+        const w = 440;
+        const h = 580;
+        canvas.width = w * scale;
+        canvas.height = h * scale;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        ctx.scale(scale, scale);
+
+        // Dark obsidian background
+        ctx.fillStyle = '#09090b';
+        ctx.fillRect(0, 0, w, h);
+
+        // Subtle grid lines
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx < w; gx += 22) {
+            ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+        }
+        for (let gy = 0; gy < h; gy += 22) {
+            ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+        }
+
+        // Accent top bar & outer border
+        ctx.fillStyle = accentHex;
+        ctx.fillRect(0, 0, w, 6);
+        ctx.strokeStyle = '#272732';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(1, 1, w - 2, h - 2);
+
+        // Header
+        ctx.fillStyle = accentHex;
+        ctx.font = '800 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('7-DAY PERFORMANCE REPORT', 28, 38);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'italic 900 32px Impact, "Arial Black", sans-serif';
+        ctx.fillText("SAMBO'S SLAMBO", 28, 74);
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.fillText(`${formatDisplayDate(cutoffIso)} — ${formatDisplayDate(todayIso)}`, 28, 96);
+
+        // Rank Badge Pill
+        ctx.fillStyle = '#121216';
+        ctx.strokeStyle = accentHex;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(28, 114, w - 56, 48, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = accentHex;
+        ctx.font = '800 11px "JetBrains Mono", monospace';
+        ctx.fillText(lifetimeStats.currentRank.badge, 44, 135);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 14px Inter, sans-serif';
+        ctx.fillText(lifetimeStats.currentRank.name, 44, 153);
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '700 11px "JetBrains Mono", monospace';
+        ctx.fillText(`LIFETIME: ${lifetimeStats.totalKg.toLocaleString()} KG`, w - 44, 143);
+
+        // 2x2 KPI Cards
+        const kpis = [
+            { label: 'WEEKLY TONNAGE', val: `${weeklyTonnage.toLocaleString()} kg`, color: accentHex },
+            { label: 'SESSIONS LOGGED', val: `${weeklySessions.length}`, color: '#ffffff' },
+            { label: 'WORKING SETS', val: `${weeklySets}`, color: '#ffffff' },
+            { label: 'TIME UNDER IRON', val: `${weeklyMinutes} min`, color: '#ffffff' }
+        ];
+        kpis.forEach((k, idx) => {
+            const col = idx % 2;
+            const row = Math.floor(idx / 2);
+            const bx = 28 + col * 196;
+            const by = 178 + row * 84;
+            ctx.fillStyle = '#121216';
+            ctx.strokeStyle = '#272732';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, 188, 74, 14);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '700 10px "JetBrains Mono", monospace';
+            ctx.fillText(k.label, bx + 14, by + 24);
+
+            ctx.fillStyle = k.color;
+            ctx.font = '800 21px "JetBrains Mono", monospace';
+            ctx.fillText(k.val, bx + 14, by + 54);
+        });
+
+        // Top Lift Highlight Box
+        ctx.fillStyle = '#121216';
+        ctx.strokeStyle = '#272732';
+        ctx.beginPath();
+        ctx.roundRect(28, 356, w - 56, 64, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#fbbf24';
+        ctx.font = '800 10px "JetBrains Mono", monospace';
+        ctx.fillText('★ HEAVIEST OUTPUT THIS WEEK', 42, 378);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 14px Inter, sans-serif';
+        ctx.fillText(topLiftName ? `${topLiftName} — ${topLiftText}` : 'No sets logged in the last 7 days', 42, 402);
+
+        // Top Muscle Groups Breakdown
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '800 10px "JetBrains Mono", monospace';
+        ctx.fillText('MUSCLE GROUP FOCUS (WORKING SETS)', 28, 444);
+
+        if (topMuscles.length === 0) {
+            ctx.fillStyle = '#64748b';
+            ctx.font = '600 12px Inter, sans-serif';
+            ctx.fillText('Log a workout this week to populate muscle breakdown.', 28, 470);
+        } else {
+            const maxM = Math.max(...topMuscles.map(m => m[1]), 1);
+            topMuscles.forEach(([mName, cnt], idx) => {
+                const my = 464 + idx * 22;
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '700 11px Inter, sans-serif';
+                ctx.fillText(mName, 28, my);
+
+                const barX = 120;
+                const barW = 220;
+                ctx.fillStyle = '#18181f';
+                ctx.beginPath();
+                ctx.roundRect(barX, my - 9, barW, 10, 5);
+                ctx.fill();
+
+                ctx.fillStyle = accentHex;
+                ctx.beginPath();
+                ctx.roundRect(barX, my - 9, Math.max(12, Math.round((cnt / maxM) * barW)), 10, 5);
+                ctx.fill();
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#94a3b8';
+                ctx.font = '700 11px "JetBrains Mono", monospace';
+                ctx.fillText(`${cnt} sets`, w - 28, my);
+            });
+        }
+
+        // Footer
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#475569';
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.fillText("GENERATED BY SAMBO'S SLAMBO", w / 2, h - 18);
+
+        canvas.toBlob(async (blob) => {
+            if (!blob) return;
+            const fileName = `slambo-weekly-recap-${todayIso}.png`;
+            const file = new File([blob], fileName, { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({
+                        title: "Sambo's Slambo — Weekly Recap",
+                        text: `7-Day Tonnage: ${weeklyTonnage.toLocaleString()} kg across ${weeklySessions.length} sessions`,
+                        files: [file]
+                    });
+                    return;
+                } catch (err) {}
+            }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+        }, 'image/png');
+    }
 
         function exportDataAsCSV() {
             const rows = [['Date', 'Split', 'Exercise', 'Set', 'Weight_kg', 'Reps', 'RPE', 'Set_Type']];
