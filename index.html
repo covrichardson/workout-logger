@@ -2415,8 +2415,8 @@
                 </div>
                 <input type="text" id="swap-ex-search-input" oninput="renderSwapExerciseModalList(${exIdx})" placeholder="Search or type new exercise name..."
                     class="w-full h-10 px-3 rounded-xl bg-obsidian border border-slateborder text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <div id="swap-ex-list-container" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
-            `);
+                <div id="swap-ex-list-container" class="space-y-2 max-h-52 sm:max-h-72 overflow-y-auto pr-1"></div>
+            `, { topAligned: true });
 
             renderSwapExerciseModalList(exIdx);
         }
@@ -7250,28 +7250,73 @@
         // =====================================================================
         // SHARED HELPERS: MODAL, TOAST, PARTICLES, DATES, ESCAPING
         // =====================================================================
+        let modalViewportCleanup = null;
+
         function openModal(innerHtml, options = {}) {
             const backdrop = document.getElementById('app-modal-backdrop');
             const card = document.getElementById('app-modal-card');
             if (!backdrop || !card) return;
+            if (modalViewportCleanup) {
+                modalViewportCleanup();
+                modalViewportCleanup = null;
+            }
             const isFull = Boolean(options && options.fullScreen);
+            const isTop = Boolean(options && options.topAligned);
             backdrop.className = isFull
                 ? 'fixed inset-0 z-50 bg-obsidian flex items-stretch justify-center p-0 animate-backdrop-enter'
-                : 'fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 animate-backdrop-enter';
+                : (isTop
+                    ? 'fixed inset-x-0 top-0 z-50 bg-black/75 backdrop-blur-sm flex items-start justify-center p-3 pt-4 overflow-y-auto animate-backdrop-enter'
+                    : 'fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 animate-backdrop-enter');
             card.className = isFull
                 ? 'w-full max-w-2xl h-full bg-slatepanel p-4 flex flex-col gap-3 shadow-2xl overflow-hidden animate-modal-enter'
-                : 'w-full max-w-md bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto animate-modal-enter';
+                : (isTop
+                    ? 'w-full max-w-md bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-3 shadow-2xl overflow-y-auto animate-modal-enter'
+                    : 'w-full max-w-md bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto animate-modal-enter');
             card.innerHTML = innerHtml;
             backdrop.classList.remove('hidden');
+
+            if (isTop) {
+                const syncToVisualViewport = () => {
+                    const vv = window.visualViewport;
+                    const visibleH = vv ? vv.height : window.innerHeight;
+                    const offsetTop = vv ? vv.offsetTop : 0;
+                    backdrop.style.height = `${visibleH}px`;
+                    backdrop.style.transform = offsetTop ? `translateY(${offsetTop}px)` : '';
+                    card.style.maxHeight = `${Math.max(200, visibleH - 24)}px`;
+                };
+                syncToVisualViewport();
+                if (window.visualViewport) {
+                    window.visualViewport.addEventListener('resize', syncToVisualViewport);
+                    window.visualViewport.addEventListener('scroll', syncToVisualViewport);
+                    modalViewportCleanup = () => {
+                        window.visualViewport.removeEventListener('resize', syncToVisualViewport);
+                        window.visualViewport.removeEventListener('scroll', syncToVisualViewport);
+                        backdrop.style.height = '';
+                        backdrop.style.transform = '';
+                        card.style.maxHeight = '';
+                    };
+                }
+            } else {
+                backdrop.style.height = '';
+                backdrop.style.transform = '';
+                card.style.maxHeight = '';
+            }
         }
 
         function closeModal() {
+            if (modalViewportCleanup) {
+                modalViewportCleanup();
+                modalViewportCleanup = null;
+            }
             const backdrop = document.getElementById('app-modal-backdrop');
             const card = document.getElementById('app-modal-card');
             if (backdrop) {
+                backdrop.style.height = '';
+                backdrop.style.transform = '';
                 backdrop.className = 'fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3';
             }
             if (card) {
+                card.style.maxHeight = '';
                 card.className = 'w-full max-w-md bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto';
             }
         }
