@@ -946,9 +946,6 @@
                         <p id="history-streak-subtitle" class="text-xs text-slate-400">0 week streak • 0 sessions this month</p>
                     </div>
                     <div class="flex items-center gap-1.5">
-                        <button type="button" onclick="shareWeeklySlamboRecap()" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-extrabold text-emerald-400 transition shrink-0">
-                            Share Weekly Recap
-                        </button>
                         <button type="button" onclick="changeHistoryCalendarMonth(-1)" class="w-8 h-8 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-bold text-slate-300" title="Previous Month">◀</button>
                         <span id="history-calendar-month-label" class="px-2 text-xs font-mono font-extrabold text-white min-w-[84px] text-center">Dec 2026</span>
                         <button type="button" onclick="changeHistoryCalendarMonth(1)" class="w-8 h-8 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-bold text-slate-300" title="Next Month">▶</button>
@@ -956,6 +953,17 @@
                 </div>
                 <div id="history-calendar-grid" class="space-y-1.5">
                 </div>
+            </div>
+
+            <!-- Dedicated Weekly Slambo Recap Card -->
+            <div class="bg-slatepanel border border-slateborder rounded-2xl p-4 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                    <h3 class="text-sm font-extrabold text-white">Weekly Slambo Recap</h3>
+                    <p class="text-xs text-slate-400">Share your 7-day tonnage, PRs &amp; rank summary</p>
+                </div>
+                <button type="button" onclick="shareWeeklySlamboRecap()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian text-xs font-extrabold shadow shrink-0 transition">
+                    Share Recap
+                </button>
             </div>
 
             <div class="bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-3">
@@ -1191,7 +1199,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.14</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.15</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -6889,228 +6897,163 @@
         }
 
         async function shareWeeklySlamboRecap() {
-            const cutoff = new Date();
-            cutoff.setDate(cutoff.getDate() - 7);
-        cutoff.setDate(cutoff.getDate() - 7);
-        const cutoffIso = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, '0')}-${String(cutoff.getDate()).padStart(2, '0')}`;
-        const todayIso = getTodayIsoDate();
+            const styles = getComputedStyle(document.documentElement);
+            const accentHex = (styles.getPropertyValue('--accent-hex') || styles.getPropertyValue('--color-accent') || '#3b82f6').trim();
+            const isLight = document.documentElement.classList.contains('light-theme') ||
+                            (typeof userSettings !== 'undefined' && (userSettings.themeMode === 'light' || userSettings.theme === 'light'));
 
-        const weeklySessions = [...sessions]
-            .filter(s => (s.date || '') >= cutoffIso)
-            .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+            const bgMain = isLight ? '#f1f5f9' : '#09090b';
+            const bgCard = isLight ? '#ffffff' : '#121216';
+            const borderCol = isLight ? '#cbd5e1' : '#272732';
+            const textMain = isLight ? '#0f172a' : '#f4f4f5';
+            const textMuted = isLight ? '#475569' : '#94a3b8';
 
-        let weeklyTonnage = 0;
-        let weeklySets = 0;
-        let weeklyMinutes = 0;
-        const muscleSets = {};
-        let topLiftName = '';
-        let topLiftText = '';
-        let topLift1RM = 0;
+            const now = new Date();
+            const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+            const weekSessions = (sessions || []).filter(s => {
+                if (!s.date) return false;
+                const d = new Date(s.date + 'T00:00:00');
+                return d >= sevenDaysAgo;
+            });
 
-        weeklySessions.forEach(sess => {
-            weeklyMinutes += Number(sess.durationMin) || 45;
-            (sess.exercises || []).forEach(ex => {
-                const muscle = inferExerciseMuscleGroup(ex.name, sess.splitName) || 'General';
-                (ex.sets || []).forEach(st => {
-                    weeklySets++;
-                    muscleSets[muscle] = (muscleSets[muscle] || 0) + 1;
-                    const effW = getEffectiveSetLoad(ex.name, st.weight);
-                    const reps = Number(st.reps) || 0;
-                    weeklyTonnage += effW * reps;
-                    const e1 = computeOneRepMax(effW, reps);
-                    if (e1 > topLift1RM && effW > 0 && reps > 0) {
-                        topLift1RM = e1;
-                        topLiftName = ex.name;
-                        topLiftText = `${effW} kg × ${reps}`;
-                    }
+            let totalTonnage = 0;
+            let totalSets = 0;
+            let topLift = { name: 'None logged', weight: 0, reps: 0 };
+            const muscleCounts = {};
+
+            weekSessions.forEach(sess => {
+                (sess.exercises || []).forEach(ex => {
+                    const m = (typeof inferExerciseMuscleGroup === 'function'
+                        ? inferExerciseMuscleGroup(ex.name, sess.splitName)
+                        : (getExerciseMeta(ex.name)?.muscle || 'General'));
+                    muscleCounts[m] = (muscleCounts[m] || 0) + (ex.sets?.length || 0);
+                    (ex.sets || []).forEach(set => {
+                        const w = typeof getEffectiveSetLoad === 'function'
+                            ? getEffectiveSetLoad(ex.name, set.weight)
+                            : (Number(set.weight) || 0);
+                        const r = Number(set.reps) || 0;
+                        totalTonnage += w * r;
+                        totalSets++;
+                        if (w > topLift.weight || (w === topLift.weight && r > topLift.reps)) {
+                            topLift = { name: ex.name, weight: w, reps: r };
+                        }
+                    });
                 });
             });
-        });
 
-        weeklyTonnage = Math.round(weeklyTonnage);
-        const lifetimeStats = computeLifetimeIronStats(sessions);
-        const accentHex = getComputedStyle(document.documentElement).getPropertyValue('--accent-hex').trim() || '#3b82f6';
-        const topMuscles = Object.entries(muscleSets).sort((a, b) => b[1] - a[1]).slice(0, 4);
+            const topMuscle = Object.entries(muscleCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'Full Body';
+            const lifetimeInfo = typeof computeLifetimeIronStats === 'function' ? computeLifetimeIronStats(sessions) : null;
+            const rankName = lifetimeInfo?.currentRank?.name || lifetimeInfo?.rankTitle || 'IRON LIFTER';
 
-        const canvas = document.createElement('canvas');
-        const scale = 2;
-        const w = 440;
-        const h = 580;
-        canvas.width = w * scale;
-        canvas.height = h * scale;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) return;
+            const canvas = document.createElement('canvas');
+            canvas.width = 1080;
+            canvas.height = 1350;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
 
-        ctx.scale(scale, scale);
+            ctx.fillStyle = bgMain;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // Dark obsidian background
-        ctx.fillStyle = '#09090b';
-        ctx.fillRect(0, 0, w, h);
+            const glow = ctx.createRadialGradient(540, 220, 40, 540, 220, 620);
+            glow.addColorStop(0, accentHex + (isLight ? '26' : '38'));
+            glow.addColorStop(1, 'transparent');
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // Subtle grid lines
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
-        ctx.lineWidth = 1;
-        for (let gx = 0; gx < w; gx += 22) {
-            ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
-        }
-        for (let gy = 0; gy < h; gy += 22) {
-            ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
-        }
+            ctx.fillStyle = accentHex;
+            ctx.font = '800 28px "JetBrains Mono", monospace';
+            ctx.fillText("SAMBO'S SLAMBO • 7-DAY RECAP", 72, 110);
 
-        // Accent top bar & outer border
-        ctx.fillStyle = accentHex;
-        ctx.fillRect(0, 0, w, 6);
-        ctx.strokeStyle = '#272732';
-        ctx.lineWidth = 2;
-        ctx.strokeRect(1, 1, w - 2, h - 2);
+            ctx.fillStyle = textMain;
+            ctx.font = 'italic 900 74px "Anton", Impact, sans-serif';
+            ctx.fillText('WEEKLY REPORT', 72, 190);
 
-        // Header
-        ctx.fillStyle = accentHex;
-        ctx.font = '800 11px "JetBrains Mono", monospace';
-        ctx.textAlign = 'left';
-        ctx.fillText('7-DAY PERFORMANCE REPORT', 28, 38);
+            ctx.fillStyle = textMuted;
+            ctx.font = '600 26px "JetBrains Mono", monospace';
+            ctx.fillText(`${sevenDaysAgo.toLocaleDateString('en-GB')} – ${now.toLocaleDateString('en-GB')}`, 72, 238);
 
-        ctx.fillStyle = '#ffffff';
-        ctx.font = 'italic 900 32px Impact, "Arial Black", sans-serif';
-        ctx.fillText("SAMBO'S SLAMBO", 28, 74);
-
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '600 11px "JetBrains Mono", monospace';
-        ctx.fillText(`${formatDisplayDate(cutoffIso)} — ${formatDisplayDate(todayIso)}`, 28, 96);
-
-        // Rank Badge Pill
-        ctx.fillStyle = '#121216';
-        ctx.strokeStyle = accentHex;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect(28, 114, w - 56, 48, 12);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = accentHex;
-        ctx.font = '800 11px "JetBrains Mono", monospace';
-        ctx.fillText(lifetimeStats.currentRank.badge, 44, 135);
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '800 14px Inter, sans-serif';
-        ctx.fillText(lifetimeStats.currentRank.name, 44, 153);
-
-        ctx.textAlign = 'right';
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '700 11px "JetBrains Mono", monospace';
-        ctx.fillText(`LIFETIME: ${lifetimeStats.totalKg.toLocaleString()} KG`, w - 44, 143);
-
-        // 2x2 KPI Cards
-        const kpis = [
-            { label: 'WEEKLY TONNAGE', val: `${weeklyTonnage.toLocaleString()} kg`, color: accentHex },
-            { label: 'SESSIONS LOGGED', val: `${weeklySessions.length}`, color: '#ffffff' },
-            { label: 'WORKING SETS', val: `${weeklySets}`, color: '#ffffff' },
-            { label: 'TIME UNDER IRON', val: `${weeklyMinutes} min`, color: '#ffffff' }
-        ];
-        kpis.forEach((k, idx) => {
-            const col = idx % 2;
-            const row = Math.floor(idx / 2);
-            const bx = 28 + col * 196;
-            const by = 178 + row * 84;
-            ctx.fillStyle = '#121216';
-            ctx.strokeStyle = '#272732';
-            ctx.lineWidth = 1.5;
+            ctx.fillStyle = bgCard;
+            ctx.strokeStyle = accentHex;
+            ctx.lineWidth = 4;
             ctx.beginPath();
-            ctx.roundRect(bx, by, 188, 74, 14);
+            ctx.roundRect(72, 290, 936, 260, 32);
             ctx.fill();
             ctx.stroke();
 
-            ctx.textAlign = 'left';
-            ctx.fillStyle = '#94a3b8';
-            ctx.font = '700 10px "JetBrains Mono", monospace';
-            ctx.fillText(k.label, bx + 14, by + 24);
+            ctx.fillStyle = textMuted;
+            ctx.font = '800 24px "JetBrains Mono", monospace';
+            ctx.fillText('TOTAL WEEKLY TONNAGE', 120, 360);
 
-            ctx.fillStyle = k.color;
-            ctx.font = '800 21px "JetBrains Mono", monospace';
-            ctx.fillText(k.val, bx + 14, by + 54);
-        });
+            ctx.fillStyle = accentHex;
+            ctx.font = '900 92px "JetBrains Mono", monospace';
+            ctx.fillText(`${Math.round(totalTonnage).toLocaleString()} kg`, 120, 475);
 
-        // Top Lift Highlight Box
-        ctx.fillStyle = '#121216';
-        ctx.strokeStyle = '#272732';
-        ctx.beginPath();
-        ctx.roundRect(28, 356, w - 56, 64, 14);
-        ctx.fill();
-        ctx.stroke();
+            const stats = [
+                { label: 'SESSIONS', value: `${weekSessions.length}` },
+                { label: 'WORKING SETS', value: `${totalSets}` },
+                { label: 'TOP FOCUS', value: topMuscle.toUpperCase() },
+                { label: 'IRON RANK', value: rankName.toUpperCase() }
+            ];
 
-        ctx.textAlign = 'left';
-        ctx.fillStyle = '#fbbf24';
-        ctx.font = '800 10px "JetBrains Mono", monospace';
-        ctx.fillText('★ HEAVIEST OUTPUT THIS WEEK', 42, 378);
+            stats.forEach((st, i) => {
+                const col = i % 2;
+                const row = Math.floor(i / 2);
+                const x = 72 + col * 484;
+                const y = 590 + row * 220;
 
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '800 14px Inter, sans-serif';
-        ctx.fillText(topLiftName ? `${topLiftName} — ${topLiftText}` : 'No sets logged in the last 7 days', 42, 402);
-
-        // Top Muscle Groups Breakdown
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '800 10px "JetBrains Mono", monospace';
-        ctx.fillText('MUSCLE GROUP FOCUS (WORKING SETS)', 28, 444);
-
-        if (topMuscles.length === 0) {
-            ctx.fillStyle = '#64748b';
-            ctx.font = '600 12px Inter, sans-serif';
-            ctx.fillText('Log a workout this week to populate muscle breakdown.', 28, 470);
-        } else {
-            const maxM = Math.max(...topMuscles.map(m => m[1]), 1);
-            topMuscles.forEach(([mName, cnt], idx) => {
-                const my = 464 + idx * 22;
-                ctx.textAlign = 'left';
-                ctx.fillStyle = '#e2e8f0';
-                ctx.font = '700 11px Inter, sans-serif';
-                ctx.fillText(mName, 28, my);
-
-                const barX = 120;
-                const barW = 220;
-                ctx.fillStyle = '#18181f';
+                ctx.fillStyle = bgCard;
+                ctx.strokeStyle = borderCol;
+                ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.roundRect(barX, my - 9, barW, 10, 5);
+                ctx.roundRect(x, y, 452, 190, 28);
                 ctx.fill();
+                ctx.stroke();
 
-                ctx.fillStyle = accentHex;
-                ctx.beginPath();
-                ctx.roundRect(barX, my - 9, Math.max(12, Math.round((cnt / maxM) * barW)), 10, 5);
-                ctx.fill();
+                ctx.fillStyle = textMuted;
+                ctx.font = '800 22px "JetBrains Mono", monospace';
+                ctx.fillText(st.label, x + 36, y + 62);
 
-                ctx.textAlign = 'right';
-                ctx.fillStyle = '#94a3b8';
-                ctx.font = '700 11px "JetBrains Mono", monospace';
-                ctx.fillText(`${cnt} sets`, w - 28, my);
+                ctx.fillStyle = textMain;
+                ctx.font = '900 42px "Inter", system-ui, sans-serif';
+                ctx.fillText(st.value, x + 36, y + 132);
             });
+
+            ctx.fillStyle = bgCard;
+            ctx.strokeStyle = borderCol;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(72, 1050, 936, 170, 28);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = accentHex;
+            ctx.font = '800 22px "JetBrains Mono", monospace';
+            ctx.fillText('HEAVIEST SET THIS WEEK', 112, 1110);
+
+            ctx.fillStyle = textMain;
+            ctx.font = '900 34px "Inter", system-ui, sans-serif';
+            const topText = topLift.weight > 0
+                ? `${topLift.name} — ${topLift.weight} kg × ${topLift.reps}`
+                : 'No sets logged in the last 7 days';
+            ctx.fillText(topText.slice(0, 40), 112, 1168);
+
+            canvas.toBlob(async (blob) => {
+                if (!blob) return;
+                const file = new File([blob], 'sambos-slambo-weekly-recap.png', { type: 'image/png' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    try {
+                        await navigator.share({ files: [file], title: "Sambo's Slambo Weekly Recap" });
+                        return;
+                    } catch (err) {}
+                }
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'sambos-slambo-weekly-recap.png';
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 4000);
+            }, 'image/png');
         }
-
-        // Footer
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#475569';
-        ctx.font = '700 10px "JetBrains Mono", monospace';
-        ctx.fillText("GENERATED BY SAMBO'S SLAMBO", w / 2, h - 18);
-
-        canvas.toBlob(async (blob) => {
-            if (!blob) return;
-            const fileName = `slambo-weekly-recap-${todayIso}.png`;
-            const file = new File([blob], fileName, { type: 'image/png' });
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                try {
-                    await navigator.share({
-                        title: "Sambo's Slambo — Weekly Recap",
-                        text: `7-Day Tonnage: ${weeklyTonnage.toLocaleString()} kg across ${weeklySessions.length} sessions`,
-                        files: [file]
-                    });
-                    return;
-                } catch (err) {}
-            }
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = fileName;
-            a.click();
-            setTimeout(() => URL.revokeObjectURL(url), 4000);
-        }, 'image/png');
-    }
 
         function exportDataAsCSV() {
             const rows = [['Date', 'Split', 'Exercise', 'Set', 'Weight_kg', 'Reps', 'RPE', 'Set_Type']];
