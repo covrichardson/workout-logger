@@ -1173,7 +1173,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.9</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.10</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -2761,14 +2761,26 @@
 
             const nextWeight = Math.round((topWeight + step) * 100) / 100;
             const allHitCeiling = topWeightSets.every(s => s.reps >= maxReps);
+            const failureCount = validSets.filter(s => s.type === 'failure').length;
+            const hadAnyFailure = failureCount > 0;
+            const hasNonFailureSets = failureCount < validSets.length;
 
+            // If a set hit failure before the rep ceiling, only add +1 rep to non-failure sets
+            // so you build reserve on earlier sets without burning out on the failure set.
             const repPlan = validSets.map(s => {
                 if (s.weight < topWeight) return s.reps;
+                if (s.type === 'failure' && s.reps < maxReps && hasNonFailureSets) {
+                    return s.reps;
+                }
                 return Math.min(maxReps, s.reps + 1);
             });
             const repPlanSummary = repPlan.join('/');
 
-            if (sharpFatigueDrop) {
+            // Multiple failure sets or sharp fatigue drop -> consolidate before adding weight
+            if (sharpFatigueDrop || failureCount >= 2) {
+                const reasonTag = failureCount >= 2
+                    ? `${failureCount}× Failure`
+                    : `RPE ${avgRpe.toFixed(1)}`;
                 return {
                     phase: 'consolidate',
                     topWeight,
@@ -2780,13 +2792,30 @@
                     step,
                     repPlan,
                     primaryMode: 'consolidate',
-                    primaryLabel: `⚖️ Consolidate: ${topWeight}kg × ${validSets.map(s => s.reps).join('/')} (RPE ${avgRpe.toFixed(1)})`,
+                    primaryLabel: `⚖️ Consolidate: ${topWeight}kg × ${validSets.map(s => s.reps).join('/')} (${reasonTag})`,
                     secondaryMode: 'reps',
-                    secondaryLabel: `+1 Lagging Rep (${topWeight}kg)`
+                    secondaryLabel: `+1 Reserve Rep (${topWeight}kg)`
                 };
             }
 
             if (allHitCeiling) {
+                if (hadAnyFailure) {
+                    return {
+                        phase: 'levelup_or_own',
+                        topWeight,
+                        minSetReps,
+                        maxSetReps,
+                        minReps,
+                        maxReps,
+                        nextWeight,
+                        step,
+                        repPlan: validSets.map(s => s.reps),
+                        primaryMode: 'weight',
+                        primaryLabel: `⬆️ Level Up: ${nextWeight}kg × ${minReps}–${Math.min(maxReps, minReps + 2)} (+${step}kg)`,
+                        secondaryMode: 'consolidate',
+                        secondaryLabel: `Own Without [F]: ${topWeight}kg × ${maxSetReps}`
+                    };
+                }
                 return {
                     phase: 'levelup',
                     topWeight,
@@ -2815,7 +2844,9 @@
                 step,
                 repPlan,
                 primaryMode: 'reps',
-                primaryLabel: `🎯 Build Reps (${minReps}–${maxReps}): ${topWeight}kg × ${repPlanSummary}`,
+                primaryLabel: hadAnyFailure
+                    ? `🎯 Build Reserve (${minReps}–${maxReps}): ${topWeight}kg × ${repPlanSummary}`
+                    : `🎯 Build Reps (${minReps}–${maxReps}): ${topWeight}kg × ${repPlanSummary}`,
                 secondaryMode: 'weight',
                 secondaryLabel: `Heavy Jump: ${nextWeight}kg × ${minReps}`
             };
