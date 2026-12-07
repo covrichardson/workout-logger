@@ -1205,16 +1205,16 @@
     <canvas id="celebration-particle-canvas" class="fixed inset-0 z-50 pointer-events-none hidden"></canvas>
 
     <!-- Solid High-Contrast Gym-Floor HUD Overlay (Laid Flat & Still for 3s) -->
-    <div id="floor-flat-overlay" onclick="dismissFloorFlatOverlayManually()" class="fixed inset-0 z-50 hidden flex flex-col justify-between p-5 sm:p-8 select-none" style="background-color: #09090b !important; color: #ffffff !important;">
+    <div id="floor-flat-overlay" onclick="dismissFloorFlatOverlayManually()" class="fixed inset-0 z-50 hidden flex flex-col justify-between p-5 sm:p-8 select-none bg-obsidian text-white">
         <!-- Top Bar: Floor Mode Badge + Session Clock & Tonnage -->
-        <div class="flex items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div class="flex items-center justify-between gap-3 border-b border-slateborder pb-4">
             <div class="flex items-center gap-2.5">
                 <span class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse"></span>
-                <span class="font-mono font-extrabold text-xs sm:text-sm tracking-[0.2em] uppercase" style="color: #94a3b8 !important;">FLOOR HUD • PICK UP TO EXIT</span>
+                <span class="font-mono font-extrabold text-xs sm:text-sm tracking-[0.2em] uppercase text-slate-400">FLOOR HUD • PICK UP TO EXIT</span>
             </div>
             <div class="flex items-center gap-3 font-mono font-extrabold text-sm sm:text-base">
-                <span id="floor-hud-clock" style="color: #cbd5e1 !important;">00:00</span>
-                <span style="color: #475569 !important;">•</span>
+                <span id="floor-hud-clock" class="text-slate-300">00:00</span>
+                <span class="text-slate-500">•</span>
                 <span id="floor-hud-tonnage" class="text-emerald-400">0 kg</span>
             </div>
         </div>
@@ -1222,9 +1222,9 @@
         <!-- Center Stage: Rest Status, Exercise Name, Massive Weight & Reps -->
         <div class="my-auto py-4 space-y-6 text-center max-w-2xl mx-auto w-full">
             <!-- Live Rest Countdown / Ready Pill -->
-            <div id="floor-hud-rest-pill" class="inline-flex items-center justify-center gap-3 px-5 py-2.5 rounded-2xl border" style="background-color: #121216 !important; border-color: #272732 !important;">
+            <div id="floor-hud-rest-pill" class="inline-flex items-center justify-center gap-3 px-5 py-2.5 rounded-2xl bg-slatepanel border border-slateborder">
                 <span id="floor-hud-rest-label" class="font-mono font-extrabold text-xs sm:text-sm tracking-widest uppercase text-emerald-400">READY TO LIFT</span>
-                <span id="floor-hud-rest-timer" class="hidden font-mono font-black text-2xl sm:text-3xl" style="color: #fbbf24 !important;">01:30</span>
+                <span id="floor-hud-rest-timer" class="hidden font-mono font-black text-2xl sm:text-3xl text-amber-400">01:30</span>
             </div>
 
             <!-- Set Counter & Superset Indicator -->
@@ -1232,50 +1232,50 @@
                 <div id="floor-hud-set-badge" class="font-mono font-extrabold text-base sm:text-xl tracking-widest uppercase text-emerald-400">
                     SET 1 OF 3
                 </div>
-                <h2 id="floor-hud-exercise-name" class="font-black text-3xl sm:text-5xl leading-tight tracking-tight px-2" style="color: #ffffff !important;">
+                <h2 id="floor-hud-exercise-name" class="slambo-wordmark text-4xl sm:text-6xl leading-none tracking-wide px-2 text-white">
                     Flat Barbell Bench Press
                 </h2>
-                <div id="floor-hud-equipment-note" class="hidden font-mono font-bold text-xs sm:text-sm" style="color: #94a3b8 !important;"></div>
+                <div id="floor-hud-equipment-note" class="hidden font-mono font-bold text-xs sm:text-sm text-slate-400"></div>
             </div>
 
             <!-- Massive High-Contrast Weight & Reps Readout -->
             <div class="grid grid-cols-2 gap-3 sm:gap-5 pt-1">
-                <div class="rounded-3xl p-5 sm:p-7 border-2 flex flex-col items-center justify-center" style="background-color: #121216 !important; border-color: #272732 !important;">
-                    <span class="font-mono font-extrabold text-xs sm:text-sm tracking-[0.2em] uppercase mb-1" style="color: #94a3b8 !important;">WEIGHT</span>
+                <div class="rounded-3xl p-5 sm:p-7 bg-slatepanel border-2 border-slateborder flex flex-col items-center justify-center shadow-sm">
+                    <span class="font-mono font-extrabold text-xs sm:text-sm tracking-[0.2em] uppercase mb-1 text-slate-400">WEIGHT</span>
                     <div class="flex items-baseline justify-center gap-1.5">
-                        <span id="floor-hud-weight" class="font-mono font-black text-5xl sm:text-7xl tracking-tight" style="color: #ffffff !important;">80</span>
+                        <span id="floor-hud-weight" class="font-mono font-black text-5xl sm:text-7xl tracking-tight text-white">80</span>
                         <span class="font-mono font-extrabold text-xl sm:text-2xl text-emerald-400">kg</span>
                     </div>
-                    <span id="floor-hud-effective-weight" class="hidden font-mono font-bold text-xs mt-1.5" style="color: #94a3b8 !important;">Total: 160 kg</span>
+                    <span id="floor-hud-effective-weight" class="hidden font-mono font-bold text-xs mt-1.5 text-slate-400">Total: 160 kg</span>
                 </div>
 
-                <div class="rounded-3xl p-5 sm:p-7 border-2 flex flex-col items-center justify-center" style="background-color: #121216 !important; border-color: #272732 !important;">
-                    <span class="font-mono font-extrabold text-xs sm:text-sm tracking-[0.2em] uppercase mb-1" style="color: #94a3b8 !important;">REPS</span>
+                <div class="rounded-3xl p-5 sm:p-7 bg-slatepanel border-2 border-slateborder flex flex-col items-center justify-center shadow-sm">
+                    <span class="font-mono font-extrabold text-xs sm:text-sm tracking-[0.2em] uppercase mb-1 text-slate-400">REPS</span>
                     <div class="flex items-baseline justify-center gap-1.5">
                         <span id="floor-hud-reps" class="font-mono font-black text-5xl sm:text-7xl tracking-tight text-emerald-400">10</span>
-                        <span class="font-mono font-extrabold text-lg sm:text-xl" style="color: #94a3b8 !important;">reps</span>
+                        <span class="font-mono font-extrabold text-lg sm:text-xl text-slate-400">reps</span>
                     </div>
-                    <span id="floor-hud-rpe" class="hidden font-mono font-bold text-xs mt-1.5" style="color: #fbbf24 !important;">Target RPE 8</span>
+                    <span id="floor-hud-rpe" class="hidden font-mono font-bold text-xs mt-1.5 text-amber-400">Target RPE 8</span>
                 </div>
             </div>
 
             <!-- Previous Session Benchmark & Up-Next Preview -->
             <div class="space-y-1.5 pt-1">
-                <div id="floor-hud-prev-best" class="font-mono font-bold text-xs sm:text-base" style="color: #cbd5e1 !important;">
+                <div id="floor-hud-prev-best" class="font-mono font-bold text-xs sm:text-base text-slate-300">
                     LAST SESSION: 77.5 kg × 10
                 </div>
-                <div id="floor-hud-up-next" class="font-mono text-xs sm:text-sm truncate px-4" style="color: #64748b !important;">
+                <div id="floor-hud-up-next" class="font-mono text-xs sm:text-sm truncate px-4 text-slate-500">
                     NEXT: Incline Dumbbell Press
                 </div>
             </div>
         </div>
 
         <!-- Bottom Bar: Sets Progress & Manual Tap Dismiss -->
-        <div class="flex items-center justify-between gap-3 border-t border-slate-800 pt-4">
-            <div id="floor-hud-sets-summary" class="font-mono font-bold text-xs sm:text-sm" style="color: #94a3b8 !important;">
+        <div class="flex items-center justify-between gap-3 border-t border-slateborder pt-4">
+            <div id="floor-hud-sets-summary" class="font-mono font-bold text-xs sm:text-sm text-slate-400">
                 0 / 15 SETS COMPLETED
             </div>
-            <button type="button" onclick="dismissFloorFlatOverlayManually()" class="px-4 py-2 rounded-xl border font-mono font-extrabold text-xs uppercase tracking-wider" style="background-color: #18181f !important; border-color: #272732 !important; color: #e2e8f0 !important;">
+            <button type="button" onclick="dismissFloorFlatOverlayManually()" class="px-4 py-2 rounded-xl bg-slatecard border border-slateborder font-mono font-extrabold text-xs uppercase tracking-wider text-slate-200">
                 Tap to Dismiss
             </button>
         </div>
@@ -1536,7 +1536,10 @@
                     const z = accG.z;
                     const lateralTilt = Math.hypot(x, y);
                     // Generous ~28 deg tolerance so gym mats, camera bumps & cases still register flat
-                    isFlat = Math.abs(z) >= 8.2 && lateralTilt <= 4.6;
+                    // Slightly wider tolerance once overlay is active so minor floor shifts don't exit
+                    const minZ = floorOverlayVisible ? 7.6 : 8.2;
+                    const maxLateral = floorOverlayVisible ? 5.6 : 4.6;
+                    isFlat = Math.abs(z) >= minZ && lateralTilt <= maxLateral;
 
                     if (floorLastAccSample) {
                         deltaMag = Math.hypot(
@@ -1547,8 +1550,9 @@
                     }
                     floorLastAccSample = { x, y, z };
                 } else if (floorLatestBeta !== null && floorLatestGamma !== null) {
-                    const betaFlat = Math.abs(floorLatestBeta) <= 28 || Math.abs(Math.abs(floorLatestBeta) - 180) <= 28;
-                    const gammaFlat = Math.abs(floorLatestGamma) <= 28;
+                    const tiltTolerance = floorOverlayVisible ? 35 : 28;
+                    const betaFlat = Math.abs(floorLatestBeta) <= tiltTolerance || Math.abs(Math.abs(floorLatestBeta) - 180) <= tiltTolerance;
+                    const gammaFlat = Math.abs(floorLatestGamma) <= tiltTolerance;
                     isFlat = betaFlat && gammaFlat;
                 }
 
@@ -1559,10 +1563,11 @@
 
                 if (rot && typeof rot.alpha === 'number' && typeof rot.beta === 'number' && typeof rot.gamma === 'number') {
                     const rotMag = Math.hypot(rot.alpha, rot.beta, rot.gamma);
-                    if (rotMag > 18) deltaMag = Math.max(deltaMag, 1.2);
+                    const rotThreshold = floorOverlayVisible ? 55 : 18;
+                    if (rotMag > rotThreshold) deltaMag = Math.max(deltaMag, 3.2);
                 }
 
-                const movementThreshold = floorOverlayVisible ? 0.85 : 0.65;
+                const movementThreshold = floorOverlayVisible ? 2.6 : 0.65;
 
                 if (!isFlat || deltaMag > movementThreshold) {
                     floorStillSinceMs = null;
@@ -1624,7 +1629,10 @@
             if (restTimerRemainingSec > 0) {
                 const rm = Math.floor(restTimerRemainingSec / 60);
                 const rs = restTimerRemainingSec % 60;
-                if (restPill) restPill.style.borderColor = '#f59e0b';
+                if (restPill) {
+                    restPill.classList.remove('border-slateborder');
+                    restPill.classList.add('border-amber-500');
+                }
                 if (restLabel) {
                     restLabel.textContent = 'RESTING';
                     restLabel.className = 'font-mono font-extrabold text-xs sm:text-sm tracking-widest uppercase text-amber-400';
@@ -1634,7 +1642,10 @@
                     restTimerEl.classList.remove('hidden');
                 }
             } else {
-                if (restPill) restPill.style.borderColor = '#272732';
+                if (restPill) {
+                    restPill.classList.remove('border-amber-500');
+                    restPill.classList.add('border-slateborder');
+                }
                 if (restLabel) {
                     restLabel.textContent = 'READY TO LIFT';
                     restLabel.className = 'font-mono font-extrabold text-xs sm:text-sm tracking-widest uppercase text-emerald-400';
