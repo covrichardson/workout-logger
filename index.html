@@ -43,6 +43,34 @@
             --accent-soft: rgba(59, 130, 246, 0.14);
         }
 
+        /* Splash Screen Overlay */
+        #slambo-splash-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 9999;
+            background-color: #09090b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 380ms ease, visibility 380ms ease;
+        }
+        #slambo-splash-screen.splash-fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        #slambo-splash-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        #slambo-splash-skip {
+            position: absolute;
+            top: max(1rem, env(safe-area-inset-top));
+            right: 1rem;
+            z-index: 2;
+        }
+
         body {
             background-color: #09090b;
             color: #f4f4f5;
@@ -632,6 +660,15 @@
 </head>
 <body class="min-h-screen flex flex-col pb-24 selection:bg-emerald-500 selection:text-obsidian">
 
+    <!-- Splash Screen -->
+    <div id="slambo-splash-screen" aria-label="Splash Screen">
+        <video id="slambo-splash-video" src="gemini_generated_video_ec96a4df.mp4" autoplay muted playsinline preload="auto"></video>
+        <button id="slambo-splash-skip" type="button" onclick="dismissSlamboSplash()"
+            class="px-3 py-1.5 rounded-xl bg-black/60 hover:bg-black/80 border border-white/15 text-xs font-mono font-bold text-slate-200 backdrop-blur-sm">
+            Skip →
+        </button>
+    </div>
+
     <!-- Top Sticky Header -->
     <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-slateborder px-3 py-2.5">
         <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
@@ -653,7 +690,7 @@
                     <span class="text-[10px] font-extrabold text-amber-400">REST</span>
                     <span id="header-rest-countdown" class="font-mono font-extrabold text-xs text-amber-300">01:30</span>
                     <button type="button" onclick="adjustActiveRestTimer(30)" class="px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 font-mono text-[10px] font-extrabold text-amber-200">+30s</button>
-                    <button type="button" onclick="stopActiveRestTimer()" class="px-1 py-0.5 rounded text-[10px] font-extrabold text-slate-400 hover:text-white" title="Skip Rest">✕</button>
+                    <button type="button" onclick="stopActiveRestTimer()" class="px-1.5 py-0.5 rounded text-[10px] font-extrabold text-slate-400 hover:text-white" title="Skip Rest">✕</button>
                 </div>
 
                 <!-- Locked Active Session Timer Badge -->
@@ -1359,6 +1396,44 @@
 
     <script>
         // =====================================================================
+        // SPLASH SCREEN CONTROLLER
+        // =====================================================================
+        const SPLASH_VIDEO_SRC = 'gemini_generated_video_ec96a4df.mp4';
+        let splashDismissed = false;
+
+        function dismissSlamboSplash() {
+            if (splashDismissed) return;
+            splashDismissed = true;
+            const splash = document.getElementById('slambo-splash-screen');
+            const vid = document.getElementById('slambo-splash-video');
+            if (splash) {
+                splash.classList.add('splash-fade-out');
+                setTimeout(() => splash.remove(), 420);
+            }
+            if (vid) {
+                try { vid.pause(); } catch (e) {}
+            }
+        }
+
+        function initSlamboSplashScreen() {
+            const vid = document.getElementById('slambo-splash-video');
+            if (!vid) {
+                dismissSlamboSplash();
+                return;
+            }
+            vid.src = SPLASH_VIDEO_SRC;
+            vid.addEventListener('ended', dismissSlamboSplash, { once: true });
+            const fallbackTimer = setTimeout(dismissSlamboSplash, 11500);
+            vid.addEventListener('playing', () => clearTimeout(fallbackTimer), { once: true });
+            vid.addEventListener('error', dismissSlamboSplash, { once: true });
+
+            const playPromise = vid.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+                playPromise.catch(() => dismissSlamboSplash());
+            }
+        }
+
+        // =====================================================================
         // STORAGE KEYS (PRESERVED FOR EXISTING USER DATA COMPATIBILITY)
         // =====================================================================
         const STORAGE_KEY_SESSIONS = 'irontrack_metric_sessions_v2';
@@ -1629,6 +1704,7 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            initSlamboSplashScreen();
             initializeInstallablePWASupport();
             loadAllDataFromStorage();
             applyUserSettingsToUI();
@@ -6265,7 +6341,7 @@
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button type="button" onclick="openEditSplitModal('${escapeJsString(split.id)}')" class="px-2.5 py-1.5 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-extrabold text-emerald-400">Edit</button>
-                            <button type="button" onclick="deleteSplitTemplate('${escapeJsString(split.id)}')" class="px-2 py-1.5 rounded-xl bg-slatecard hover:bg-rose-500/20 border border-slateborder text-xs font-extrabold text-slate-400 hover:text-rose-300" title="Delete split">✕</button>
+                            <button type="button" onclick="deleteSplitTemplate('${escapeJsString(split.id)}')" class="px-2.5 py-1.5 rounded-xl bg-slatecard hover:bg-rose-500/20 border border-slateborder text-xs font-extrabold text-slate-400 hover:text-rose-300" title="Delete split">✕</button>
                         </div>
                     </div>
                 `).join('');
@@ -6297,7 +6373,7 @@
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button type="button" onclick="openEditLibraryExerciseModal('${escapeJsString(item.name)}')" class="px-2.5 py-1 rounded-lg bg-slatecard border border-slateborder text-[11px] font-extrabold text-sky-400">Edit</button>
-                            <button type="button" onclick="deleteLibraryExercise('${escapeJsString(item.name)}')" class="px-2 py-1 rounded-lg bg-slatecard hover:bg-rose-500/20 border border-slateborder text-[11px] font-extrabold text-slate-400 hover:text-rose-300">✕</button>
+                            <button type="button" onclick="deleteLibraryExercise('${escapeJsString(item.name)}')" class="px-2.5 py-1 rounded-lg bg-slatecard hover:bg-rose-500/20 border border-slateborder text-[11px] font-extrabold text-slate-400 hover:text-rose-300">✕</button>
                         </div>
                     </div>
                 `).join('');
@@ -7155,74 +7231,78 @@
             a.download = `sambos-slambo-logs-${getTodayIsoDate()}.csv`;
             a.click();
             setTimeout(() => URL.revokeObjectURL(url), 4000);
-            showToast('CSV exported');
+        }
+
+        function openJsonClipboardModal() {
+            const payload = JSON.stringify({
+                exportedAt: new Date().toISOString(),
+                settings: userSettings,
+                exerciseLibrary,
+                splitTemplates,
+                sessions
+            }, null, 2);
+            openModal(`
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-extrabold text-white">Copy or Paste Backup JSON</h3>
+                        <button type="button" onclick="closeModal()" class="text-xs font-bold text-slate-400">✕</button>
+                    </div>
+                    <textarea id="json-clipboard-textarea" rows="8" class="w-full p-2.5 rounded-xl bg-obsidian border border-slateborder font-mono text-[11px] text-slate-200">${escapeHtml(payload)}</textarea>
+                    <div class="flex items-center justify-end gap-2">
+                        <button type="button" onclick="copyJsonFromModal()" class="px-3.5 py-2 rounded-xl bg-slatecard border border-slateborder text-xs font-extrabold text-sky-400">Copy JSON</button>
+                        <button type="button" onclick="importJsonFromModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">Restore JSON</button>
+                    </div>
+                </div>
+            `);
+        }
+
+        function copyJsonFromModal() {
+            const ta = document.getElementById('json-clipboard-textarea');
+            if (!ta) return;
+            ta.select();
+            navigator.clipboard?.writeText(ta.value).catch(() => {});
+            showToast('JSON copied to clipboard');
+        }
+
+        function importJsonFromModal() {
+            const raw = document.getElementById('json-clipboard-textarea')?.value || '';
+            applyImportedPayloadText(raw);
         }
 
         function importDataFromJSONFile(event) {
             const file = event.target?.files?.[0];
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const parsed = JSON.parse(String(e.target?.result || '{}'));
-                    if (Array.isArray(parsed.sessions)) {
-                        sessions = parsed.sessions;
-                        saveSessionsToStorage();
-                    }
-                    if (Array.isArray(parsed.exerciseLibrary)) {
-                        exerciseLibrary = parsed.exerciseLibrary;
-                        saveLibraryToStorage();
-                    }
-                    if (Array.isArray(parsed.splitTemplates)) {
-                        splitTemplates = parsed.splitTemplates;
-                        saveTemplatesToStorage();
-                    }
-                    showToast('Backup restored successfully');
-                    renderLogTabView();
-                } catch (err) {
-                    showToast('Invalid JSON backup file');
-                }
-            };
+            reader.onload = () => applyImportedPayloadText(String(reader.result || ''));
             reader.readAsText(file);
+            event.target.value = '';
         }
 
-        function openJsonClipboardModal() {
-            const payload = JSON.stringify({ sessions, splitTemplates, exerciseLibrary });
-            openModal(`
-                <div class="space-y-3">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-base font-extrabold text-white">Copy / Paste JSON Backup</h3>
-                        <button type="button" onclick="closeModal()" class="text-xs font-bold text-slate-400">✕</button>
-                    </div>
-                    <textarea id="json-clipboard-textarea" rows="6" class="w-full p-2.5 rounded-xl bg-obsidian border border-slateborder font-mono text-[11px] text-white">${escapeHtml(payload)}</textarea>
-                    <div class="flex gap-2">
-                        <button type="button" onclick="copyJsonTextareaToClipboard()" class="flex-1 py-2 rounded-xl bg-slatecard border border-slateborder text-xs font-extrabold text-emerald-400">Copy JSON</button>
-                        <button type="button" onclick="restoreFromJsonTextarea()" class="flex-1 py-2 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">Restore Pasted</button>
-                    </div>
-                </div>
-            `);
-        }
-
-        function copyJsonTextareaToClipboard() {
-            const ta = document.getElementById('json-clipboard-textarea');
-            if (!ta) return;
-            ta.select();
-            document.execCommand('copy');
-            showToast('JSON copied to clipboard');
-        }
-
-        function restoreFromJsonTextarea() {
-            const ta = document.getElementById('json-clipboard-textarea');
-            if (!ta) return;
+        function applyImportedPayloadText(rawText) {
             try {
-                const parsed = JSON.parse(ta.value);
-                if (Array.isArray(parsed.sessions)) { sessions = parsed.sessions; saveSessionsToStorage(); }
-                if (Array.isArray(parsed.splitTemplates)) { splitTemplates = parsed.splitTemplates; saveTemplatesToStorage(); }
-                if (Array.isArray(parsed.exerciseLibrary)) { exerciseLibrary = parsed.exerciseLibrary; saveLibraryToStorage(); }
+                const parsed = JSON.parse(rawText);
+                if (Array.isArray(parsed.sessions)) {
+                    sessions = parsed.sessions;
+                    saveSessionsToStorage();
+                }
+                if (Array.isArray(parsed.exerciseLibrary) && parsed.exerciseLibrary.length > 0) {
+                    exerciseLibrary = parsed.exerciseLibrary;
+                    saveLibraryToStorage();
+                }
+                if (Array.isArray(parsed.splitTemplates) && parsed.splitTemplates.length > 0) {
+                    splitTemplates = parsed.splitTemplates;
+                    saveTemplatesToStorage();
+                }
+                if (parsed.settings && typeof parsed.settings === 'object') {
+                    userSettings = { ...DEFAULT_USER_SETTINGS, ...parsed.settings };
+                    saveSettingsToStorage();
+                    applyUserSettingsToUI();
+                }
                 closeModal();
-                showToast('Data restored');
+                renderLogTabView();
+                showToast('Backup restored successfully');
             } catch (e) {
-                showToast('Invalid JSON');
+                showToast('Invalid JSON backup file');
             }
         }
 
@@ -7230,16 +7310,16 @@
             openModal(`
                 <div class="space-y-3">
                     <h3 class="text-base font-extrabold text-white">Clear All Workout Logs?</h3>
-                    <p class="text-xs text-slate-400">This permanently deletes all saved workout sessions from this browser.</p>
-                    <div class="flex justify-end gap-2 pt-2">
+                    <p class="text-xs text-slate-400">This removes all saved workout sessions from local storage. Your splits and exercise library remain intact.</p>
+                    <div class="flex items-center justify-end gap-2 pt-2">
                         <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded-xl bg-slatecard border border-slateborder text-xs font-bold text-slate-300">Cancel</button>
-                        <button type="button" onclick="clearAllLoggedSessions()" class="px-3.5 py-2 rounded-xl bg-rose-500 text-white text-xs font-extrabold">Clear All Logs</button>
+                        <button type="button" onclick="clearAllWorkoutLogsConfirmed()" class="px-3.5 py-2 rounded-xl bg-rose-500 text-white text-xs font-extrabold">Clear Logs</button>
                     </div>
                 </div>
             `);
         }
 
-        function clearAllLoggedSessions() {
+        function clearAllWorkoutLogsConfirmed() {
             sessions = [];
             saveSessionsToStorage();
             closeModal();
@@ -7248,81 +7328,42 @@
         }
 
         // =====================================================================
-        // SHARED HELPERS: MODAL, TOAST, PARTICLES, DATES, ESCAPING
+        // MODAL, TOAST, HAPTICS, WAKE LOCK & HELPERS
         // =====================================================================
-        let modalViewportCleanup = null;
-
         function openModal(innerHtml, options = {}) {
             const backdrop = document.getElementById('app-modal-backdrop');
             const card = document.getElementById('app-modal-card');
             if (!backdrop || !card) return;
-            if (modalViewportCleanup) {
-                modalViewportCleanup();
-                modalViewportCleanup = null;
-            }
-            const isFull = Boolean(options && options.fullScreen);
-            const isTop = Boolean(options && options.topAligned);
-            backdrop.className = isFull
-                ? 'fixed inset-0 z-50 bg-obsidian flex items-stretch justify-center p-0 animate-backdrop-enter'
-                : (isTop
-                    ? 'fixed inset-x-0 top-0 z-50 bg-black/75 backdrop-blur-sm flex items-start justify-center p-3 pt-4 overflow-y-auto animate-backdrop-enter'
-                    : 'fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 animate-backdrop-enter');
-            card.className = isFull
-                ? 'w-full max-w-2xl h-full bg-slatepanel p-4 flex flex-col gap-3 shadow-2xl overflow-hidden animate-modal-enter'
-                : (isTop
-                    ? 'w-full max-w-md bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-3 shadow-2xl overflow-y-auto animate-modal-enter'
-                    : 'w-full max-w-md bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto animate-modal-enter');
             card.innerHTML = innerHtml;
-            backdrop.classList.remove('hidden');
-
-            if (isTop) {
-                const syncToVisualViewport = () => {
-                    const vv = window.visualViewport;
-                    const visibleH = vv ? vv.height : window.innerHeight;
-                    const offsetTop = vv ? vv.offsetTop : 0;
-                    backdrop.style.height = `${visibleH}px`;
-                    backdrop.style.transform = offsetTop ? `translateY(${offsetTop}px)` : '';
-                    card.style.maxHeight = `${Math.max(200, visibleH - 24)}px`;
-                };
-                syncToVisualViewport();
-                if (window.visualViewport) {
-                    window.visualViewport.addEventListener('resize', syncToVisualViewport);
-                    window.visualViewport.addEventListener('scroll', syncToVisualViewport);
-                    modalViewportCleanup = () => {
-                        window.visualViewport.removeEventListener('resize', syncToVisualViewport);
-                        window.visualViewport.removeEventListener('scroll', syncToVisualViewport);
-                        backdrop.style.height = '';
-                        backdrop.style.transform = '';
-                        card.style.maxHeight = '';
-                    };
-                }
+            if (options.fullScreen) {
+                backdrop.className = 'fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-stretch justify-center p-0';
+                card.className = 'w-full h-full max-w-2xl bg-slatepanel border-x border-slateborder rounded-none p-4 flex flex-col gap-3 shadow-2xl overflow-hidden';
+            } else if (options.topAligned) {
+                backdrop.className = 'fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start justify-center p-3 pt-4';
+                card.className = 'w-full max-w-md bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-3 shadow-2xl max-h-[82vh] overflow-y-auto';
             } else {
-                backdrop.style.height = '';
-                backdrop.style.transform = '';
-                card.style.maxHeight = '';
+                backdrop.className = 'fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3';
+                card.className = 'w-full max-w-md bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto';
             }
+            backdrop.classList.remove('hidden');
+            backdrop.classList.add('animate-backdrop-enter');
+            card.classList.add('animate-modal-enter');
         }
 
         function closeModal() {
-            if (modalViewportCleanup) {
-                modalViewportCleanup();
-                modalViewportCleanup = null;
-            }
             const backdrop = document.getElementById('app-modal-backdrop');
-            const card = document.getElementById('app-modal-card');
-            if (backdrop) {
-                backdrop.style.height = '';
-                backdrop.style.transform = '';
-                backdrop.className = 'fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-3';
-            }
-            if (card) {
-                card.style.maxHeight = '';
-                card.className = 'w-full max-w-md bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto';
-            }
+            if (backdrop) backdrop.classList.add('hidden');
         }
 
-        function showToast(msg) {
-            hideToast();
+        let toastTimeout = null;
+        function showToast(message) {
+            const banner = document.getElementById('toast-banner');
+            const msgEl = document.getElementById('toast-message');
+            if (!banner || !msgEl) return;
+            msgEl.textContent = message;
+            banner.classList.remove('hidden');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(hideToast, 3200);
         }
 
         function hideToast() {
@@ -7335,111 +7376,125 @@
         }
 
         async function requestScreenWakeLock() {
-            if (!('wakeLock' in navigator)) return;
-            try { wakeLockSentinel = await navigator.wakeLock.request('screen'); } catch (e) {}
+            try {
+                if ('wakeLock' in navigator && !wakeLockSentinel) {
+                    wakeLockSentinel = await navigator.wakeLock.request('screen');
+                }
+            } catch (e) {}
         }
 
         function initKeyboardSafeInputScroll() {
             document.addEventListener('focusin', (e) => {
-                if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) {
-                    setTimeout(() => e.target.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 150);
+                const target = e.target;
+                if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) {
+                    setTimeout(() => {
+                        try { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) {}
+                    }, 220);
                 }
             });
         }
 
-        function spawnFloatingArcadeVolume(x, y, volumeKg, isPr = false) {
-            if (!volumeKg || volumeKg <= 0) return;
-            const badge = document.createElement('div');
-            const clampedX = Math.max(70, Math.min(window.innerWidth - 70, x));
-            const clampedY = Math.max(64, y);
-            badge.style.left = `${clampedX}px`;
-            badge.style.top = `${clampedY}px`;
-
-            if (isPr) {
-                badge.className = 'floating-arcade-pop px-2.5 py-1 rounded-full bg-amber-400 text-obsidian text-xs shadow-[0_0_20px_rgba(245,158,11,0.85)] border border-amber-200';
-                badge.textContent = `★ NEW PR! +${volumeKg.toLocaleString()} kg`;
-            } else {
-                badge.className = 'floating-arcade-pop px-2 py-0.5 rounded-full bg-emerald-500 text-obsidian text-[11px] shadow-[0_0_16px_rgba(var(--accent-rgb),0.75)]';
-                badge.textContent = `+${volumeKg.toLocaleString()} kg`;
-            }
-
-            document.body.appendChild(badge);
-            setTimeout(() => {
-                badge.remove();
-            }, 1000);
-        }
-
-        let tonnageRollRaf = null;
-        function animateTonnageRollUp(el, fromVal, toVal) {
+        function animateTonnageRollUp(el, fromVal, toVal, durationMs = 380) {
             if (!el) return;
-            if (tonnageRollRaf) cancelAnimationFrame(tonnageRollRaf);
             if (fromVal === toVal || Math.abs(toVal - fromVal) < 2) {
                 el.textContent = `${toVal.toLocaleString()} kg`;
                 return;
             }
-            const startTime = performance.now();
-            const duration = 360;
+            const start = performance.now();
             const tick = (now) => {
-                const t = Math.min(1, (now - startTime) / duration);
-                const eased = 1 - Math.pow(1 - t, 3);
-                const current = Math.round(fromVal + (toVal - fromVal) * eased);
-                el.textContent = `${current.toLocaleString()} kg`;
-                if (t < 1) {
-                    tonnageRollRaf = requestAnimationFrame(tick);
-                } else {
-                    tonnageRollRaf = null;
-                }
+                const p = Math.min(1, (now - start) / durationMs);
+                const eased = 1 - Math.pow(1 - p, 3);
+                const curr = Math.round(fromVal + (toVal - fromVal) * eased);
+                el.textContent = `${curr.toLocaleString()} kg`;
+                if (p < 1) requestAnimationFrame(tick);
             };
-            tonnageRollRaf = requestAnimationFrame(tick);
+            requestAnimationFrame(tick);
         }
 
-        function launchCelebrationParticles(originX = null, originY = null, count = 55) {
+        function spawnFloatingArcadeVolume(x, y, volumeKg, isPr = false) {
+            if (!volumeKg || volumeKg <= 0) return;
+            const pop = document.createElement('div');
+            pop.className = 'floating-arcade-pop';
+            pop.style.left = `${Math.max(48, Math.min(window.innerWidth - 48, x))}px`;
+            pop.style.top = `${Math.max(56, y)}px`;
+            if (isPr) {
+                pop.style.color = '#fbbf24';
+                pop.style.fontSize = '15px';
+                pop.style.textShadow = '0 2px 12px rgba(245, 158, 11, 0.75)';
+                pop.textContent = `★ PR! +${volumeKg.toLocaleString()} kg`;
+            } else {
+                const accentHex = getComputedStyle(document.documentElement).getPropertyValue('--accent-hover-rgb').trim() || '96 165 250';
+                pop.style.color = `rgb(${accentHex})`;
+                pop.style.fontSize = '14px';
+                pop.style.textShadow = '0 2px 10px rgba(0, 0, 0, 0.65)';
+                pop.textContent = `+${volumeKg.toLocaleString()} kg`;
+            }
+            document.body.appendChild(pop);
+            setTimeout(() => pop.remove(), 1020);
+        }
+
+        function launchCelebrationParticles(originX = null, originY = null, count = 48) {
             const canvas = document.getElementById('celebration-particle-canvas');
             if (!canvas) return;
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-            canvas.classList.remove('hidden');
             const ctx = canvas.getContext('2d');
             if (!ctx) return;
 
-            const startX = originX !== null ? originX : canvas.width / 2;
-            const startY = originY !== null ? originY : canvas.height * 0.45;
-            const accentHex = getComputedStyle(document.documentElement).getPropertyValue('--accent-hex').trim() || '#3b82f6';
-            const colors = [accentHex, '#10b981', '#f59e0b', '#fbbf24', '#ef4444'];
-            const particles = Array.from({ length: count }, () => ({
-                x: startX + (Math.random() - 0.5) * 24,
-                y: startY + (Math.random() - 0.5) * 10,
-                vx: (Math.random() - 0.5) * 14,
-                vy: -4 - Math.random() * 10,
-                size: 4 + Math.random() * 5,
-                color: colors[Math.floor(Math.random() * colors.length)],
-                life: 1
-            }));
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            canvas.classList.remove('hidden');
 
+            const startX = originX !== null ? originX : canvas.width * 0.5;
+            const startY = originY !== null ? originY : canvas.height * 0.35;
+            const palette = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#38bdf8'];
+
+            const particles = Array.from({ length: count }, () => {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 2.5 + Math.random() * 6.5;
+                return {
+                    x: startX,
+                    y: startY,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 2.5,
+                    size: 4 + Math.random() * 5,
+                    color: palette[Math.floor(Math.random() * palette.length)],
+                    alpha: 1,
+                    decay: 0.016 + Math.random() * 0.014
+                };
+            });
+
+            let rafId = null;
             const step = () => {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
-                let alive = false;
+                let alive = 0;
                 particles.forEach(p => {
+                    if (p.alpha <= 0) return;
+                    alive++;
                     p.x += p.vx;
                     p.y += p.vy;
-                    p.vy += 0.35;
-                    p.life -= 0.022;
-                    if (p.life > 0) {
-                        alive = true;
-                        ctx.globalAlpha = p.life;
-                        ctx.fillStyle = p.color;
-                        ctx.fillRect(p.x, p.y, p.size, p.size);
-                    }
+                    p.vy += 0.18;
+                    p.alpha -= p.decay;
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, p.alpha);
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
                 });
-                if (alive) requestAnimationFrame(step);
-                else canvas.classList.add('hidden');
+                if (alive > 0) {
+                    rafId = requestAnimationFrame(step);
+                } else {
+                    cancelAnimationFrame(rafId);
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    canvas.classList.add('hidden');
+                }
             };
-            requestAnimationFrame(step);
+            rafId = requestAnimationFrame(step);
         }
 
         function getTodayIsoDate() {
-            const d = new Date();
-            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
         }
 
         function formatDisplayDate(isoStr) {
@@ -7463,7 +7518,8 @@
             return String(str ?? '')
                 .replace(/\\/g, '\\\\')
                 .replace(/'/g, "\\'")
-                .replace(/"/g, '\\"');
+                .replace(/"/g, '&quot;')
+                .replace(/\n/g, '\\n');
         }
     </script>
 </body>
