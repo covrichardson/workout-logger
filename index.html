@@ -164,54 +164,164 @@
             padding: 0.35rem !important;
         }
 
-        /* Smooth Re-expand Animation After Drag-and-Drop */
-        @keyframes exerciseSetsReveal {
+        /* Smooth Exercise Card Collapse & Green Completion Transition */
+        .exercise-card-surface {
+            transition: border-color 360ms cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 360ms cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 360ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .exercise-card-completed-tint {
+            background-color: rgba(34, 197, 94, 0.08) !important;
+        }
+        html.light-theme .exercise-card-completed-tint {
+            background-color: rgba(34, 197, 94, 0.09) !important;
+        }
+        .exercise-body-collapsible {
+            display: grid;
+            grid-template-rows: 1fr;
+            opacity: 1;
+            transition: grid-template-rows 380ms cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .exercise-body-collapsible.is-collapsed {
+            grid-template-rows: 0fr;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .exercise-body-collapsible-inner {
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        /* Universal Smooth Accordion Drawer (Session Notes, History Cards, Iron Ranks) */
+        .smooth-accordion-drawer {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            transition: grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+                        margin-top 300ms cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+        }
+        .smooth-accordion-drawer.is-open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .smooth-accordion-inner {
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        /* Header Pill, Progress Bar & Toast Transitions */
+        .header-pill-transition {
+            transition: opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+            transform-origin: right center;
+        }
+        .header-pill-transition.is-hidden-state {
+            opacity: 0;
+            transform: translateY(-4px) scale(0.92);
+            pointer-events: none;
+        }
+        .header-progress-transition {
+            transition: opacity 260ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+            transform-origin: left center;
+        }
+        .header-progress-transition.is-hidden-state {
+            opacity: 0;
+            transform: scaleY(0);
+        }
+
+        #toast-banner {
+            transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #toast-banner.toast-hidden-state {
+            opacity: 0;
+            transform: translate(-50%, -14px) scale(0.96);
+            pointer-events: none;
+        }
+
+        /* Exit Keyframes for Modals, Keypad & Full-Screen Picker */
+        @keyframes backdropFadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        @keyframes modalSheetExit {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(14px) scale(0.96);
+            }
+        }
+        .animate-backdrop-exit {
+            animation: backdropFadeOut 170ms ease-in forwards;
+            pointer-events: none;
+        }
+        .animate-modal-exit {
+            animation: modalSheetExit 170ms cubic-bezier(0.4, 0, 1, 1) forwards;
+            pointer-events: none;
+        }
+
+        @keyframes keypadSlideDown {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100%);
+            }
+        }
+        .animate-keypad-exit {
+            animation: keypadSlideDown 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+            pointer-events: none;
+        }
+
+        @keyframes pickerSlideUp {
             0% {
                 opacity: 0;
-                transform: translateY(-6px);
+                transform: translateY(24px);
             }
             100% {
                 opacity: 1;
                 transform: translateY(0);
             }
         }
-        .animate-sets-reveal {
-            animation: exerciseSetsReveal 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+        @keyframes pickerSlideDown {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(24px);
+            }
         }
-
-        /* Smooth Exercise Completion Green Transition & Animated Collapse */
-        [data-exercise-card="true"] {
-            transition: border-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
-                        background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
-                        box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1);
+        .animate-picker-enter {
+            animation: pickerSlideUp 230ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-        .exercise-card-completed-green {
-            border-color: #22c55e !important;
-            background-color: rgba(34, 197, 94, 0.08) !important;
-            box-shadow: 0 8px 24px -8px rgba(34, 197, 94, 0.32) !important;
-        }
-        html.light-theme .exercise-card-completed-green {
-            border-color: #16a34a !important;
-            background-color: rgba(34, 197, 94, 0.11) !important;
-            box-shadow: 0 8px 22px -8px rgba(22, 163, 74, 0.25) !important;
-        }
-        .exercise-body-collapsible {
-            display: grid;
-            grid-template-rows: 1fr;
-            opacity: 1;
-            transition: grid-template-rows 420ms cubic-bezier(0.22, 1, 0.36, 1),
-                        opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
-                        margin-top 420ms cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .exercise-body-collapsible.is-collapsed {
-            grid-template-rows: 0fr;
-            opacity: 0;
-            margin-top: 0 !important;
+        .animate-picker-exit {
+            animation: pickerSlideDown 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
             pointer-events: none;
         }
-        .exercise-body-collapsible-inner {
-            overflow: hidden;
-            min-height: 0;
+
+        @keyframes gentleCrossfadeIn {
+            0% {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-crossfade-in {
+            animation: gentleCrossfadeIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
         /* 1. Tactile Set-Completion Pop & Row Flash */
@@ -267,41 +377,19 @@
             animation: modalSheetEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
-        /* Visual Masterpiece Additions: Thermal Receipt Print Reveal, Set Ripple, Milestone Pulse & Steel Grid */
+        /* Thermal Receipt Print Reveal, Set Ripple, Milestone Pulse & Steel Grid */
         @keyframes thermalPaperFeed {
-            0% {
-                transform: translateY(-94%);
-            }
-            16% {
-                transform: translateY(-76%);
-            }
-            20% {
-                transform: translateY(-76%);
-            }
-            36% {
-                transform: translateY(-54%);
-            }
-            40% {
-                transform: translateY(-54%);
-            }
-            58% {
-                transform: translateY(-30%);
-            }
-            62% {
-                transform: translateY(-30%);
-            }
-            82% {
-                transform: translateY(-7%);
-            }
-            86% {
-                transform: translateY(-7%);
-            }
-            96% {
-                transform: translateY(2px);
-            }
-            100% {
-                transform: translateY(0%);
-            }
+            0% { transform: translateY(-94%); }
+            16% { transform: translateY(-76%); }
+            20% { transform: translateY(-76%); }
+            36% { transform: translateY(-54%); }
+            40% { transform: translateY(-54%); }
+            58% { transform: translateY(-30%); }
+            62% { transform: translateY(-30%); }
+            82% { transform: translateY(-7%); }
+            86% { transform: translateY(-7%); }
+            96% { transform: translateY(2px); }
+            100% { transform: translateY(0%); }
         }
         @keyframes thermalHeadFlash {
             0%, 100% {
@@ -447,7 +535,7 @@
             background-size: 100% 100%, 100% 100%, 20px 20px, 20px 20px;
         }
 
-        /* VFX #1: Floating Arcade Volume & PR Damage Numbers */
+        /* Floating Arcade Volume & PR Damage Numbers */
         @keyframes floatingVolumeArcade {
             0% {
                 opacity: 0;
@@ -476,7 +564,7 @@
             animation: floatingVolumeArcade 980ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        /* VFX #2: Exercise Card "Lift Complete" Shockwave & Metallic Sweep */
+        /* Exercise Card "Lift Complete" Shockwave & Metallic Sweep */
         @keyframes exerciseCompleteShockwave {
             0% {
                 box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.85), inset 0 0 0 1px rgba(34, 197, 94, 0.6);
@@ -518,7 +606,7 @@
             animation: exerciseSheenSweep 650ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
-        /* 3. Tactile Micro-Press Feedback & Set Add/Delete Transitions */
+        /* Tactile Micro-Press Feedback & Set Add/Delete Transitions */
         button:not(:disabled) {
             transition: transform 110ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease, border-color 150ms ease, color 150ms ease, box-shadow 150ms ease;
         }
@@ -707,7 +795,7 @@
     <!-- Top Sticky Header -->
     <header class="sticky top-0 z-30 bg-obsidian/95 backdrop-blur-md border-b border-slateborder px-3 py-2.5">
         <div class="max-w-2xl mx-auto flex items-center justify-between gap-2">
-            <!-- Full-Width Aggressive Wordmark (No icon, no truncation) -->
+            <!-- Full-Width Aggressive Wordmark -->
             <div id="header-brand-wrap" class="min-w-0 flex-1">
                 <h1 class="slambo-wordmark text-white whitespace-nowrap select-none" style="font-size: clamp(1.35rem, 5.8vw, 2.25rem);">
                     SAMBO'S SLAMBO
@@ -721,7 +809,7 @@
                 </button>
 
                 <!-- Automatic Rest Timer Pill -->
-                <div id="header-rest-timer-wrap" class="hidden flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-500/15 border border-amber-500/50">
+                <div id="header-rest-timer-wrap" class="hidden is-hidden-state header-pill-transition flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-500/15 border border-amber-500/50">
                     <span class="text-[10px] font-extrabold text-amber-400">REST</span>
                     <span id="header-rest-countdown" class="font-mono font-extrabold text-xs text-amber-300">01:30</span>
                     <button type="button" onclick="adjustActiveRestTimer(30)" class="px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 font-mono text-[10px] font-extrabold text-amber-200">+30s</button>
@@ -729,20 +817,20 @@
                 </div>
 
                 <!-- Locked Active Session Timer Badge -->
-                <div id="header-session-timer-wrap" class="hidden flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/40">
+                <div id="header-session-timer-wrap" class="hidden is-hidden-state header-pill-transition flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/40">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                     <span id="active-duration-badge" class="font-mono font-extrabold text-xs sm:text-sm text-emerald-300">00:00</span>
                 </div>
             </div>
         </div>
         <!-- Locked Active Session Progress Bar -->
-        <div id="header-session-progress-track" class="hidden w-full h-1.5 bg-slateborder/60 overflow-hidden mt-2 -mb-2.5">
+        <div id="header-session-progress-track" class="hidden is-hidden-state header-progress-transition w-full h-1.5 bg-slateborder/60 overflow-hidden mt-2 -mb-2.5">
             <div id="active-session-progress-fill" class="h-full bg-emerald-500 transition-all duration-300 ease-out" style="width: 0%;"></div>
         </div>
     </header>
 
     <!-- Toast Notification Banner -->
-    <div id="toast-banner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] bg-slatepanel border border-emerald-500/50 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-3">
+    <div id="toast-banner" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden toast-hidden-state max-w-md w-[92%] bg-slatepanel border border-emerald-500/50 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-3">
         <span id="toast-message" class="text-xs font-bold leading-snug">Saved!</span>
         <button type="button" onclick="hideToast()" class="text-xs font-bold text-slate-400 hover:text-white px-1.5 py-0.5">✕</button>
     </div>
@@ -852,8 +940,10 @@
                             <span>Session Notes</span>
                             <span id="active-session-notes-status" class="text-[10px] font-mono text-slate-400">+ Add note</span>
                         </button>
-                        <div id="active-session-notes-panel" class="hidden mt-2">
-                            <textarea id="active-session-notes-input" rows="2" oninput="updateActiveWorkoutNotes(this.value)" placeholder="e.g. Felt strong, poor sleep, shoulder warmed up well..." class="w-full p-2.5 rounded-xl bg-obsidian border border-slateborder text-xs font-medium text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                        <div id="active-session-notes-panel" class="smooth-accordion-drawer">
+                            <div class="smooth-accordion-inner pt-2">
+                                <textarea id="active-session-notes-input" rows="2" oninput="updateActiveWorkoutNotes(this.value)" placeholder="e.g. Felt strong, poor sleep, shoulder warmed up well..." class="w-full p-2.5 rounded-xl bg-obsidian border border-slateborder text-xs font-medium text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1623,6 +1713,14 @@
         let lastCompletedExerciseIdx = null;
         let justCompletedExerciseScrollTargetIdx = null;
         let justToggledCollapseIdx = null;
+        let justToggledExpandIdx = null;
+        let justToggledHistorySessionId = null;
+        let lastBriefingSplitId = null;
+        let restTimerHideTimeout = null;
+        let modalCloseTimeout = null;
+        let keypadCloseTimeout = null;
+        let pickerCloseTimeout = null;
+        let toastHideTransitionTimeout = null;
         let supersetNextTargetSetKey = null;
         let lastRenderedKpiVolume = 0;
         let lastRenderedKpiDoneSets = 0;
@@ -1902,15 +2000,30 @@
             if (searchEl) searchEl.value = '';
 
             if (overlay) {
-                overlay.classList.remove('hidden');
-                overlay.classList.add('animate-tab-enter');
+                if (pickerCloseTimeout) {
+                    clearTimeout(pickerCloseTimeout);
+                    pickerCloseTimeout = null;
+                }
+                overlay.classList.remove('hidden', 'animate-picker-exit', 'animate-tab-enter');
+                void overlay.offsetWidth;
+                overlay.classList.add('animate-picker-enter');
             }
             renderFullScreenExercisePickerList();
         }
 
         function closeFullScreenExercisePicker() {
             const overlay = document.getElementById('fullscreen-exercise-picker');
-            if (overlay) overlay.classList.add('hidden');
+            if (overlay && !overlay.classList.contains('hidden')) {
+                if (pickerCloseTimeout) clearTimeout(pickerCloseTimeout);
+                overlay.classList.remove('animate-picker-enter', 'animate-tab-enter');
+                void overlay.offsetWidth;
+                overlay.classList.add('animate-picker-exit');
+                pickerCloseTimeout = setTimeout(() => {
+                    overlay.classList.add('hidden');
+                    overlay.classList.remove('animate-picker-exit');
+                    pickerCloseTimeout = null;
+                }, 180);
+            }
 
             if (fsepState.mode === 'split' && fsepState.splitTarget) {
                 const target = fsepState.splitTarget;
@@ -2002,6 +2115,9 @@
             }
 
             listInner.innerHTML = html || `<div class="p-6 rounded-2xl bg-slatepanel border border-slateborder text-xs text-slate-400 text-center">No matching exercises found.</div>`;
+            listInner.classList.remove('animate-crossfade-in');
+            void listInner.offsetWidth;
+            listInner.classList.add('animate-crossfade-in');
         }
 
         function toggleSplitPickerExercise(name) {
@@ -2061,28 +2177,6 @@
             saveActiveWorkoutToStorage();
             renderActiveWorkout();
             showToast(`Added ${name}`);
-        }
-
-        function quickCreateAndAddExercise(name) {
-            exerciseLibrary.push({
-                name,
-                muscle: 'General',
-                targetRange: '3×8-12',
-                step: userSettings.defaultWeightStep || 2.5,
-                hasMachineWeight: false,
-                machineWeight: 0,
-                isDumbbell: false,
-                dumbbellMode: 'both',
-                isBarbell: false,
-                barType: 'Olympic Bar',
-                barWeight: 0,
-                barPlateMode: 'total',
-                isCableMachine: false,
-                cableStackMode: 'both',
-                cue: ''
-            });
-            saveLibraryToStorage();
-            addExerciseToActiveWorkout(name);
         }
 
         // =====================================================================
@@ -2279,7 +2373,12 @@
             }
 
             if (drawer) {
-                drawer.classList.remove('hidden');
+                if (keypadCloseTimeout) {
+                    clearTimeout(keypadCloseTimeout);
+                    keypadCloseTimeout = null;
+                }
+                drawer.classList.remove('hidden', 'animate-keypad-exit');
+                void drawer.offsetWidth;
                 drawer.classList.add('animate-keypad-enter');
             }
             triggerHaptic(10);
@@ -2307,7 +2406,17 @@
             if (!gymKeypadState) return;
             gymKeypadState = null;
             const drawer = document.getElementById('gym-keypad-drawer');
-            if (drawer) drawer.classList.add('hidden');
+            if (drawer && !drawer.classList.contains('hidden')) {
+                if (keypadCloseTimeout) clearTimeout(keypadCloseTimeout);
+                drawer.classList.remove('animate-keypad-enter');
+                void drawer.offsetWidth;
+                drawer.classList.add('animate-keypad-exit');
+                keypadCloseTimeout = setTimeout(() => {
+                    drawer.classList.add('hidden');
+                    drawer.classList.remove('animate-keypad-exit');
+                    keypadCloseTimeout = null;
+                }, 180);
+            }
             renderActiveWorkout();
         }
 
@@ -2516,7 +2625,6 @@
         function openSwapExerciseModal(exIdx) {
             if (!activeWorkout || !activeWorkout.exercises[exIdx]) return;
             const currentEx = activeWorkout.exercises[exIdx];
-            const currentMeta = getExerciseMeta(currentEx.name);
 
             openModal(`
                 <div class="flex items-center justify-between">
@@ -2820,45 +2928,6 @@
             return { badge: String(workingNum), shortTag: '', cls: '' };
         }
 
-        function computeSetOverloadDelta(exName, set, prevSet) {
-            if (!prevSet) return null;
-            const prevW = parseFloat(prevSet.weight);
-            const prevR = parseInt(prevSet.reps, 10);
-            if (isNaN(prevW) || isNaN(prevR) || prevR <= 0) return null;
-
-            const currW = parseFloat(set.weight);
-            const currR = parseInt(set.reps, 10);
-            if (isNaN(currW) || isNaN(currR) || currR <= 0) {
-                return { text: `Beat ${prevW}×${prevR}`, tone: 'neutral' };
-            }
-
-            const diffW = Math.round((currW - prevW) * 100) / 100;
-            const diffR = currR - prevR;
-            const prev1RM = computeOneRepMax(getEffectiveSetLoad(exName, prevW), prevR);
-            const curr1RM = computeOneRepMax(getEffectiveSetLoad(exName, currW), currR);
-
-            if (diffW === 0 && diffR === 0) {
-                return { text: '= Matched', tone: 'neutral' };
-            }
-            if (diffW > 0) {
-                const repPart = diffR !== 0 ? ` (${diffR > 0 ? '+' : ''}${diffR}r)` : '';
-                return {
-                    text: `+${diffW}kg${repPart}`,
-                    tone: curr1RM >= prev1RM ? 'positive' : 'mixed'
-                };
-            }
-            if (diffW === 0) {
-                return {
-                    text: `${diffR > 0 ? '+' : ''}${diffR} rep${Math.abs(diffR) === 1 ? '' : 's'}`,
-                    tone: diffR > 0 ? 'positive' : 'negative'
-                };
-            }
-            return {
-                text: `${diffW}kg${diffR !== 0 ? ` (${diffR > 0 ? '+' : ''}${diffR}r)` : ''}`,
-                tone: curr1RM > prev1RM ? 'positive' : 'negative'
-            };
-        }
-
         function detectExercisePlateau(exName) {
             const chronological = [...sessions].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
             const recentBests = [];
@@ -2939,6 +3008,22 @@
             const ex = activeWorkout.exercises[exIdx];
             if (ex.sets.length <= 1) {
                 showToast('At least 1 set required');
+                return;
+            }
+            const rowEl = document.querySelector(`[data-set-row="${exIdx}-${setIdx}"]`);
+            if (rowEl && !rowEl.dataset.exiting) {
+                rowEl.dataset.exiting = 'true';
+                rowEl.classList.add('animate-set-exit');
+                triggerHaptic(12);
+                setTimeout(() => {
+                    if (!activeWorkout || !activeWorkout.exercises[exIdx]) return;
+                    const targetEx = activeWorkout.exercises[exIdx];
+                    if (targetEx.sets.length <= 1 || !targetEx.sets[setIdx]) return;
+                    targetEx.sets.splice(setIdx, 1);
+                    if (gymKeypadState && gymKeypadState.exIdx === exIdx) closeGymKeypad();
+                    saveActiveWorkoutToStorage();
+                    renderActiveWorkout();
+                }, 175);
                 return;
             }
             ex.sets.splice(setIdx, 1);
@@ -3129,6 +3214,10 @@
             if (!duration || duration <= 0) return;
 
             if (restTimerInterval) clearInterval(restTimerInterval);
+            if (restTimerHideTimeout) {
+                clearTimeout(restTimerHideTimeout);
+                restTimerHideTimeout = null;
+            }
             restTimerRemainingSec = duration;
 
             const wrap = document.getElementById('header-rest-timer-wrap');
@@ -3140,7 +3229,12 @@
                 label.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
             };
 
-            if (wrap) wrap.classList.remove('hidden');
+            if (wrap) {
+                wrap.classList.remove('hidden');
+                requestAnimationFrame(() => {
+                    wrap.classList.remove('is-hidden-state');
+                });
+            }
             renderClock();
 
             restTimerInterval = setInterval(() => {
@@ -3175,7 +3269,15 @@
                 restTimerInterval = null;
             }
             restTimerRemainingSec = 0;
-            document.getElementById('header-rest-timer-wrap')?.classList.add('hidden');
+            const wrap = document.getElementById('header-rest-timer-wrap');
+            if (wrap && !wrap.classList.contains('hidden')) {
+                wrap.classList.add('is-hidden-state');
+                if (restTimerHideTimeout) clearTimeout(restTimerHideTimeout);
+                restTimerHideTimeout = setTimeout(() => {
+                    wrap.classList.add('hidden');
+                    restTimerHideTimeout = null;
+                }, 220);
+            }
             updateFloorFlatOverlayContent();
         }
 
@@ -3191,9 +3293,6 @@
             lastAccelMag: 9.81,
             lastBeta: null,
             lastGamma: null,
-            lastRotationAlpha: 0,
-            lastRotationBeta: 0,
-            lastRotationGamma: 0,
             motionSpikeCount: 0,
             lastSpikeMs: 0
         };
@@ -3524,13 +3623,30 @@
                 }
 
                 if (Array.isArray(ex.sets) && ex.sets.length > 0 && ex.sets.every(s => s.done)) {
-                    const wasExpanded = !ex.collapsed;
                     ex.collapsed = true;
                     lastCompletedExerciseIdx = exIdx;
-                    justCompletedExerciseScrollTargetIdx = exIdx;
-                    if (wasExpanded) {
-                        justToggledCollapseIdx = exIdx;
+                    justToggledCollapseIdx = exIdx;
+                    justToggledExpandIdx = null;
+
+                    // Find next incomplete exercise after the completed one (or wrap around)
+                    const totalEx = activeWorkout.exercises.length;
+                    let nextIncompleteIdx = -1;
+                    for (let offset = 1; offset < totalEx; offset++) {
+                        const candidateIdx = (exIdx + offset) % totalEx;
+                        const candidate = activeWorkout.exercises[candidateIdx];
+                        if (candidate && Array.isArray(candidate.sets) && candidate.sets.some(s => !s.done)) {
+                            nextIncompleteIdx = candidateIdx;
+                            break;
+                        }
                     }
+                    if (nextIncompleteIdx !== -1) {
+                        if (activeWorkout.exercises[nextIncompleteIdx].collapsed) {
+                            activeWorkout.exercises[nextIncompleteIdx].collapsed = false;
+                            justToggledExpandIdx = nextIncompleteIdx;
+                        }
+                        justCompletedExerciseScrollTargetIdx = nextIncompleteIdx;
+                    }
+
                     if (gymKeypadState && gymKeypadState.exIdx === exIdx) {
                         closeGymKeypad();
                     }
@@ -3545,8 +3661,15 @@
 
         function toggleExerciseCollapsed(exIdx) {
             if (!activeWorkout || !activeWorkout.exercises[exIdx]) return;
-            activeWorkout.exercises[exIdx].collapsed = !activeWorkout.exercises[exIdx].collapsed;
-            justToggledCollapseIdx = exIdx;
+            const willCollapse = !activeWorkout.exercises[exIdx].collapsed;
+            activeWorkout.exercises[exIdx].collapsed = willCollapse;
+            if (willCollapse) {
+                justToggledCollapseIdx = exIdx;
+                justToggledExpandIdx = null;
+            } else {
+                justToggledExpandIdx = exIdx;
+                justToggledCollapseIdx = null;
+            }
             triggerHaptic(10);
             saveActiveWorkoutToStorage();
             renderActiveWorkout();
@@ -3902,7 +4025,7 @@
                 const isCurrentActiveExercise = !insideSupersetGroup && exIdx === currentActiveExIdx && !isExerciseAllDone;
                 const isJustCompletedExercise = lastCompletedExerciseIdx === exIdx && isExerciseAllDone;
                 const isAnimatingCollapse = justToggledCollapseIdx === exIdx && ex.collapsed;
-                const isAnimatingExpand = justToggledCollapseIdx === exIdx && !ex.collapsed;
+                const isAnimatingExpand = justToggledExpandIdx === exIdx && !ex.collapsed;
                 const doneSetsCount = (ex.sets || []).filter(s => s.done).length;
 
                 const setsHtml = (ex.sets || []).map((s, setIdx) => {
@@ -3981,17 +4104,17 @@
 
                 const cardFrameClass = insideSupersetGroup
                     ? (isExerciseAllDone
-                        ? 'bg-slatepanel p-3.5 rounded-xl border-2 border-green-500 exercise-card-completed-green'
-                        : 'bg-slatepanel p-3.5')
+                        ? 'exercise-card-surface exercise-card-completed-tint bg-slatepanel p-3.5 rounded-xl border-2 border-green-500'
+                        : 'exercise-card-surface bg-slatepanel p-3.5')
                     : (isExerciseAllDone
-                        ? 'bg-slatepanel border-2 border-green-500 exercise-card-completed-green rounded-2xl p-3.5 shadow'
+                        ? 'exercise-card-surface exercise-card-completed-tint bg-slatepanel border-2 border-green-500 rounded-2xl p-3.5 shadow'
                         : (isCurrentActiveExercise
-                            ? 'bg-slatepanel border-[3px] border-emerald-500 rounded-2xl p-3.5 shadow-lg'
-                            : 'bg-slatepanel border border-slateborder rounded-2xl p-3.5 shadow'));
+                            ? 'exercise-card-surface bg-slatepanel border-[3px] border-emerald-500 rounded-2xl p-3.5 shadow-lg'
+                            : 'exercise-card-surface bg-slatepanel border border-slateborder rounded-2xl p-3.5 shadow'));
 
                 const initialBodyCollapsedClass = isAnimatingCollapse
                     ? ''
-                    : (ex.collapsed ? 'is-collapsed' : '');
+                    : (isAnimatingExpand ? 'is-collapsed' : (ex.collapsed ? 'is-collapsed' : ''));
 
                 return `
                     <div data-exercise-wrapper-idx="${exIdx}"
@@ -4034,8 +4157,8 @@
                                 </div>
                             </div>
 
-                            <div data-exercise-body="true" ${isAnimatingCollapse ? 'data-animate-collapse="true"' : ''} class="exercise-body-collapsible ${initialBodyCollapsedClass}">
-                                <div class="exercise-body-collapsible-inner ${isAnimatingExpand ? 'animate-sets-reveal' : 'space-y-2'}">
+                            <div data-exercise-body="true" ${isAnimatingCollapse ? 'data-animate-collapse="true"' : ''} ${isAnimatingExpand ? 'data-animate-expand="true"' : ''} class="exercise-body-collapsible ${initialBodyCollapsedClass}">
+                                <div class="exercise-body-collapsible-inner space-y-2">
                                     ${setColumnHeaderHtml}
                                     <div class="space-y-1.5">${setsHtml}</div>
                                     <div class="flex items-center justify-between gap-1.5 pt-1 flex-wrap">
@@ -4092,52 +4215,37 @@
 
             container.innerHTML = blocks.join('');
 
-            // Trigger smooth collapse transition for newly collapsed card(s)
+            // Trigger smooth collapse & expand transitions for toggled card(s)
             const collapsingBodies = container.querySelectorAll('[data-animate-collapse="true"]');
-            if (collapsingBodies.length > 0) {
+            const expandingBodies = container.querySelectorAll('[data-animate-expand="true"]');
+            if (collapsingBodies.length > 0 || expandingBodies.length > 0) {
                 requestAnimationFrame(() => {
                     requestAnimationFrame(() => {
                         collapsingBodies.forEach(bodyEl => {
                             bodyEl.classList.add('is-collapsed');
                             bodyEl.removeAttribute('data-animate-collapse');
                         });
+                        expandingBodies.forEach(bodyEl => {
+                            bodyEl.classList.remove('is-collapsed');
+                            bodyEl.removeAttribute('data-animate-expand');
+                        });
                     });
                 });
             }
 
-            // Smoothly autoscroll to the next incomplete exercise after completion collapse
             if (justCompletedExerciseScrollTargetIdx !== null) {
-                const completedIdx = justCompletedExerciseScrollTargetIdx;
+                const targetExIdx = justCompletedExerciseScrollTargetIdx;
                 justCompletedExerciseScrollTargetIdx = null;
-
-                let nextIncompleteIdx = -1;
-                for (let idx = completedIdx + 1; idx < exList.length; idx++) {
-                    if (Array.isArray(exList[idx].sets) && exList[idx].sets.some(s => !s.done)) {
-                        nextIncompleteIdx = idx;
-                        break;
+                setTimeout(() => {
+                    const nextWrapper = container.querySelector(`[data-exercise-wrapper-idx="${targetExIdx}"]`);
+                    if (nextWrapper) {
+                        const headerOffset = 76;
+                        const rect = nextWrapper.getBoundingClientRect();
+                        const targetTop = window.scrollY + rect.top - headerOffset;
+                        window.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
                     }
-                }
-                if (nextIncompleteIdx === -1) {
-                    nextIncompleteIdx = exList.findIndex(item => Array.isArray(item.sets) && item.sets.some(s => !s.done));
-                }
-
-                if (nextIncompleteIdx !== -1 && nextIncompleteIdx !== completedIdx) {
-                    setTimeout(() => {
-                        const nextWrapper = container.querySelector(`[data-exercise-wrapper-idx="${nextIncompleteIdx}"]`);
-                        if (nextWrapper) {
-                            const headerEl = document.querySelector('header');
-                            const headerOffset = (headerEl ? headerEl.getBoundingClientRect().height : 64) + 12;
-                            const targetY = window.scrollY + nextWrapper.getBoundingClientRect().top - headerOffset;
-                            window.scrollTo({
-                                top: Math.max(0, targetY),
-                                behavior: 'smooth'
-                            });
-                        }
-                    }, 340);
-                }
-            }
-
-            if (supersetNextTargetSetKey) {
+                }, 140);
+            } else if (supersetNextTargetSetKey) {
                 const targetKeyToScroll = supersetNextTargetSetKey;
                 requestAnimationFrame(() => {
                     const targetRow = document.querySelector(`[data-set-row="${targetKeyToScroll}"]`);
@@ -4151,6 +4259,7 @@
             lastAddedSetKey = null;
             lastCompletedExerciseIdx = null;
             justToggledCollapseIdx = null;
+            justToggledExpandIdx = null;
             supersetNextTargetSetKey = null;
             updateFloorFlatOverlayContent();
         }
@@ -4207,14 +4316,24 @@
             if (activeWorkout) {
                 setupEl?.classList.add('hidden');
                 activeEl?.classList.remove('hidden');
-                timerWrap?.classList.remove('hidden');
-                progTrack?.classList.remove('hidden');
+                if (timerWrap) {
+                    timerWrap.classList.remove('hidden');
+                    requestAnimationFrame(() => timerWrap.classList.remove('is-hidden-state'));
+                }
+                if (progTrack) {
+                    progTrack.classList.remove('hidden');
+                    requestAnimationFrame(() => progTrack.classList.remove('is-hidden-state'));
+                }
                 renderActiveWorkout();
             } else {
                 setupEl?.classList.remove('hidden');
                 activeEl?.classList.add('hidden');
-                timerWrap?.classList.add('hidden');
-                progTrack?.classList.add('hidden');
+                if (timerWrap) {
+                    timerWrap.classList.add('hidden', 'is-hidden-state');
+                }
+                if (progTrack) {
+                    progTrack.classList.add('hidden', 'is-hidden-state');
+                }
                 renderPreWorkoutSetup();
             }
         }
@@ -4465,12 +4584,15 @@
                     }).join('')
                     : `<div class="text-xs text-slate-400 py-2 text-center">No exercises configured in this split yet.</div>`;
 
+                const splitChanged = lastBriefingSplitId !== null && lastBriefingSplitId !== chosen.id;
+                lastBriefingSplitId = chosen.id;
+
                 briefingCard.innerHTML = `
                     <div class="flex items-center justify-between gap-2">
                         <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Target Progression Lineup</span>
                         <span class="font-mono text-[10px] font-bold text-emerald-400">${exNames.length} lifts</span>
                     </div>
-                    <div>${rowsHtml}</div>
+                    <div class="${splitChanged ? 'animate-crossfade-in' : ''}">${rowsHtml}</div>
                 `;
             }
 
@@ -4812,7 +4934,7 @@
         function toggleActiveSessionNotes() {
             activeSessionNotesExpanded = !activeSessionNotesExpanded;
             const panel = document.getElementById('active-session-notes-panel');
-            if (panel) panel.classList.toggle('hidden', !activeSessionNotesExpanded);
+            if (panel) panel.classList.toggle('is-open', activeSessionNotesExpanded);
         }
 
         function updateActiveWorkoutNotes(val) {
@@ -5210,11 +5332,10 @@
                     </div>
                     <div class="pos-cutter-teeth mx-2"></div>
 
-                    <!-- Paper Ejection Viewport (Clips paper above the slot so it emerges out of the machine) -->
+                    <!-- Paper Ejection Viewport -->
                     <div class="pos-paper-feed-viewport">
                         <div id="sambo-receipt-feed-carrier" class="${meta.animatePrint ? 'animate-receipt-print' : ''}">
                             <div id="sambo-thermal-receipt-paper" class="pos-paper-sheet thermal-ink-stamp px-4 pt-3 pb-4 font-mono relative">
-                                <!-- Top Feed Roller Crease Shadow -->
                                 <div class="pointer-events-none absolute inset-x-0 top-0 h-3 bg-gradient-to-b from-black/20 to-transparent"></div>
 
                                 <div class="flex items-center justify-between text-[10px] font-bold text-slate-500">
@@ -5548,9 +5669,11 @@
         // ANALYTICS TAB
         // =====================================================================
         let ironRanksDrawerOpen = false;
+        let justToggledIronRanks = false;
 
         function toggleIronRanksLadder() {
             ironRanksDrawerOpen = !ironRanksDrawerOpen;
+            justToggledIronRanks = true;
             renderAnalyticsView();
         }
 
@@ -5558,27 +5681,37 @@
             const rankCard = document.getElementById('lifetime-iron-rank-card');
             if (rankCard) {
                 const stats = computeLifetimeIronStats(sessions);
-                const ladderHtml = ironRanksDrawerOpen ? `
-                    <div class="pt-3 border-t border-slateborder space-y-2">
-                        ${IRON_RANK_TIERS.map((t, idx) => {
-                            const unlocked = idx <= stats.rankIdx;
-                            return `
-                                <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl border ${unlocked ? 'bg-slatecard/80 border-emerald-500/40' : 'bg-obsidian/60 border-slateborder opacity-60'}">
-                                    <div class="flex items-center gap-2.5 min-w-0">
-                                        ${renderIronRankSvgBadge(t, unlocked, 36)}
-                                        <div class="min-w-0">
-                                            <div class="text-xs font-extrabold text-white truncate">${escapeHtml(t.name)}</div>
-                                            <div class="text-[10px] font-mono text-slate-400">${t.minKg.toLocaleString()} kg milestone</div>
+                const animatingOpen = justToggledIronRanks && ironRanksDrawerOpen;
+                const animatingClose = justToggledIronRanks && !ironRanksDrawerOpen;
+                justToggledIronRanks = false;
+
+                const ladderDrawerClass = animatingOpen
+                    ? ''
+                    : (animatingClose ? 'is-open' : (ironRanksDrawerOpen ? 'is-open' : ''));
+
+                const ladderHtml = `
+                    <div id="iron-ranks-accordion-drawer" class="smooth-accordion-drawer ${ladderDrawerClass}">
+                        <div class="smooth-accordion-inner pt-3 mt-1 border-t border-slateborder space-y-2">
+                            ${IRON_RANK_TIERS.map((t, idx) => {
+                                const unlocked = idx <= stats.rankIdx;
+                                return `
+                                    <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl border ${unlocked ? 'bg-slatecard/80 border-emerald-500/40' : 'bg-obsidian/60 border-slateborder opacity-60'}">
+                                        <div class="flex items-center gap-2.5 min-w-0">
+                                            ${renderIronRankSvgBadge(t, unlocked, 36)}
+                                            <div class="min-w-0">
+                                                <div class="text-xs font-extrabold text-white truncate">${escapeHtml(t.name)}</div>
+                                                <div class="text-[10px] font-mono text-slate-400">${t.minKg.toLocaleString()} kg milestone</div>
+                                            </div>
                                         </div>
+                                        <span class="px-2 py-0.5 rounded-md font-mono text-[10px] font-extrabold ${unlocked ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slatecard text-slate-500'}">
+                                            ${unlocked ? 'UNLOCKED' : 'LOCKED'}
+                                        </span>
                                     </div>
-                                    <span class="px-2 py-0.5 rounded-md font-mono text-[10px] font-extrabold ${unlocked ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slatecard text-slate-500'}">
-                                        ${unlocked ? 'UNLOCKED' : 'LOCKED'}
-                                    </span>
-                                </div>
-                            `;
-                        }).join('')}
+                                `;
+                            }).join('')}
+                        </div>
                     </div>
-                ` : '';
+                `;
 
                 rankCard.innerHTML = `
                     <div class="flex items-center justify-between gap-3">
@@ -5607,6 +5740,17 @@
                     </div>
                     ${ladderHtml}
                 `;
+
+                if (animatingOpen || animatingClose) {
+                    const drawerEl = document.getElementById('iron-ranks-accordion-drawer');
+                    if (drawerEl) {
+                        requestAnimationFrame(() => {
+                            requestAnimationFrame(() => {
+                                drawerEl.classList.toggle('is-open', ironRanksDrawerOpen);
+                            });
+                        });
+                    }
+                }
             }
 
             const formulaBadge = document.getElementById('analytics-formula-badge');
@@ -5784,7 +5928,13 @@
             const plateauInfo = !isAllExercises && exName ? detectExercisePlateau(exName) : null;
             if (plateauBanner) {
                 if (plateauInfo) {
+                    const wasHidden = plateauBanner.classList.contains('hidden');
                     plateauBanner.classList.remove('hidden');
+                    if (wasHidden) {
+                        plateauBanner.classList.remove('animate-crossfade-in');
+                        void plateauBanner.offsetWidth;
+                        plateauBanner.classList.add('animate-crossfade-in');
+                    }
                     plateauBanner.innerHTML = `
                         <div class="flex items-center justify-between gap-2">
                             <span class="text-xs font-extrabold text-amber-300">⚠️ Plateau Alert • 3 Sessions Stalled</span>
@@ -6169,6 +6319,7 @@
             } else {
                 historyExpandedSessionIds.add(sessionId);
             }
+            justToggledHistorySessionId = sessionId;
             triggerHaptic(10);
             renderHistoryView();
         }
@@ -6276,6 +6427,10 @@
 
                 const exList = sess.exercises || [];
                 const isExpanded = historyExpandedSessionIds.has(sess.id);
+                const isAnimatingThisHistoryCard = justToggledHistorySessionId === sess.id;
+                const historyDrawerInitialClass = isAnimatingThisHistoryCard
+                    ? (isExpanded ? '' : 'is-open')
+                    : (isExpanded ? 'is-open' : '');
                 const groupInfo = getSessionExerciseGroupInfo(exList);
                 const exerciseBlocksHtml = [];
 
@@ -6347,7 +6502,7 @@
                             <div class="min-w-0">
                                 <div class="flex items-center gap-1.5">
                                     <span class="text-sm font-extrabold text-white truncate">${escapeHtml(sess.splitName || 'Workout Session')}</span>
-                                    <span class="px-1.5 py-0.5 rounded bg-slatecard border border-slateborder font-mono text-[10px] font-bold text-slate-300 shrink-0">${exList.length} lift${exList.length === 1 ? '' : 's'} ${isExpanded ? '▲' : '▼'}</span>
+                                    <span class="px-1.5 py-0.5 rounded bg-slatecard border border-slateborder font-mono text-[10px] font-bold text-slate-300 shrink-0 inline-flex items-center gap-1">${exList.length} lift${exList.length === 1 ? '' : 's'} <span class="inline-block transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}">▼</span></span>
                                 </div>
                                 <div class="text-[11px] font-mono text-slate-400 mt-0.5">${escapeHtml(formatDisplayDate(sess.date))} • ${setsCount} sets • ${Math.round(vol).toLocaleString()} kg</div>
                             </div>
@@ -6357,11 +6512,29 @@
                                 <button type="button" onclick="deleteHistorySession('${escapeJsString(sess.id)}')" class="px-2.5 py-1 rounded-lg bg-slatecard hover:bg-rose-500/20 border border-slateborder text-[11px] font-extrabold text-slate-400 hover:text-rose-300">Delete</button>
                             </div>
                         </div>
-                        ${isExpanded ? `<div class="space-y-2 animate-sets-reveal">${exerciseBlocksHtml.join('')}</div>` : ''}
+                        <div data-history-drawer-id="${escapeHtml(sess.id)}" class="smooth-accordion-drawer ${historyDrawerInitialClass}">
+                            <div class="smooth-accordion-inner space-y-2">
+                                ${exerciseBlocksHtml.join('')}
+                            </div>
+                        </div>
                         ${hasNotes ? `<div class="px-2.5 py-1.5 rounded-xl bg-slatecard/70 border border-slateborder/80 text-[11px] text-slate-300"><span class="font-bold text-slate-400">Note:</span> ${escapeHtml(sess.notes)}</div>` : ''}
                     </div>
                 `;
             }).join('');
+
+            if (justToggledHistorySessionId) {
+                const toggledId = justToggledHistorySessionId;
+                justToggledHistorySessionId = null;
+                const targetDrawer = listEl.querySelector(`[data-history-drawer-id="${CSS.escape(toggledId)}"]`);
+                if (targetDrawer) {
+                    const shouldBeOpen = historyExpandedSessionIds.has(toggledId);
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            targetDrawer.classList.toggle('is-open', shouldBeOpen);
+                        });
+                    });
+                }
+            }
         }
 
         function openEditHistorySessionNotesModal(sessionId) {
@@ -7359,6 +7532,7 @@
             const ta = document.getElementById('json-clipboard-textarea');
             if (!ta) return;
             ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
             navigator.clipboard?.writeText(ta.value).catch(() => {});
             showToast('JSON copied to clipboard');
         }
@@ -7433,6 +7607,10 @@
             const backdrop = document.getElementById('app-modal-backdrop');
             const card = document.getElementById('app-modal-card');
             if (!backdrop || !card) return;
+            if (modalCloseTimeout) {
+                clearTimeout(modalCloseTimeout);
+                modalCloseTimeout = null;
+            }
             card.innerHTML = innerHtml;
             if (options.fullScreen) {
                 backdrop.className = 'fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-stretch justify-center p-0';
@@ -7444,14 +7622,29 @@
                 backdrop.className = 'fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3';
                 card.className = 'w-full max-w-md bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto';
             }
-            backdrop.classList.remove('hidden');
+            backdrop.classList.remove('hidden', 'animate-backdrop-exit');
+            card.classList.remove('animate-modal-exit');
+            void backdrop.offsetWidth;
             backdrop.classList.add('animate-backdrop-enter');
             card.classList.add('animate-modal-enter');
         }
 
         function closeModal() {
             const backdrop = document.getElementById('app-modal-backdrop');
-            if (backdrop) backdrop.classList.add('hidden');
+            const card = document.getElementById('app-modal-card');
+            if (!backdrop || backdrop.classList.contains('hidden')) return;
+            if (modalCloseTimeout) clearTimeout(modalCloseTimeout);
+            backdrop.classList.remove('animate-backdrop-enter');
+            card?.classList.remove('animate-modal-enter');
+            void backdrop.offsetWidth;
+            backdrop.classList.add('animate-backdrop-exit');
+            card?.classList.add('animate-modal-exit');
+            modalCloseTimeout = setTimeout(() => {
+                backdrop.classList.add('hidden');
+                backdrop.classList.remove('animate-backdrop-exit');
+                card?.classList.remove('animate-modal-exit');
+                modalCloseTimeout = null;
+            }, 170);
         }
 
         let toastTimeout = null;
@@ -7459,14 +7652,28 @@
             const banner = document.getElementById('toast-banner');
             const msgEl = document.getElementById('toast-message');
             if (!banner || !msgEl) return;
+            if (toastHideTransitionTimeout) {
+                clearTimeout(toastHideTransitionTimeout);
+                toastHideTransitionTimeout = null;
+            }
             msgEl.textContent = message;
             banner.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                banner.classList.remove('toast-hidden-state');
+            });
             if (toastTimeout) clearTimeout(toastTimeout);
             toastTimeout = setTimeout(hideToast, 3200);
         }
 
         function hideToast() {
-            document.getElementById('toast-banner')?.classList.add('hidden');
+            const banner = document.getElementById('toast-banner');
+            if (!banner || banner.classList.contains('hidden')) return;
+            banner.classList.add('toast-hidden-state');
+            if (toastHideTransitionTimeout) clearTimeout(toastHideTransitionTimeout);
+            toastHideTransitionTimeout = setTimeout(() => {
+                banner.classList.add('hidden');
+                toastHideTransitionTimeout = null;
+            }, 240);
         }
 
         function triggerHaptic(pattern = 12) {
