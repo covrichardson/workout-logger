@@ -1716,10 +1716,10 @@
         let justToggledExpandIdx = null;
         let justToggledHistorySessionId = null;
         let lastBriefingSplitId = null;
-        let restTimerHideTimeout = null;
         let modalCloseTimeout = null;
         let keypadCloseTimeout = null;
         let pickerCloseTimeout = null;
+        let restTimerHideTimeout = null;
         let toastHideTransitionTimeout = null;
         let supersetNextTargetSetKey = null;
         let lastRenderedKpiVolume = 0;
@@ -1962,19 +1962,21 @@
         }
 
         // =====================================================================
-        // FULL-SCREEN EXERCISE PICKER (ACTIVE WORKOUT & SPLIT EDITOR)
+        // FULL-SCREEN EXERCISE PICKER (ACTIVE WORKOUT, SWAP & SPLIT EDITOR)
         // =====================================================================
         let fsepState = {
             mode: 'active',
             splitTarget: null,
+            swapExIdx: null,
             muscleFilter: 'ALL',
             selectedNames: []
         };
 
-        function openFullScreenExercisePicker(mode, splitTarget = null) {
+        function openFullScreenExercisePicker(mode, splitTarget = null, swapExIdx = null) {
             closeGymKeypad();
             fsepState.mode = mode;
             fsepState.splitTarget = splitTarget;
+            fsepState.swapExIdx = swapExIdx;
             fsepState.muscleFilter = 'ALL';
 
             if (mode === 'split') {
@@ -1993,10 +1995,18 @@
             const subEl = document.getElementById('fsep-subtitle');
             const searchEl = document.getElementById('fsep-search-input');
 
-            if (titleEl) titleEl.textContent = mode === 'split' ? 'Select Split Exercises' : 'Add Exercise to Workout';
-            if (subEl) subEl.textContent = mode === 'split'
-                ? `${fsepState.selectedNames.length} movement${fsepState.selectedNames.length === 1 ? '' : 's'} selected`
-                : 'Search or filter by muscle group, then tap to add';
+            if (mode === 'swap') {
+                const currentEx = activeWorkout?.exercises?.[swapExIdx];
+                if (!currentEx) return;
+                if (titleEl) titleEl.textContent = 'Swap Movement';
+                if (subEl) subEl.textContent = `Replacing ${currentEx.name} • Tap a lift to swap`;
+            } else if (mode === 'split') {
+                if (titleEl) titleEl.textContent = 'Select Split Exercises';
+                if (subEl) subEl.textContent = `${fsepState.selectedNames.length} movement${fsepState.selectedNames.length === 1 ? '' : 's'} selected`;
+            } else {
+                if (titleEl) titleEl.textContent = 'Add Exercise to Workout';
+                if (subEl) subEl.textContent = 'Search or filter by muscle group, then tap to add';
+            }
             if (searchEl) searchEl.value = '';
 
             if (overlay) {
@@ -2061,13 +2071,28 @@
 
             const rawQuery = (searchEl?.value || '').trim();
             const q = rawQuery.toLowerCase();
-            const matches = exerciseLibrary.filter(item => {
+            const swapCurrentEx = fsepState.mode === 'swap' ? activeWorkout?.exercises?.[fsepState.swapExIdx] : null;
+            const swapCurrentMeta = swapCurrentEx ? getExerciseMeta(swapCurrentEx.name) : null;
+
+            let matches = exerciseLibrary.filter(item => {
+                if (swapCurrentEx && item.name.toLowerCase() === swapCurrentEx.name.toLowerCase()) {
+                    return false;
+                }
                 if (fsepState.muscleFilter !== 'ALL' && !(item.muscle || '').toLowerCase().includes(fsepState.muscleFilter.toLowerCase())) {
                     return false;
                 }
                 if (!q) return true;
                 return item.name.toLowerCase().includes(q) || (item.muscle || '').toLowerCase().includes(q);
             });
+
+            if (fsepState.mode === 'swap' && swapCurrentMeta?.muscle) {
+                const targetMuscleLower = swapCurrentMeta.muscle.toLowerCase();
+                matches = [...matches].sort((a, b) => {
+                    const aMatch = (a.muscle || '').toLowerCase() === targetMuscleLower ? 0 : 1;
+                    const bMatch = (b.muscle || '').toLowerCase() === targetMuscleLower ? 0 : 1;
+                    return aMatch - bMatch;
+                });
+            }
 
             if (!listInner) return;
 
@@ -2084,6 +2109,23 @@
                             <span class="w-7 h-7 rounded-xl border flex items-center justify-center text-xs font-extrabold shrink-0 ${isChecked ? 'bg-emerald-500 border-emerald-500 text-obsidian' : 'bg-slatecard border-slateborder text-slate-500'}">
                                 ${isChecked ? '✓' : '+'}
                             </span>
+                        </button>
+                    `;
+                }
+
+                if (fsepState.mode === 'swap') {
+                    const isTargetMuscle = swapCurrentMeta?.muscle && (item.muscle || '').toLowerCase() === swapCurrentMeta.muscle.toLowerCase();
+                    return `
+                        <button type="button" onclick="selectExerciseFromFullScreenPicker('${escapeJsString(item.name)}')"
+                            class="w-full p-3.5 rounded-2xl bg-slatepanel hover:bg-slatecard border border-slateborder text-left flex items-center justify-between gap-3 transition">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-sm font-extrabold text-white truncate">${escapeHtml(item.name)}</span>
+                                    ${isTargetMuscle ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-400 text-[10px] font-mono font-bold shrink-0">Target Muscle</span>` : ''}
+                                </div>
+                                <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(item.muscle || 'General')}</div>
+                            </div>
+                            <span class="px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-500/40 text-xs font-extrabold text-sky-400 shrink-0">Swap →</span>
                         </button>
                     `;
                 }
@@ -2105,10 +2147,15 @@
             }).join('');
 
             if (q && !exerciseLibrary.some(e => e.name.toLowerCase() === q)) {
+                const actionLabel = fsepState.mode === 'split'
+                    ? `+ Create &amp; select "${escapeHtml(rawQuery)}"`
+                    : (fsepState.mode === 'swap'
+                        ? `+ Create &amp; Swap "${escapeHtml(rawQuery)}"`
+                        : `+ Create &amp; add "${escapeHtml(rawQuery)}"`);
                 html += `
                     <button type="button" onclick="quickCreateFromFullScreenPicker('${escapeJsString(rawQuery)}')"
                         class="w-full p-3.5 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/50 text-left flex items-center justify-between gap-2 transition">
-                        <span class="text-sm font-extrabold text-emerald-400">+ Create &amp; ${fsepState.mode === 'split' ? 'select' : 'add'} "${escapeHtml(rawQuery)}"</span>
+                        <span class="text-sm font-extrabold text-emerald-400">${actionLabel}</span>
                         <span class="text-xs font-mono text-emerald-300">New</span>
                     </button>
                 `;
@@ -2132,12 +2179,22 @@
         }
 
         function selectExerciseFromFullScreenPicker(name) {
+            if (fsepState.mode === 'swap') {
+                const swapIdx = fsepState.swapExIdx;
+                closeFullScreenExercisePicker();
+                confirmSwapExercise(swapIdx, name);
+                return;
+            }
             closeFullScreenExercisePicker();
             addExerciseToActiveWorkout(name);
         }
 
         function quickCreateFromFullScreenPicker(name) {
-            const muscle = fsepState.muscleFilter !== 'ALL' ? fsepState.muscleFilter : 'General';
+            const swapCurrentEx = fsepState.mode === 'swap' ? activeWorkout?.exercises?.[fsepState.swapExIdx] : null;
+            const swapCurrentMeta = swapCurrentEx ? getExerciseMeta(swapCurrentEx.name) : null;
+            const muscle = fsepState.muscleFilter !== 'ALL'
+                ? fsepState.muscleFilter
+                : (swapCurrentMeta?.muscle || 'General');
             exerciseLibrary.push({
                 name,
                 muscle,
@@ -2165,6 +2222,10 @@
                 if (searchEl) searchEl.value = '';
                 renderFullScreenExercisePickerList();
                 showToast(`Created & selected ${name}`);
+            } else if (fsepState.mode === 'swap') {
+                const swapIdx = fsepState.swapExIdx;
+                closeFullScreenExercisePicker();
+                confirmSwapExercise(swapIdx, name);
             } else {
                 closeFullScreenExercisePicker();
                 addExerciseToActiveWorkout(name);
@@ -2624,103 +2685,7 @@
 
         function openSwapExerciseModal(exIdx) {
             if (!activeWorkout || !activeWorkout.exercises[exIdx]) return;
-            const currentEx = activeWorkout.exercises[exIdx];
-
-            openModal(`
-                <div class="flex items-center justify-between">
-                    <div>
-                        <h3 class="text-base font-extrabold text-white">Swap Movement</h3>
-                        <p class="text-xs text-slate-400">Replacing <span class="text-white font-bold">${escapeHtml(currentEx.name)}</span></p>
-                    </div>
-                    <button type="button" onclick="closeModal()" class="text-xs font-bold text-slate-400 hover:text-white px-2 py-1">✕</button>
-                </div>
-                <input type="text" id="swap-ex-search-input" oninput="renderSwapExerciseModalList(${exIdx})" placeholder="Search or type new exercise name..."
-                    class="w-full h-10 px-3 rounded-xl bg-obsidian border border-slateborder text-xs font-bold text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                <div id="swap-ex-list-container" class="space-y-2 max-h-52 sm:max-h-72 overflow-y-auto pr-1"></div>
-            `, { topAligned: true });
-
-            renderSwapExerciseModalList(exIdx);
-        }
-
-        function renderSwapExerciseModalList(exIdx) {
-            if (!activeWorkout || !activeWorkout.exercises[exIdx]) return;
-            const currentEx = activeWorkout.exercises[exIdx];
-            const currentMeta = getExerciseMeta(currentEx.name);
-            const listContainer = document.getElementById('swap-ex-list-container');
-            if (!listContainer) return;
-
-            const rawQuery = (document.getElementById('swap-ex-search-input')?.value || '').trim();
-            const q = rawQuery.toLowerCase();
-
-            const matches = exerciseLibrary.filter(m => {
-                if (m.name.toLowerCase() === currentEx.name.toLowerCase()) return false;
-                if (!q) return true;
-                return m.name.toLowerCase().includes(q) || (m.muscle || '').toLowerCase().includes(q);
-            });
-
-            const sameMuscle = matches.filter(m => (m.muscle || '').toLowerCase() === (currentMeta.muscle || '').toLowerCase());
-            const others = matches.filter(m => (m.muscle || '').toLowerCase() !== (currentMeta.muscle || '').toLowerCase());
-
-            const renderOption = (item) => `
-                <button type="button" onclick="confirmSwapExercise(${exIdx}, '${escapeJsString(item.name)}')"
-                    class="w-full p-3 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-left flex items-center justify-between gap-2 transition">
-                    <div>
-                        <div class="text-xs font-extrabold text-white">${escapeHtml(item.name)}</div>
-                        <div class="text-[10px] text-slate-400">${escapeHtml(item.muscle || 'General')}</div>
-                    </div>
-                    <span class="text-xs font-extrabold text-sky-400">Swap →</span>
-                </button>
-            `;
-
-            let html = '';
-            if (rawQuery && !exerciseLibrary.some(e => e.name.toLowerCase() === q)) {
-                html += `
-                    <button type="button" onclick="quickCreateAndSwapExercise(${exIdx}, '${escapeJsString(rawQuery)}')"
-                        class="w-full p-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/50 text-left flex items-center justify-between gap-2 transition">
-                        <div>
-                            <div class="text-xs font-extrabold text-emerald-400">+ Create &amp; Swap "${escapeHtml(rawQuery)}"</div>
-                            <div class="text-[10px] text-slate-300">Saves to ${escapeHtml(currentMeta.muscle || 'General')} library</div>
-                        </div>
-                        <span class="text-xs font-mono font-extrabold text-emerald-300">New →</span>
-                    </button>
-                `;
-            }
-
-            if (sameMuscle.length > 0) {
-                html += `<div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Same Muscle (${escapeHtml(currentMeta.muscle || 'Target')})</div>${sameMuscle.map(renderOption).join('')}`;
-            }
-            if (others.length > 0) {
-                html += `<div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 ${sameMuscle.length > 0 ? 'pt-2' : ''}">All Other Exercises</div>${others.map(renderOption).join('')}`;
-            }
-
-            listContainer.innerHTML = html || `<div class="p-4 rounded-xl bg-obsidian border border-slateborder text-xs text-slate-400 text-center">Type a name above to create a new exercise.</div>`;
-        }
-
-        function quickCreateAndSwapExercise(exIdx, newName) {
-            if (!activeWorkout || !activeWorkout.exercises[exIdx]) return;
-            const currentEx = activeWorkout.exercises[exIdx];
-            const currentMeta = getExerciseMeta(currentEx.name);
-            const inheritedMuscle = currentMeta.muscle || 'General';
-
-            exerciseLibrary.push({
-                name: newName,
-                muscle: inheritedMuscle,
-                targetRange: '3×8-12',
-                step: userSettings.defaultWeightStep || 2.5,
-                hasMachineWeight: false,
-                machineWeight: 0,
-                isDumbbell: false,
-                dumbbellMode: 'both',
-                isBarbell: false,
-                barType: 'Olympic Bar',
-                barWeight: 0,
-                barPlateMode: 'total',
-                isCableMachine: false,
-                cableStackMode: 'both',
-                cue: ''
-            });
-            saveLibraryToStorage();
-            confirmSwapExercise(exIdx, newName);
+            openFullScreenExercisePicker('swap', null, exIdx);
         }
 
         function confirmSwapExercise(exIdx, newName) {
@@ -2730,6 +2695,7 @@
             replacement.supersetGroup = oldEx.supersetGroup || null;
             activeWorkout.exercises[exIdx] = replacement;
             closeModal();
+            closeFullScreenExercisePicker();
             saveActiveWorkoutToStorage();
             renderActiveWorkout();
             showToast(`Swapped to ${newName}`);
