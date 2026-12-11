@@ -179,6 +179,41 @@
             animation: exerciseSetsReveal 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
         }
 
+        /* Smooth Exercise Completion Green Transition & Animated Collapse */
+        [data-exercise-card="true"] {
+            transition: border-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .exercise-card-completed-green {
+            border-color: #22c55e !important;
+            background-color: rgba(34, 197, 94, 0.08) !important;
+            box-shadow: 0 8px 24px -8px rgba(34, 197, 94, 0.32) !important;
+        }
+        html.light-theme .exercise-card-completed-green {
+            border-color: #16a34a !important;
+            background-color: rgba(34, 197, 94, 0.11) !important;
+            box-shadow: 0 8px 22px -8px rgba(22, 163, 74, 0.25) !important;
+        }
+        .exercise-body-collapsible {
+            display: grid;
+            grid-template-rows: 1fr;
+            opacity: 1;
+            transition: grid-template-rows 420ms cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+                        margin-top 420ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .exercise-body-collapsible.is-collapsed {
+            grid-template-rows: 0fr;
+            opacity: 0;
+            margin-top: 0 !important;
+            pointer-events: none;
+        }
+        .exercise-body-collapsible-inner {
+            overflow: hidden;
+            min-height: 0;
+        }
+
         /* 1. Tactile Set-Completion Pop & Row Flash */
         @keyframes checkSpringPop {
             0% { transform: scale(0.75); }
@@ -1586,6 +1621,8 @@
         let lastCheckedSetKey = null;
         let lastAddedSetKey = null;
         let lastCompletedExerciseIdx = null;
+        let justCompletedExerciseScrollTargetIdx = null;
+        let justToggledCollapseIdx = null;
         let supersetNextTargetSetKey = null;
         let lastRenderedKpiVolume = 0;
         let lastRenderedKpiDoneSets = 0;
@@ -3487,8 +3524,13 @@
                 }
 
                 if (Array.isArray(ex.sets) && ex.sets.length > 0 && ex.sets.every(s => s.done)) {
+                    const wasExpanded = !ex.collapsed;
                     ex.collapsed = true;
                     lastCompletedExerciseIdx = exIdx;
+                    justCompletedExerciseScrollTargetIdx = exIdx;
+                    if (wasExpanded) {
+                        justToggledCollapseIdx = exIdx;
+                    }
                     if (gymKeypadState && gymKeypadState.exIdx === exIdx) {
                         closeGymKeypad();
                     }
@@ -3504,6 +3546,7 @@
         function toggleExerciseCollapsed(exIdx) {
             if (!activeWorkout || !activeWorkout.exercises[exIdx]) return;
             activeWorkout.exercises[exIdx].collapsed = !activeWorkout.exercises[exIdx].collapsed;
+            justToggledCollapseIdx = exIdx;
             triggerHaptic(10);
             saveActiveWorkoutToStorage();
             renderActiveWorkout();
@@ -3858,6 +3901,8 @@
                 const isExerciseAllDone = Array.isArray(ex.sets) && ex.sets.length > 0 && ex.sets.every(s => s.done);
                 const isCurrentActiveExercise = !insideSupersetGroup && exIdx === currentActiveExIdx && !isExerciseAllDone;
                 const isJustCompletedExercise = lastCompletedExerciseIdx === exIdx && isExerciseAllDone;
+                const isAnimatingCollapse = justToggledCollapseIdx === exIdx && ex.collapsed;
+                const isAnimatingExpand = justToggledCollapseIdx === exIdx && !ex.collapsed;
                 const doneSetsCount = (ex.sets || []).filter(s => s.done).length;
 
                 const setsHtml = (ex.sets || []).map((s, setIdx) => {
@@ -3936,13 +3981,17 @@
 
                 const cardFrameClass = insideSupersetGroup
                     ? (isExerciseAllDone
-                        ? 'bg-slatepanel p-3.5 rounded-xl border-2 border-green-500'
+                        ? 'bg-slatepanel p-3.5 rounded-xl border-2 border-green-500 exercise-card-completed-green'
                         : 'bg-slatepanel p-3.5')
                     : (isExerciseAllDone
-                        ? 'bg-slatepanel border-2 border-green-500 rounded-2xl p-3.5 shadow'
+                        ? 'bg-slatepanel border-2 border-green-500 exercise-card-completed-green rounded-2xl p-3.5 shadow'
                         : (isCurrentActiveExercise
                             ? 'bg-slatepanel border-[3px] border-emerald-500 rounded-2xl p-3.5 shadow-lg'
                             : 'bg-slatepanel border border-slateborder rounded-2xl p-3.5 shadow'));
+
+                const initialBodyCollapsedClass = isAnimatingCollapse
+                    ? ''
+                    : (ex.collapsed ? 'is-collapsed' : '');
 
                 return `
                     <div data-exercise-wrapper-idx="${exIdx}"
@@ -3953,14 +4002,14 @@
                         <div data-swipe-swap-hint="true" style="opacity: 0;" class="pointer-events-none absolute inset-0 ${insideSupersetGroup ? 'rounded-xl' : 'rounded-2xl'} bg-sky-500/20 border border-sky-500/50 flex items-center justify-start px-5 text-xs font-extrabold text-sky-300 transition-opacity">
                             <span>⇄ Swap Lift</span>
                         </div>
-                        <div data-exercise-card="true" class="relative ${cardFrameClass} ${isJustCompletedExercise ? 'animate-lift-complete-card' : ''} space-y-2.5">
+                        <div data-exercise-card="true" ${isJustCompletedExercise ? 'data-just-completed-card="true"' : ''} class="relative ${cardFrameClass} ${isJustCompletedExercise ? 'animate-lift-complete-card' : ''} space-y-2.5">
                             <div class="flex items-start justify-between gap-2">
                                 <div class="flex items-start gap-2 min-w-0 flex-1">
                                     <button type="button" data-drag-handle-idx="${exIdx}" onpointerdown="startExerciseDragImmediately(event, ${exIdx})" style="touch-action: none;" class="mt-0.5 px-2.5 py-2 rounded-lg bg-slatecard border border-slateborder text-slate-400 cursor-grab active:cursor-grabbing text-xs select-none shrink-0" title="Drag to reorder">☰</button>
                                     <div onclick="toggleExerciseCollapsed(${exIdx})" class="min-w-0 flex-1 cursor-pointer select-none">
                                         <div class="flex items-center gap-1.5 flex-wrap">
                                             <h3 class="text-sm sm:text-base font-extrabold text-white truncate">${escapeHtml(ex.name)}</h3>
-                                            ${isExerciseAllDone ? `<span class="px-2 py-0.5 rounded-md bg-green-500/20 border border-green-500/50 text-[10px] font-mono font-extrabold text-green-400">✓ ${doneSetsCount}/${ex.sets.length} Done</span>` : ''}
+                                            ${isExerciseAllDone ? `<span class="px-2 py-0.5 rounded-md bg-green-500/20 border border-green-500/50 text-[10px] font-mono font-extrabold text-green-400 transition-all duration-300">✓ ${doneSetsCount}/${ex.sets.length} Done</span>` : ''}
                                         </div>
                                         ${modeSubtitle ? `<div class="text-[10px] font-mono font-bold text-emerald-400 mt-0.5">${escapeHtml(modeSubtitle)}</div>` : ''}
                                         <div class="text-[11px] font-mono text-slate-400 mt-0.5 truncate">${escapeHtml(prevSummary)}</div>
@@ -3978,24 +4027,28 @@
                                     </div>
                                 </div>
                                 <div class="flex items-center gap-1 shrink-0">
-                                    ${ex.collapsed ? `<button type="button" onclick="toggleExerciseCollapsed(${exIdx})" class="px-2 py-1 rounded-lg bg-slatecard border border-slateborder text-[10px] font-bold text-slate-300 hover:text-white" title="Expand sets">▼</button>` : ''}
+                                    ${ex.collapsed
+                                        ? `<button type="button" onclick="toggleExerciseCollapsed(${exIdx})" class="px-2 py-1 rounded-lg bg-slatecard border border-slateborder text-[10px] font-bold text-slate-300 hover:text-white transition-transform duration-300" title="Expand sets">▼</button>`
+                                        : (isExerciseAllDone ? `<button type="button" onclick="toggleExerciseCollapsed(${exIdx})" class="px-2 py-1 rounded-lg bg-green-500/20 border border-green-500/50 text-[10px] font-bold text-green-400 hover:bg-green-500/30 transition-transform duration-300" title="Collapse sets">▲</button>` : '')}
                                     <button type="button" onclick="removeExerciseFromActiveWorkout(${exIdx})" class="px-2 py-1 rounded-lg bg-slatecard border border-slateborder text-[10px] font-bold text-slate-400 hover:text-rose-400">✕</button>
                                 </div>
                             </div>
 
-                            <div data-exercise-body="true" class="${ex.collapsed ? 'hidden' : 'space-y-2 animate-sets-reveal'}">
-                                ${setColumnHeaderHtml}
-                                <div class="space-y-1.5">${setsHtml}</div>
-                                <div class="flex items-center justify-between gap-1.5 pt-1 flex-wrap">
-                                    <div class="flex items-center gap-1.5">
-                                        <button type="button" onclick="addSetToExercise(${exIdx})" class="px-3 py-1.5 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-extrabold text-emerald-400">+ Add Set</button>
-                                        <button type="button" onclick="autoFillExerciseSetsFromPrevious(${exIdx})" class="px-2.5 py-1.5 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-extrabold text-sky-400" title="Auto-fill all sets from last session or Set 1">Auto-Fill Sets</button>
+                            <div data-exercise-body="true" ${isAnimatingCollapse ? 'data-animate-collapse="true"' : ''} class="exercise-body-collapsible ${initialBodyCollapsedClass}">
+                                <div class="exercise-body-collapsible-inner ${isAnimatingExpand ? 'animate-sets-reveal' : 'space-y-2'}">
+                                    ${setColumnHeaderHtml}
+                                    <div class="space-y-1.5">${setsHtml}</div>
+                                    <div class="flex items-center justify-between gap-1.5 pt-1 flex-wrap">
+                                        <div class="flex items-center gap-1.5">
+                                            <button type="button" onclick="addSetToExercise(${exIdx})" class="px-3 py-1.5 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-extrabold text-emerald-400">+ Add Set</button>
+                                            <button type="button" onclick="autoFillExerciseSetsFromPrevious(${exIdx})" class="px-2.5 py-1.5 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-extrabold text-sky-400" title="Auto-fill all sets from last session or Set 1">Auto-Fill Sets</button>
+                                        </div>
+                                        ${activeWorkout.exercises[exIdx + 1] ? `
+                                            <button type="button" onclick="toggleLinkWithNextExercise(${exIdx})" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-extrabold transition ${isLinkedNext ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' : 'bg-slatecard border-slateborder text-slate-300'}">
+                                                ${isLinkedNext ? '⇄ Unlink' : '⇄ Super Set'}
+                                            </button>
+                                        ` : ''}
                                     </div>
-                                    ${activeWorkout.exercises[exIdx + 1] ? `
-                                        <button type="button" onclick="toggleLinkWithNextExercise(${exIdx})" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-extrabold transition ${isLinkedNext ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' : 'bg-slatecard border-slateborder text-slate-300'}">
-                                            ${isLinkedNext ? '⇄ Unlink' : '⇄ Super Set'}
-                                        </button>
-                                    ` : ''}
                                 </div>
                             </div>
                         </div>
@@ -4039,6 +4092,51 @@
 
             container.innerHTML = blocks.join('');
 
+            // Trigger smooth collapse transition for newly collapsed card(s)
+            const collapsingBodies = container.querySelectorAll('[data-animate-collapse="true"]');
+            if (collapsingBodies.length > 0) {
+                requestAnimationFrame(() => {
+                    requestAnimationFrame(() => {
+                        collapsingBodies.forEach(bodyEl => {
+                            bodyEl.classList.add('is-collapsed');
+                            bodyEl.removeAttribute('data-animate-collapse');
+                        });
+                    });
+                });
+            }
+
+            // Smoothly autoscroll to the next incomplete exercise after completion collapse
+            if (justCompletedExerciseScrollTargetIdx !== null) {
+                const completedIdx = justCompletedExerciseScrollTargetIdx;
+                justCompletedExerciseScrollTargetIdx = null;
+
+                let nextIncompleteIdx = -1;
+                for (let idx = completedIdx + 1; idx < exList.length; idx++) {
+                    if (Array.isArray(exList[idx].sets) && exList[idx].sets.some(s => !s.done)) {
+                        nextIncompleteIdx = idx;
+                        break;
+                    }
+                }
+                if (nextIncompleteIdx === -1) {
+                    nextIncompleteIdx = exList.findIndex(item => Array.isArray(item.sets) && item.sets.some(s => !s.done));
+                }
+
+                if (nextIncompleteIdx !== -1 && nextIncompleteIdx !== completedIdx) {
+                    setTimeout(() => {
+                        const nextWrapper = container.querySelector(`[data-exercise-wrapper-idx="${nextIncompleteIdx}"]`);
+                        if (nextWrapper) {
+                            const headerEl = document.querySelector('header');
+                            const headerOffset = (headerEl ? headerEl.getBoundingClientRect().height : 64) + 12;
+                            const targetY = window.scrollY + nextWrapper.getBoundingClientRect().top - headerOffset;
+                            window.scrollTo({
+                                top: Math.max(0, targetY),
+                                behavior: 'smooth'
+                            });
+                        }
+                    }, 340);
+                }
+            }
+
             if (supersetNextTargetSetKey) {
                 const targetKeyToScroll = supersetNextTargetSetKey;
                 requestAnimationFrame(() => {
@@ -4052,6 +4150,7 @@
             lastCheckedSetKey = null;
             lastAddedSetKey = null;
             lastCompletedExerciseIdx = null;
+            justToggledCollapseIdx = null;
             supersetNextTargetSetKey = null;
             updateFloorFlatOverlayContent();
         }
