@@ -193,7 +193,7 @@
             min-height: 0;
         }
 
-        /* Universal Smooth Accordion Drawer (Session Notes, History Cards, Iron Ranks) */
+        /* Universal Smooth Accordion Drawer (Session Notes, History Cards, Iron Ranks, Session Breakdown) */
         .smooth-accordion-drawer {
             display: grid;
             grid-template-rows: 0fr;
@@ -1097,13 +1097,20 @@
                 <div id="analytics-pr-trophy-wall" class="p-3 rounded-xl bg-obsidian/80 border border-slateborder space-y-2">
                 </div>
 
-                <!-- Session-by-Session Breakdown Table -->
-                <div class="space-y-2 pt-1">
-                    <div class="flex items-center justify-between">
-                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Session Breakdown</div>
-                        <span id="analytics-session-count-badge" class="text-[10px] font-mono text-slate-400">0 sessions</span>
-                    </div>
-                    <div id="analytics-session-breakdown" class="space-y-1.5">
+                <!-- Session-by-Session Breakdown Table (Collapsible) -->
+                <div class="pt-1">
+                    <button type="button" onclick="toggleAnalyticsSessionBreakdown()" class="flex items-center justify-between w-full px-3 py-2 rounded-xl bg-slatecard/60 hover:bg-slate-800 border border-slateborder/80 transition">
+                        <div class="flex items-center gap-2">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-300">Session Breakdown</span>
+                            <span id="analytics-session-count-badge" class="text-[10px] font-mono text-slate-400">0 sessions</span>
+                        </div>
+                        <span id="analytics-session-breakdown-chevron" class="text-xs font-mono font-bold text-emerald-400 transition-transform duration-300">▼</span>
+                    </button>
+                    <div id="analytics-session-breakdown-panel" class="smooth-accordion-drawer">
+                        <div class="smooth-accordion-inner pt-2">
+                            <div id="analytics-session-breakdown" class="space-y-1.5">
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1387,6 +1394,99 @@
                         <button type="button" onclick="switchTab('analytics'); setTimeout(() => document.getElementById('bodyweight-canvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);" class="w-full py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-extrabold text-emerald-400 transition">
                             Open Bodyweight &amp; × BW Trend Chart →
                         </button>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder">
+                    <div>
+                        <div class="text-xs font-extrabold text-white">Default Weight Step (kg)</div>
+                        <div class="text-[11px] text-slate-400">Increment for − and + buttons on sets</div>
+                    </div>
+                    <select id="setting-weight-step" onchange="updateSetting('defaultWeightStep', parseFloat(this.value))" class="h-9 px-2.5 rounded-lg bg-obsidian border border-slateborder text-xs font-mono font-bold text-white">
+                        <option value="1">1.0 kg</option>
+                        <option value="1.25">1.25 kg</option>
+                        <option value="2">2.0 kg</option>
+                        <option value="2.5">2.5 kg</option>
+                        <option value="5">5.0 kg</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder">
+                    <div>
+                        <div class="text-xs font-extrabold text-white">Auto Rest Timer (Seconds)</div>
+                        <div class="text-[11px] text-slate-400">Countdown started automatically after ticking off a set</div>
+                    </div>
+                    <select id="setting-rest-seconds" onchange="updateSetting('defaultRestSeconds', parseInt(this.value, 10))" class="h-9 px-2.5 rounded-lg bg-obsidian border border-slateborder text-xs font-mono font-bold text-white">
+                        <option value="0">Off</option>
+                        <option value="45">45s</option>
+                        <option value="60">60s (1:00)</option>
+                        <option value="90">90s (1:30)</option>
+                        <option value="120">120s (2:00)</option>
+                        <option value="180">180s (3:00)</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder">
+                    <div>
+                        <div class="text-xs font-extrabold text-white">Estimated 1RM Formula</div>
+                        <div class="text-[11px] text-slate-400">Used for Previous Best badges & charts</div>
+                    </div>
+                    <select id="setting-1rm-formula" onchange="updateSetting('oneRmFormula', this.value)" class="h-9 px-2.5 rounded-lg bg-obsidian border border-slateborder text-xs font-bold text-white">
+                        <option value="epley">Epley (w × (1 + r/30))</option>
+                        <option value="brzycki">Brzycki (w × 36 / (37 − r))</option>
+                    </select>
+                </div>
+
+                <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder cursor-pointer">
+                    <div>
+                        <div class="text-xs font-extrabold text-white">Show RPE Column</div>
+                        <div class="text-[11px] text-slate-400">Log Rate of Perceived Exertion per set</div>
+                    </div>
+                    <input type="checkbox" id="setting-show-rpe" onchange="updateSetting('showRpe', this.checked)" class="w-5 h-5 accent-emerald-500 rounded">
+                </label>
+
+                <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder cursor-pointer">
+                    <div>
+                        <div class="text-xs font-extrabold text-white">Live PR Celebration Alerts</div>
+                        <div class="text-[11px] text-slate-400">Show banner when beating an all-time weight or e1RM record</div>
+                    </div>
+                    <input type="checkbox" id="setting-pr-toasts" onchange="updateSetting('prToasts', this.checked)" class="w-5 h-5 accent-emerald-500 rounded">
+                </label>
+
+                <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder cursor-pointer">
+                    <div>
+                        <div class="text-xs font-extrabold text-white">Keep Screen Awake During Workouts</div>
+                        <div class="text-[11px] text-slate-400">Prevents phone screen lock mid-session</div>
+                    </div>
+                    <input type="checkbox" id="setting-wake-lock" onchange="updateSetting('wakeLock', this.checked)" class="w-5 h-5 accent-emerald-500 rounded">
+                </label>
+
+                <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder cursor-pointer">
+                    <div>
+                        <div class="text-xs font-extrabold text-white">Compact Gym-Floor Rows</div>
+                        <div class="text-[11px] text-slate-400">Tighter vertical padding to fit more sets on screen</div>
+                    </div>
+                    <input type="checkbox" id="setting-compact-mode" onchange="updateSetting('compactMode', this.checked)" class="w-5 h-5 accent-emerald-500 rounded">
+                </label>
+
+                <div class="p-3 rounded-xl bg-slatecard/60 border border-slateborder space-y-2.5">
+                    <label class="flex items-center justify-between gap-3 cursor-pointer">
+                        <div>
+                            <div class="text-xs font-extrabold text-white">Gym-Floor HUD Overlay</div>
+                            <div class="text-[11px] text-slate-400">Shows big-type lift readout when phone lies flat &amp; still for 3s</div>
+                        </div>
+                        <input type="checkbox" id="setting-floor-hud" onchange="updateSetting('floorHudEnabled', this.checked)" class="w-5 h-5 accent-emerald-500 rounded">
+                    </label>
+                    <div id="setting-floor-hud-sens-wrap" class="pt-2 border-t border-slateborder/70 space-y-1.5">
+                        <div class="flex items-center justify-between text-[11px]">
+                            <span class="font-bold text-slate-300">Pickup Exit Sensitivity</span>
+                            <span id="setting-floor-hud-sens-label" class="font-mono font-extrabold text-emerald-400">2 / 5 (Low)</span>
+                        </div>
+                        <input type="range" id="setting-floor-hud-sens" min="1" max="5" step="1" value="2" oninput="updateFloorHudSensitivitySetting(this.value)" class="w-full accent-emerald-500 cursor-pointer">
+                        <div class="flex justify-between text-[9px] font-mono text-slate-400">
+                            <span>1 • Ignore Heavy Drops</span>
+                            <span>5 • Instant Pickup</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -5880,6 +5980,17 @@
         // =====================================================================
         let ironRanksDrawerOpen = false;
         let justToggledIronRanks = false;
+
+        let analyticsSessionBreakdownOpen = false;
+
+        function toggleAnalyticsSessionBreakdown() {
+            analyticsSessionBreakdownOpen = !analyticsSessionBreakdownOpen;
+            const panel = document.getElementById('analytics-session-breakdown-panel');
+            const chevron = document.getElementById('analytics-session-breakdown-chevron');
+            if (panel) panel.classList.toggle('is-open', analyticsSessionBreakdownOpen);
+            if (chevron) chevron.style.transform = analyticsSessionBreakdownOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+            triggerHaptic(10);
+        }
 
         function toggleIronRanksLadder() {
             ironRanksDrawerOpen = !ironRanksDrawerOpen;
