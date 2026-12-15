@@ -193,7 +193,7 @@
             min-height: 0;
         }
 
-        /* Universal Smooth Accordion Drawer (Session Notes, History Cards, Iron Ranks, Session Breakdown) */
+        /* Universal Smooth Accordion Drawer (Session Notes, History Cards, Iron Ranks) */
         .smooth-accordion-drawer {
             display: grid;
             grid-template-rows: 0fr;
@@ -2991,10 +2991,10 @@
             { weight: 20,   label: '20',   h: 64, w: 11, body: 'linear-gradient(180deg, #3b82f6 0%, #2563eb 45%, #1e40af 100%)', rim: '#93c5fd', text: '#ffffff', rubber: false },
             { weight: 15,   label: '15',   h: 56, w: 10, body: 'linear-gradient(180deg, #facc15 0%, #eab308 48%, #a16207 100%)', rim: '#fef08a', text: '#0f172a', rubber: false },
             { weight: 10,   label: '10',   h: 48, w: 9,  body: 'linear-gradient(180deg, #22c55e 0%, #16a34a 48%, #166534 100%)', rim: '#86efac', text: '#ffffff', rubber: false },
-            { weight: 5,    label: '5',    h: 38, w: 7,  body: 'linear-gradient(180deg, #f8fafc 0%, #e2e8f0 50%, #94a3b8 100%)', rim: '#ffffff', text: '#0f172a', rubber: false },
-            { weight: 2.5,  label: '2.5',  h: 31, w: 6,  body: 'linear-gradient(180deg, #334155 0%, #1e293b 50%, #09090b 100%)', rim: '#64748b', text: '#f8fafc', rubber: true  },
-            { weight: 1.25, label: '1.25', h: 25, w: 5,  body: 'linear-gradient(180deg, #cbd5e1 0%, #94a3b8 50%, #475569 100%)', rim: '#f1f5f9', text: '#0f172a', rubber: false },
-            { weight: 0.5,  label: '0.5',  h: 21, w: 4,  body: 'linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 50%, #64748b 100%)', rim: '#ffffff', text: '#0f172a', rubber: false }
+            { weight: 5,    label: '5',    h: 40, w: 9,  body: 'linear-gradient(180deg, #f8fafc 0%, #e2e8f0 50%, #cbd5e1 100%)', rim: '#94a3b8', text: '#0f172a', rubber: false },
+            { weight: 2.5,  label: '2.5',  h: 34, w: 9,  body: 'linear-gradient(180deg, #475569 0%, #1e293b 48%, #0f172a 100%)', rim: '#f87171', text: '#ffffff', rubber: true  },
+            { weight: 1.25, label: '1.25', h: 27, w: 6,  body: 'linear-gradient(180deg, #cbd5e1 0%, #94a3b8 50%, #475569 100%)', rim: '#f1f5f9', text: '#0f172a', rubber: false },
+            { weight: 0.5,  label: '0.5',  h: 22, w: 5,  body: 'linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 50%, #64748b 100%)', rim: '#ffffff', text: '#0f172a', rubber: false }
         ];
 
         function resolveBarbellPlateSetup(exName, rawWeight) {
@@ -3097,11 +3097,11 @@
                 const orderedPlates = side === 'left' ? [...setup.plates].reverse() : setup.plates;
                 const platesHtml = orderedPlates.map(p => `
                     <div title="${p.weight} kg calibrated plate"
-                        style="height:${p.h}px;width:${p.w}px;background:${p.body};border-color:${p.rim};box-shadow:inset 0 1px 1px rgba(255,255,255,0.45), inset 0 -2px 3px rgba(0,0,0,0.55), 0 2px 5px rgba(0,0,0,0.65);"
+                        style="height:${p.h}px;width:${p.w}px;background:${p.body};border-color:${p.rim};box-shadow:inset 0 1px 1px rgba(255,255,255,0.45), inset 0 -2px 3px rgba(0,0,0,0.55), 0 0 0 1px rgba(15,23,42,0.55), 0 2px 5px rgba(0,0,0,0.65);"
                         class="relative rounded-[2px] border-x flex items-center justify-center shrink-0 transition-all duration-150">
-                        <span style="background:${p.rim};opacity:0.45;" class="absolute inset-x-0 top-1.5 h-[1px]"></span>
-                        <span style="background:${p.rim};opacity:0.35;" class="absolute inset-x-0 bottom-1.5 h-[1px]"></span>
-                        ${p.w >= 9 ? `<span style="color:${p.text};writing-mode:vertical-rl;text-orientation:mixed;" class="font-mono font-black text-[7px] leading-none tracking-tighter select-none">${p.label}</span>` : ''}
+                        <span style="background:${p.rim};opacity:${p.rubber ? '0.85' : '0.45'};" class="absolute inset-x-0 top-1.5 h-[1.5px]"></span>
+                        <span style="background:${p.rim};opacity:${p.rubber ? '0.75' : '0.35'};" class="absolute inset-x-0 bottom-1.5 h-[1.5px]"></span>
+                        ${p.w >= 9 ? `<span style="color:${p.text};writing-mode:vertical-rl;text-orientation:mixed;" class="font-mono font-black text-[6.5px] leading-none tracking-tighter select-none">${p.label}</span>` : ''}
                     </div>
                 `).join('');
 
