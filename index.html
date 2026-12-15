@@ -1515,7 +1515,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.20</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.21</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -1763,7 +1763,7 @@
             { name: 'Overhead Tricep Rope Extension', muscle: 'Triceps', targetRange: '3×10-15', step: 2.5, hasMachineWeight: false, machineWeight: 0, isDumbbell: false, dumbbellMode: 'both', cue: '' },
             { name: 'Tricep Cable Pushdown', muscle: 'Triceps', targetRange: '3×10-15', step: 2.5, hasMachineWeight: false, machineWeight: 0, isDumbbell: false, dumbbellMode: 'both', cue: '' },
             { name: 'Barbell Back Squat', muscle: 'Legs', targetRange: '3×6-10', step: 2.5, hasMachineWeight: false, machineWeight: 0, isDumbbell: false, dumbbellMode: 'both', cue: '' },
-            { name: '45° Leg Press', muscle: 'Legs', targetRange: '3×10-15', step: 5, hasMachineWeight: true, machineWeight: 45, isDumbbell: false, dumbbellMode: 'both', cue: '' },
+            { name: '45° Leg Press', muscle: 'Legs', targetRange: '3×10-15', step: 5, hasMachineWeight: true, machineWeight: 45, isDumbbell: false, dumbbellMode: 'both', hasPlateVisualizer: true, plateVisualizerMode: 'total_plates', cue: '' },
             { name: 'Romanian Deadlift', muscle: 'Legs', targetRange: '3×8-12', step: 2.5, hasMachineWeight: false, machineWeight: 0, isDumbbell: false, dumbbellMode: 'both', cue: '' },
             { name: 'Seated Leg Curl', muscle: 'Legs', targetRange: '3×10-15', step: 2.5, hasMachineWeight: false, machineWeight: 0, isDumbbell: false, dumbbellMode: 'both', cue: '' },
             { name: 'Standing Calf Raise', muscle: 'Legs', targetRange: '4×12-20', step: 5, hasMachineWeight: false, machineWeight: 0, isDumbbell: false, dumbbellMode: 'both', cue: '' },
@@ -2374,6 +2374,8 @@
                 barPlateMode: 'total',
                 isCableMachine: false,
                 cableStackMode: 'both',
+                hasPlateVisualizer: false,
+                plateVisualizerMode: 'total_plates',
                 cue: ''
             });
             saveLibraryToStorage();
@@ -2997,18 +2999,33 @@
 
         function resolveBarbellPlateSetup(exName, rawWeight) {
             const meta = getExerciseMeta(exName);
+            const explicitToggle = meta.hasPlateVisualizer;
+            if (explicitToggle === false) return null;
+
             const isExplicitBar = Boolean(meta.isBarbell);
             const looksLikeBar = !meta.isDumbbell && !meta.isCableMachine && !meta.hasMachineWeight && !meta.isBodyweight &&
-                /(barbell|bench press|back squat|front squat|deadlift|overhead press|ez-?bar|smith|pendlay|hip thrust)/i.test(exName || '');
-            if (!isExplicitBar && !looksLikeBar) return null;
+                /\b(barbell|bench press|back squat|front squat|deadlift|overhead press|ez-?bar|smith|pendlay|hip thrust)\b/i.test(exName || '');
+            const looksLikePlateMachine = !meta.isDumbbell && !meta.isCableMachine && !meta.isBodyweight &&
+                /\b(leg press|hack squat|pendulum squat|belt squat|t-?bar|chest-?supported row|iso-?lateral|plate-?loaded|hammer strength|calf raise)\b/i.test(exName || '');
+
+            const enabled = explicitToggle === true || isExplicitBar || looksLikeBar || looksLikePlateMachine;
+            if (!enabled) return null;
+
+            const isSledOrMachine = !isExplicitBar && (looksLikePlateMachine || Boolean(meta.hasMachineWeight));
+            const machineBaseW = meta.hasMachineWeight ? (parseFloat(meta.machineWeight) || 0) : 0;
 
             const barW = isExplicitBar
                 ? (parseFloat(meta.barWeight) || 0)
-                : (/ez-?bar/i.test(exName) ? 10 : 20);
+                : (isSledOrMachine ? machineBaseW : (/ez-?bar/i.test(exName) ? 10 : 20));
             const barLabel = isExplicitBar
                 ? (meta.barType || 'Barbell')
-                : (/ez-?bar/i.test(exName) ? 'EZ Curl Bar' : 'Olympic Bar');
-            const mode = isExplicitBar ? (meta.barPlateMode || 'total') : 'total';
+                : (isSledOrMachine
+                    ? (machineBaseW > 0 ? 'Sled / Carriage' : 'Plate-Loaded Rig')
+                    : (/ez-?bar/i.test(exName) ? 'EZ Curl Bar' : 'Olympic Bar'));
+
+            const mode = meta.plateVisualizerMode
+                || (isExplicitBar ? (meta.barPlateMode || 'total') : (isSledOrMachine ? 'total_plates' : 'total'));
+
             const w = parseFloat(rawWeight);
             const safeW = isNaN(w) ? 0 : Math.max(0, w);
 
@@ -3017,7 +3034,7 @@
             if (mode === 'per_side') {
                 perSideWeight = safeW;
                 totalWeight = barW + safeW * 2;
-            } else if (mode === 'plates_only') {
+            } else if (mode === 'plates_only' || mode === 'total_plates') {
                 perSideWeight = safeW / 2;
                 totalWeight = barW + safeW;
             } else {
@@ -3028,7 +3045,7 @@
             let rem = Math.round(perSideWeight * 100) / 100;
             const plates = [];
             for (const spec of IWF_CALIBRATED_PLATES) {
-                while (rem + 0.001 >= spec.weight && plates.length < 12) {
+                while (rem + 0.001 >= spec.weight && plates.length < 14) {
                     plates.push(spec);
                     rem = Math.round((rem - spec.weight) * 100) / 100;
                 }
@@ -3040,11 +3057,12 @@
             });
             const breakdownText = countsMap.size > 0
                 ? Array.from(countsMap.entries()).map(([lbl, cnt]) => `${cnt}×${lbl}kg`).join(' + ')
-                : 'Empty Bar';
+                : (isSledOrMachine ? 'Empty Sled' : 'Empty Bar');
 
             return {
                 barLabel,
                 barW,
+                isSledOrMachine,
                 totalWeight: Math.round(totalWeight * 100) / 100,
                 perSideWeight: Math.round(perSideWeight * 100) / 100,
                 plates,
@@ -3110,12 +3128,22 @@
                     : `<div class="flex items-center justify-start flex-1 min-w-0 gap-[1.5px]">${innerFlangeHtml}${platesHtml}${collarHtml}${sleeveStub}</div>`;
             };
 
-            box.innerHTML = `
-                <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
-                    <span class="font-extrabold text-slate-300 truncate">${escapeHtml(setup.barLabel)} (${setup.barW}kg) • <span class="text-emerald-400">${escapeHtml(setup.breakdownText)}</span></span>
-                    <span class="font-black text-white shrink-0">${setup.perSideWeight}kg/side <span class="text-slate-400 font-bold">(${setup.totalWeight}kg)</span></span>
-                </div>
-                <div class="relative h-[68px] flex items-center justify-center px-1 select-none">
+            const centerStructureHtml = setup.isSledOrMachine
+                ? `
+                    <!-- Heavy Dual-Horn Plate-Loaded Carriage / Sled Center -->
+                    <div style="height:9px;background:linear-gradient(180deg,#cbd5e1 0%,#64748b 50%,#334155 100%);box-shadow:0 2px 4px rgba(0,0,0,0.65);"
+                        class="absolute inset-x-3 rounded-full pointer-events-none"></div>
+                    <div class="relative z-10 w-full flex items-center justify-between gap-2">
+                        ${renderSleeveSide('left')}
+                        <div style="background:linear-gradient(180deg,#334155 0%,#1e293b 50%,#0f172a 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,0.2), 0 3px 8px rgba(0,0,0,0.75);"
+                            class="h-11 px-2 rounded-lg border border-slate-500/60 flex flex-col items-center justify-center shrink-0">
+                            <span class="text-[7px] font-mono font-black tracking-widest text-slate-300 uppercase leading-none">SLED</span>
+                            <span class="text-[9px] font-mono font-extrabold text-emerald-400 leading-tight mt-0.5">${setup.barW > 0 ? `${setup.barW}kg` : 'RIG'}</span>
+                        </div>
+                        ${renderSleeveSide('right')}
+                    </div>
+                `
+                : `
                     <!-- Chrome & Knurled Steel Shaft -->
                     <div style="height:7px;background:linear-gradient(180deg,#f1f5f9 0%,#94a3b8 48%,#475569 100%);box-shadow:0 2px 4px rgba(0,0,0,0.65);"
                         class="absolute inset-x-2 rounded-full flex items-center justify-between px-12 pointer-events-none">
@@ -3128,6 +3156,15 @@
                         <div class="w-10 shrink-0"></div>
                         ${renderSleeveSide('right')}
                     </div>
+                `;
+
+            box.innerHTML = `
+                <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
+                    <span class="font-extrabold text-slate-300 truncate">${escapeHtml(setup.barLabel)} (${setup.barW}kg) • <span class="text-emerald-400">${escapeHtml(setup.breakdownText)}</span></span>
+                    <span class="font-black text-white shrink-0">${setup.perSideWeight}kg/side <span class="text-slate-400 font-bold">(${setup.totalWeight}kg)</span></span>
+                </div>
+                <div class="relative h-[68px] flex items-center justify-center px-1 select-none">
+                    ${centerStructureHtml}
                 </div>
                 ${setup.remainder > 0 ? `<div class="text-[9px] font-mono text-amber-400 text-right">Unmatched micro-fraction: +${setup.remainder}kg/side</div>` : ''}
             `;
@@ -8620,6 +8657,25 @@
                                 </select>
                             </div>
                         </div>
+
+                        <!-- 6. Interactive Plate Visualiser Toggle -->
+                        <div class="p-2.5 rounded-xl bg-obsidian/80 border border-slateborder space-y-2">
+                            <label class="flex items-center justify-between gap-2 cursor-pointer">
+                                <div>
+                                    <span class="text-xs font-extrabold text-white block">Plate Visualiser in Keypad</span>
+                                    <span class="text-[10px] text-slate-400 block">Show calibrated plate breakdown for barbells, leg press &amp; sleds</span>
+                                </div>
+                                <input type="checkbox" id="lib-ex-has-pv" ${Boolean(item.hasPlateVisualizer || item.isBarbell || /leg press|hack squat|pendulum squat|belt squat/i.test(item.name || '')) ? 'checked' : ''} onchange="toggleLibEquipmentSection('pv', this.checked)" class="w-4 h-4 accent-emerald-500 shrink-0">
+                            </label>
+                            <div id="lib-ex-pv-panel" class="${Boolean(item.hasPlateVisualizer || item.isBarbell || /leg press|hack squat|pendulum squat|belt squat/i.test(item.name || '')) ? 'pt-1 border-t border-slateborder/60' : 'hidden'}">
+                                <label class="block text-[10px] font-bold text-slate-400 mb-1">Plate Visualiser Calculation Mode</label>
+                                <select id="lib-ex-pv-mode" class="w-full h-9 px-2 rounded-lg bg-slatepanel border border-slateborder text-xs font-bold text-white">
+                                    <option value="total_plates" ${(item.plateVisualizerMode || (item.hasMachineWeight ? 'total_plates' : '')) === 'total_plates' ? 'selected' : ''}>Total Plates Loaded (Both Sides Combined + Carriage/Bar)</option>
+                                    <option value="per_side" ${(item.plateVisualizerMode || item.barPlateMode) === 'per_side' ? 'selected' : ''}>Plates Per Side (×2 + Carriage/Bar)</option>
+                                    <option value="total" ${(item.plateVisualizerMode || (!item.hasMachineWeight ? (item.barPlateMode || 'total') : '')) === 'total' ? 'selected' : ''}>Total Weight Entered (Subtracts Bar/Carriage Weight)</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
                 </div>
             `;
@@ -8702,6 +8758,9 @@
             const isBodyweight = Boolean(document.getElementById('lib-ex-is-bw')?.checked);
             const bodyweightPct = isBodyweight ? (parseInt(document.getElementById('lib-ex-bw-pct')?.value, 10) || 100) : 100;
 
+            const hasPlateVisualizer = Boolean(document.getElementById('lib-ex-has-pv')?.checked);
+            const plateVisualizerMode = document.getElementById('lib-ex-pv-mode')?.value || 'total_plates';
+
             const updated = {
                 name,
                 muscle,
@@ -8719,6 +8778,8 @@
                 cableStackMode,
                 isBodyweight,
                 bodyweightPct,
+                hasPlateVisualizer,
+                plateVisualizerMode,
                 cue: ''
             };
 
