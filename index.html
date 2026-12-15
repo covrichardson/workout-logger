@@ -994,7 +994,7 @@
                 <div class="flex items-center justify-between gap-2">
                     <div>
                         <h2 class="text-base font-extrabold text-white">Progression Analytics</h2>
-                        <p class="text-xs text-slate-400">Tap any point on the chart to inspect sets, PRs & session trends.</p>
+                        <p class="text-xs text-slate-400">Dual-axis curve, 3-session trend, PR markers &amp; rep-profile insights.</p>
                     </div>
                     <span id="analytics-formula-badge" class="px-2 py-1 rounded-lg bg-slatecard border border-slateborder text-[10px] font-mono font-bold text-emerald-400">Epley 1RM</span>
                 </div>
@@ -1025,7 +1025,7 @@
                         </select>
                     </div>
                     <div>
-                        <label for="analytics-metric-select" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Metric</label>
+                        <label for="analytics-metric-select" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Primary Metric</label>
                         <select id="analytics-metric-select" onchange="onAnalyticsMetricChange()" class="w-full h-11 px-3 rounded-xl bg-obsidian border border-slateborder text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             <option value="volume" selected>Session Volume (kg)</option>
                             <option value="e1rm">Estimated 1RM (kg)</option>
@@ -1034,8 +1034,23 @@
                     </div>
                 </div>
 
+                <!-- Chart Visualization Controls (Overlay, 3-Session Moving Avg, True Time Axis) -->
+                <div class="flex items-center justify-between gap-1.5 flex-wrap pt-0.5">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <button type="button" id="chart-toggle-overlay" onclick="toggleAnalyticsChartOption('overlay')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/50 text-[10px] font-mono font-extrabold text-emerald-400 transition">
+                            + Intensity Overlay
+                        </button>
+                        <button type="button" id="chart-toggle-trend" onclick="toggleAnalyticsChartOption('trend')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/50 text-[10px] font-mono font-extrabold text-emerald-400 transition">
+                            ~ 3-Sess Avg
+                        </button>
+                        <button type="button" id="chart-toggle-timescale" onclick="toggleAnalyticsChartOption('timeScale')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/50 text-[10px] font-mono font-extrabold text-emerald-400 transition">
+                            ◷ Real Date Spacing
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Summary KPI Cards -->
-                <div class="grid grid-cols-3 gap-2 pt-1">
+                <div class="grid grid-cols-3 gap-2 pt-0.5">
                     <div class="bg-obsidian/80 border border-slateborder rounded-xl p-2.5 text-center">
                         <div class="text-[10px] font-bold uppercase text-slate-400">★ Best in Range</div>
                         <div id="stat-best-val" class="font-mono font-extrabold text-sm text-amber-400 mt-0.5">—</div>
@@ -1050,21 +1065,32 @@
                     </div>
                 </div>
 
+                <!-- Last vs. Best vs. Next Target Strip (Exercise-Specific) -->
+                <div id="analytics-target-strip" class="hidden grid grid-cols-3 gap-2">
+                </div>
+
                 <!-- Plateau & Deload Detector Banner -->
                 <div id="analytics-plateau-alert" class="hidden p-3 rounded-xl bg-amber-500/15 border border-amber-500/50 space-y-1">
                 </div>
 
                 <!-- Interactive Tap-to-Inspect Readout Bar -->
                 <div id="analytics-inspect-bar" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slatecard/70 border border-slateborder text-xs">
-                    <span class="text-slate-400 font-semibold">Tap a chart dot to inspect session details</span>
+                    <span class="text-slate-400 font-semibold">Tap a chart point to inspect sets, PRs &amp; recovery gap</span>
                     <span class="font-mono font-bold text-emerald-400">—</span>
                 </div>
 
-                <!-- HTML5 Canvas Line Chart -->
-                <div class="bg-obsidian border border-slateborder rounded-xl p-3">
-                    <div class="w-full h-60 relative">
+                <!-- HTML5 Canvas Dual-Axis Progression Chart -->
+                <div class="bg-obsidian border border-slateborder rounded-xl p-3 space-y-2">
+                    <div class="w-full h-64 relative">
                         <canvas id="progression-canvas" class="w-full h-full block cursor-pointer touch-pan-y"></canvas>
                     </div>
+                    <!-- Chart Legend -->
+                    <div id="analytics-chart-legend" class="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-slateborder/60 text-[10px] font-mono text-slate-400">
+                    </div>
+                </div>
+
+                <!-- Set-by-Set Double Progression Rep-Profile Strip -->
+                <div id="analytics-rep-progression-panel" class="hidden p-3 rounded-xl bg-obsidian/80 border border-slateborder space-y-2">
                 </div>
 
                 <!-- Personal Record (PR) Trophy Wall & Rep-Max Matrix -->
@@ -1082,14 +1108,21 @@
                 </div>
             </div>
 
-            <!-- Weekly Muscle Group Volume Summary -->
+            <!-- Weekly Muscle Group Volume vs. Hypertrophy Target Band -->
             <div class="bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-3">
                 <div class="flex items-center justify-between gap-2">
                     <div>
                         <h2 class="text-base font-extrabold text-white">Weekly Muscle Group Volume</h2>
-                        <p class="text-xs text-slate-400">Working sets completed per muscle group over the last 7 days.</p>
+                        <p class="text-xs text-slate-400">Working sets over last 7 days vs. hypertrophy target band.</p>
                     </div>
-                    <span id="weekly-volume-total-badge" class="px-2 py-1 rounded-lg bg-slatecard border border-slateborder text-[10px] font-mono font-bold text-emerald-400">0 sets</span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <select id="weekly-volume-target-preset" onchange="setWeeklyVolumeTargetBand(this.value)" class="h-7 px-2 rounded-lg bg-obsidian border border-slateborder text-[10px] font-mono font-bold text-slate-300" title="Target weekly sets per muscle group">
+                            <option value="8-14">Target 8–14 sets</option>
+                            <option value="10-20" selected>Target 10–20 sets</option>
+                            <option value="12-22">Target 12–22 sets</option>
+                        </select>
+                        <span id="weekly-volume-total-badge" class="px-2 py-1 rounded-lg bg-slatecard border border-slateborder text-[10px] font-mono font-bold text-emerald-400">0 sets</span>
+                    </div>
                 </div>
                 <div id="weekly-muscle-volume-container" class="space-y-2.5">
                 </div>
@@ -1361,7 +1394,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.16</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.17</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -1703,6 +1736,10 @@
         let analyticsTimeframe = 'ALL';
         let analyticsSelectedPointIdx = null;
         let analyticsRenderedCoords = [];
+        let analyticsShowOverlay = true;
+        let analyticsShowMovingAvg = true;
+        let analyticsUseTimeScale = true;
+        let weeklyVolumeTargetRange = '10-20';
         let historyCalendarCursor = new Date();
         let historySelectedDate = null;
         let historyMuscleFilter = 'ALL';
@@ -5643,6 +5680,51 @@
             renderAnalyticsView();
         }
 
+        function toggleAnalyticsChartOption(optKey) {
+            if (optKey === 'overlay') analyticsShowOverlay = !analyticsShowOverlay;
+            if (optKey === 'trend') analyticsShowMovingAvg = !analyticsShowMovingAvg;
+            if (optKey === 'timeScale') analyticsUseTimeScale = !analyticsUseTimeScale;
+            triggerHaptic(10);
+            syncAnalyticsChartOptionPills();
+            renderAnalyticsChartAndBreakdown();
+        }
+
+        function setWeeklyVolumeTargetBand(bandVal) {
+            weeklyVolumeTargetRange = bandVal || '10-20';
+            triggerHaptic(10);
+            renderWeeklyMuscleVolume();
+        }
+
+        function syncAnalyticsChartOptionPills() {
+            const configs = [
+                { id: 'chart-toggle-overlay', active: analyticsShowOverlay },
+                { id: 'chart-toggle-trend', active: analyticsShowMovingAvg },
+                { id: 'chart-toggle-timescale', active: analyticsUseTimeScale }
+            ];
+            configs.forEach(cfg => {
+                const el = document.getElementById(cfg.id);
+                if (!el) return;
+                el.className = cfg.active
+                    ? 'px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/50 text-[10px] font-mono font-extrabold text-emerald-400 transition'
+                    : 'px-2.5 py-1 rounded-lg bg-slatecard border border-slateborder text-[10px] font-mono font-bold text-slate-400 transition';
+            });
+        }
+
+        function parseIsoDateToUtcMs(iso) {
+            const parts = String(iso || '').split('-');
+            if (parts.length !== 3) return NaN;
+            return Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        }
+
+        function computeMovingAverageSeries(values, windowSize = 3) {
+            return values.map((_, idx) => {
+                const start = Math.max(0, idx - windowSize + 1);
+                const slice = values.slice(start, idx + 1);
+                const avg = slice.reduce((acc, v) => acc + v, 0) / slice.length;
+                return Math.round(avg * 10) / 10;
+            });
+        }
+
         function renderAnalyticsView() {
             const rankCard = document.getElementById('lifetime-iron-rank-card');
             if (rankCard) {
@@ -5723,6 +5805,8 @@
             if (formulaBadge) {
                 formulaBadge.textContent = userSettings.oneRmFormula === 'brzycki' ? 'Brzycki 1RM' : 'Epley 1RM';
             }
+
+            syncAnalyticsChartOptionPills();
 
             document.querySelectorAll('[data-muscle-pill]').forEach(btn => {
                 const active = btn.getAttribute('data-muscle-pill') === analyticsMuscleFilter;
@@ -5809,6 +5893,12 @@
             const metric = document.getElementById('analytics-metric-select')?.value || 'volume';
             const isAllExercises = exName === '__ALL__';
 
+            const overlayBtn = document.getElementById('chart-toggle-overlay');
+            if (overlayBtn) {
+                const secondaryLabel = metric === 'volume' ? 'Est. 1RM Overlay' : 'Volume Overlay';
+                overlayBtn.textContent = `+ ${secondaryLabel}`;
+            }
+
             let cutoffIso = '';
             if (analyticsTimeframe !== 'ALL') {
                 const d = new Date();
@@ -5819,8 +5909,12 @@
 
             const points = [];
             const chronological = [...sessions].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+            let runningBestWeight = 0;
+            let runningBestE1rm = 0;
+            let prevDateMs = null;
+
             chronological.forEach(sess => {
-                if (cutoffIso && (sess.date || '') < cutoffIso) return;
+                const dateMs = parseIsoDateToUtcMs(sess.date);
 
                 if (isAllExercises) {
                     const matchingExs = (sess.exercises || []).filter(e => {
@@ -5851,13 +5945,41 @@
                         liftSummaries.push(`${ex.name} (${Math.round(exVol).toLocaleString()}kg)`);
                     });
 
-                    const value = metric === 'topWeight' ? topW : (metric === 'e1rm' ? best1RM : Math.round(vol));
+                    const isWeightPr = runningBestWeight > 0 && topW > runningBestWeight;
+                    const isE1rmPr = runningBestE1rm > 0 && best1RM > runningBestE1rm;
+                    if (topW > runningBestWeight) runningBestWeight = topW;
+                    if (best1RM > runningBestE1rm) runningBestE1rm = best1RM;
+
+                    if (cutoffIso && (sess.date || '') < cutoffIso) {
+                        if (!isNaN(dateMs)) prevDateMs = dateMs;
+                        return;
+                    }
+
+                    const daysSincePrev = (!isNaN(dateMs) && prevDateMs !== null)
+                        ? Math.max(0, Math.round((dateMs - prevDateMs) / 86400000))
+                        : null;
+                    if (!isNaN(dateMs)) prevDateMs = dateMs;
+
+                    const roundedVol = Math.round(vol);
+                    const value = metric === 'topWeight' ? topW : (metric === 'e1rm' ? best1RM : roundedVol);
+                    const secondaryValue = metric === 'volume' ? best1RM : roundedVol;
+
                     points.push({
                         date: sess.date,
+                        dateMs,
+                        daysSincePrev,
                         splitName: sess.splitName || 'Session',
                         supersetTag: `${matchingExs.length} lift${matchingExs.length === 1 ? '' : 's'}`,
                         setsText: liftSummaries.join(' • '),
-                        value
+                        setsDetail: [],
+                        topWeight: topW,
+                        e1rm: best1RM,
+                        volume: roundedVol,
+                        value,
+                        secondaryValue,
+                        isWeightPr,
+                        isE1rmPr,
+                        isAnyPr: isWeightPr || isE1rmPr
                     });
                     return;
                 }
@@ -5870,6 +5992,7 @@
                 let topW = 0;
                 let best1RM = 0;
                 let vol = 0;
+                const setsDetail = [];
                 found.sets.forEach(s => {
                     const effW = getEffectiveSetLoad(exName, s.weight);
                     const reps = Number(s.reps) || 0;
@@ -5877,19 +6000,102 @@
                     const e1 = computeOneRepMax(effW, reps);
                     if (e1 > best1RM) best1RM = e1;
                     vol += effW * reps;
+                    setsDetail.push({
+                        rawWeight: parseFloat(s.weight) || 0,
+                        effWeight: effW,
+                        reps,
+                        isFailure: s.type === 'failure'
+                    });
                 });
 
+                const isWeightPr = runningBestWeight > 0 && topW > runningBestWeight;
+                const isE1rmPr = runningBestE1rm > 0 && best1RM > runningBestE1rm;
+                if (topW > runningBestWeight) runningBestWeight = topW;
+                if (best1RM > runningBestE1rm) runningBestE1rm = best1RM;
+
+                if (cutoffIso && (sess.date || '') < cutoffIso) {
+                    if (!isNaN(dateMs)) prevDateMs = dateMs;
+                    return;
+                }
+
+                const daysSincePrev = (!isNaN(dateMs) && prevDateMs !== null)
+                    ? Math.max(0, Math.round((dateMs - prevDateMs) / 86400000))
+                    : null;
+                if (!isNaN(dateMs)) prevDateMs = dateMs;
+
                 const gInfo = groupInfo[foundIdx];
-                const value = metric === 'topWeight' ? topW : (metric === 'volume' ? Math.round(vol) : best1RM);
+                const roundedVol = Math.round(vol);
+                const value = metric === 'topWeight' ? topW : (metric === 'volume' ? roundedVol : best1RM);
+                const secondaryValue = metric === 'volume' ? best1RM : roundedVol;
+
                 points.push({
                     date: sess.date,
+                    dateMs,
+                    daysSincePrev,
                     splitName: sess.splitName || 'Session',
                     supersetTag: gInfo && gInfo.isGrouped ? gInfo.typeLabel : '',
                     setsText: found.sets.map(s => `${s.weight || 0}×${s.reps || 0}${s.type === 'failure' ? '[F]' : ''}`).join(', '),
-                    value
+                    setsDetail,
+                    topWeight: topW,
+                    e1rm: best1RM,
+                    volume: roundedVol,
+                    value,
+                    secondaryValue,
+                    isWeightPr,
+                    isE1rmPr,
+                    isAnyPr: isWeightPr || isE1rmPr
                 });
             });
 
+            // 1. Last vs. Best vs. Next Target Strip
+            const targetStrip = document.getElementById('analytics-target-strip');
+            if (targetStrip) {
+                if (!isAllExercises && exName) {
+                    const last = findLastSessionForExercise(exName);
+                    const overload = getOverloadTargetForExercise(exName);
+                    const matrix = computeExerciseRepMaxMatrix(exName);
+                    if (last || matrix.bestWeight > 0) {
+                        targetStrip.classList.remove('hidden');
+                        const lastSummary = last
+                            ? `${Math.max(...last.exercise.sets.map(s => getEffectiveSetLoad(exName, s.weight)))}kg × ${last.exercise.sets.map(s => s.reps || 0).join('/')}`
+                            : '—';
+                        const bestSummary = matrix.bestWeight > 0
+                            ? `${matrix.bestWeight}kg × ${matrix.bestWeightReps}`
+                            : '—';
+                        const targetSummary = overload
+                            ? (overload.primaryMode === 'weight'
+                                ? `${overload.nextWeight}kg × ${overload.minReps}`
+                                : (overload.primaryMode === 'consolidate'
+                                    ? `${overload.topWeight}kg Match`
+                                    : `${overload.topWeight}kg × ${overload.repPlan.join('/')}`))
+                            : 'Log 1st session';
+                        const phaseBadge = overload
+                            ? (overload.phase === 'levelup' ? '⬆️ Level Up' : (overload.phase === 'consolidate' ? '⚖️ Consolidate' : '🎯 Build Reps'))
+                            : 'Target';
+
+                        targetStrip.innerHTML = `
+                            <div class="bg-obsidian/80 border border-slateborder rounded-xl p-2 text-center">
+                                <div class="text-[9px] font-bold uppercase text-slate-400">Last Session</div>
+                                <div class="font-mono font-extrabold text-[11px] text-white mt-0.5 truncate">${escapeHtml(lastSummary)}</div>
+                            </div>
+                            <div class="bg-obsidian/80 border border-slateborder rounded-xl p-2 text-center">
+                                <div class="text-[9px] font-bold uppercase text-amber-400">All-Time Best</div>
+                                <div class="font-mono font-extrabold text-[11px] text-amber-300 mt-0.5 truncate">${escapeHtml(bestSummary)}</div>
+                            </div>
+                            <div class="bg-emerald-500/10 border border-emerald-500/40 rounded-xl p-2 text-center">
+                                <div class="text-[9px] font-extrabold uppercase text-emerald-400">${escapeHtml(phaseBadge)}</div>
+                                <div class="font-mono font-extrabold text-[11px] text-emerald-300 mt-0.5 truncate">${escapeHtml(targetSummary)}</div>
+                            </div>
+                        `;
+                    } else {
+                        targetStrip.classList.add('hidden');
+                    }
+                } else {
+                    targetStrip.classList.add('hidden');
+                }
+            }
+
+            // 2. Plateau Banner
             const plateauBanner = document.getElementById('analytics-plateau-alert');
             const plateauInfo = !isAllExercises && exName ? detectExercisePlateau(exName) : null;
             if (plateauBanner) {
@@ -5907,7 +6113,7 @@
                             <span class="font-mono text-[10px] font-bold text-amber-200">Peak e1RM: ${plateauInfo.peak1RM} kg</span>
                         </div>
                         <p class="text-[11px] text-slate-200 leading-snug">
-                            Top strength on <strong class="text-white">${escapeHtml(exName)}</strong> hasn't increased over your last 3 workouts. Try a 1-week deload at <strong class="font-mono text-amber-300">${plateauInfo.deloadWeight} kg</strong> (90%) or switch rep ranges.
+                            Top strength on <strong class="text-white">${escapeHtml(exName)}</strong> hasn't increased over your last 3 workouts (shaded amber on chart). Try a 1-week deload at <strong class="font-mono text-amber-300">${plateauInfo.deloadWeight} kg</strong> (90%) or switch rep ranges.
                         </p>
                     `;
                 } else {
@@ -5915,6 +6121,49 @@
                 }
             }
 
+            // 3. Set-by-Set Double Progression Rep-Profile Strip
+            const repPanel = document.getElementById('analytics-rep-progression-panel');
+            if (repPanel) {
+                if (!isAllExercises && points.length > 0) {
+                    const meta = getExerciseMeta(exName);
+                    const { minReps, maxReps } = parseExerciseRepRange(meta.targetRange);
+                    const recentPts = points.slice(-6);
+                    repPanel.classList.remove('hidden');
+                    repPanel.innerHTML = `
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">📊 Double Progression Rep Profile</span>
+                            <span class="font-mono text-[10px] text-slate-400">Target: ${escapeHtml(meta.targetRange || `${minReps}-${maxReps} reps`)}</span>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                            ${recentPts.map(p => {
+                                const chips = (p.setsDetail || []).map(sd => {
+                                    const hitCeiling = sd.reps >= maxReps;
+                                    const inZone = sd.reps >= minReps;
+                                    const tone = sd.isFailure
+                                        ? 'bg-rose-500/20 border-rose-500/50 text-rose-300'
+                                        : (hitCeiling
+                                            ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
+                                            : (inZone ? 'bg-sky-500/15 border-sky-500/40 text-sky-300' : 'bg-slatepanel border-slateborder text-slate-300'));
+                                    return `<span class="px-1.5 py-0.5 rounded border font-mono text-[10px] font-extrabold ${tone}">${sd.reps}${sd.isFailure ? 'F' : ''}</span>`;
+                                }).join('');
+                                return `
+                                    <div class="p-2 rounded-lg bg-slatepanel border border-slateborder space-y-1">
+                                        <div class="flex items-center justify-between gap-1 text-[10px] font-mono">
+                                            <span class="text-slate-400 truncate">${escapeHtml(formatDisplayDate(p.date))}</span>
+                                            <span class="font-extrabold text-white shrink-0">${p.topWeight}kg</span>
+                                        </div>
+                                        <div class="flex items-center gap-1 flex-wrap">${chips}</div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    `;
+                } else {
+                    repPanel.classList.add('hidden');
+                }
+            }
+
+            // 4. PR Trophy Wall
             const trophyWall = document.getElementById('analytics-pr-trophy-wall');
             if (trophyWall) {
                 if (isAllExercises) {
@@ -5968,6 +6217,7 @@
                 }
             }
 
+            // 5. KPI Cards & Session Breakdown
             const bestEl = document.getElementById('stat-best-val');
             const latestEl = document.getElementById('stat-latest-val');
             const deltaEl = document.getElementById('stat-delta-val');
@@ -6001,6 +6251,8 @@
                             <div class="min-w-0">
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     <span class="font-bold text-white truncate">${escapeHtml(formatDisplayDate(p.date))} • <span class="text-slate-400 font-normal">${escapeHtml(p.splitName)}</span></span>
+                                    ${p.isAnyPr ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/50 font-mono text-[9px] font-extrabold text-amber-300">★ ${p.isWeightPr ? 'LOAD PR' : '1RM PR'}</span>` : ''}
+                                    ${p.daysSincePrev !== null ? `<span class="px-1.5 py-0.5 rounded bg-slatecard border border-slateborder font-mono text-[9px] font-bold text-slate-400">+${p.daysSincePrev}d</span>` : ''}
                                     ${p.supersetTag ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/40 font-mono text-[9px] font-extrabold text-emerald-400">⇄ ${escapeHtml(p.supersetTag)}</span>` : ''}
                                 </div>
                                 <div class="font-mono text-[11px] text-slate-400 truncate mt-0.5">${escapeHtml(p.setsText)}</div>
@@ -6011,7 +6263,35 @@
                 }
             }
 
-            const sig = `${analyticsMuscleFilter}|${exName}|${metric}|${analyticsTimeframe}|${points.length}|${points[points.length - 1]?.value || 0}`;
+            // 6. Chart Legend
+            const legendEl = document.getElementById('analytics-chart-legend');
+            if (legendEl) {
+                const primaryName = metric === 'topWeight' ? 'Top Load' : (metric === 'e1rm' ? 'Est. 1RM' : 'Volume');
+                const secondaryName = metric === 'volume' ? 'Est. 1RM' : 'Volume';
+                legendEl.innerHTML = `
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <span class="inline-flex items-center gap-1 text-slate-300 font-bold">
+                            <span class="w-2.5 h-0.5 bg-emerald-500 inline-block"></span> ${primaryName}
+                        </span>
+                        ${analyticsShowMovingAvg && points.length >= 2 ? `
+                            <span class="inline-flex items-center gap-1 text-sky-400 font-bold">
+                                <span class="w-2.5 border-t-2 border-dashed border-sky-400 inline-block"></span> 3-Sess Avg
+                            </span>
+                        ` : ''}
+                        ${analyticsShowOverlay && points.length >= 2 ? `
+                            <span class="inline-flex items-center gap-1 text-purple-400 font-bold">
+                                <span class="w-2.5 border-t-2 border-dotted border-purple-400 inline-block"></span> ${secondaryName}
+                            </span>
+                        ` : ''}
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <span class="inline-flex items-center gap-1 text-amber-400 font-bold">★ PR</span>
+                        ${plateauInfo ? `<span class="inline-flex items-center gap-1 text-amber-300/90">▒ Plateau</span>` : ''}
+                    </div>
+                `;
+            }
+
+            const sig = `${analyticsMuscleFilter}|${exName}|${metric}|${analyticsTimeframe}|${analyticsShowOverlay}|${analyticsShowMovingAvg}|${analyticsUseTimeScale}|${points.length}|${points[points.length - 1]?.value || 0}`;
             if (sig !== analyticsLastChartSignature && points.length > 1) {
                 analyticsLastChartSignature = sig;
                 if (analyticsChartAnimRaf) cancelAnimationFrame(analyticsChartAnimRaf);
@@ -6021,7 +6301,7 @@
                 const stepAnim = (now) => {
                     const t = Math.min(1, (now - startT) / dur);
                     analyticsChartAnimProgress = 1 - Math.pow(1 - t, 3);
-                    drawProgressionCanvasChart(points, analyticsChartAnimProgress);
+                    drawProgressionCanvasChart(points, analyticsChartAnimProgress, Boolean(plateauInfo));
                     if (t < 1) {
                         analyticsChartAnimRaf = requestAnimationFrame(stepAnim);
                     } else {
@@ -6030,17 +6310,17 @@
                 };
                 analyticsChartAnimRaf = requestAnimationFrame(stepAnim);
             } else {
-                drawProgressionCanvasChart(points, 1);
+                drawProgressionCanvasChart(points, 1, Boolean(plateauInfo));
             }
         }
 
-        function drawProgressionCanvasChart(points, revealProgress = 1) {
+        function drawProgressionCanvasChart(points, revealProgress = 1, hasPlateau = false) {
             const canvas = document.getElementById('progression-canvas');
             if (!canvas) return;
             const dpr = window.devicePixelRatio || 1;
             const rect = canvas.getBoundingClientRect();
             canvas.width = Math.max(240, rect.width) * dpr;
-            canvas.height = Math.max(180, rect.height) * dpr;
+            canvas.height = Math.max(190, rect.height) * dpr;
 
             const ctx = canvas.getContext('2d');
             if (!ctx) return;
@@ -6057,6 +6337,7 @@
             const yAxisTitle = metric === 'topWeight'
                 ? 'TOP LOAD (KG)'
                 : (metric === 'e1rm' ? 'EST. 1RM (KG)' : 'VOLUME (KG)');
+            const rightAxisTitle = metric === 'volume' ? 'EST. 1RM' : 'VOLUME';
 
             if (points.length === 0) {
                 ctx.fillStyle = isLight ? '#64748b' : '#94a3b8';
@@ -6067,9 +6348,10 @@
                 return;
             }
 
-            const padL = 56;
-            const padR = 16;
-            const padT = 18;
+            const showRightAxis = analyticsShowOverlay && points.length >= 2;
+            const padL = 54;
+            const padR = showRightAxis ? 46 : 16;
+            const padT = 20;
             const padB = 34;
             const plotW = w - padL - padR;
             const plotH = h - padT - padB;
@@ -6078,14 +6360,21 @@
             const minV = Math.min(...values);
             const maxV = Math.max(...values);
             const span = Math.max(1, maxV - minV);
-            const yMin = Math.max(0, minV - span * 0.15);
-            const yMax = maxV + span * 0.15;
+            const yMin = Math.max(0, minV - span * 0.16);
+            const yMax = maxV + span * 0.18;
 
+            const secValues = points.map(p => p.secondaryValue);
+            const secMinV = Math.min(...secValues);
+            const secMaxV = Math.max(...secValues);
+            const secSpan = Math.max(1, secMaxV - secMinV);
+            const secYMin = Math.max(0, secMinV - secSpan * 0.16);
+            const secYMax = secMaxV + secSpan * 0.18;
+
+            // Grid lines & Left Y-Axis ticks
             ctx.strokeStyle = isLight ? '#e2e8f0' : '#272732';
             ctx.lineWidth = 1;
-            ctx.font = '600 10px "JetBrains Mono", monospace';
+            ctx.font = '600 9.5px "JetBrains Mono", monospace';
             ctx.fillStyle = isLight ? '#64748b' : '#94a3b8';
-            ctx.textAlign = 'right';
 
             for (let g = 0; g <= 3; g++) {
                 const ratio = g / 3;
@@ -6095,23 +6384,72 @@
                 ctx.moveTo(padL, y);
                 ctx.lineTo(w - padR, y);
                 ctx.stroke();
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = isLight ? '#64748b' : '#94a3b8';
                 ctx.fillText(String(labelVal), padL - 6, y + 3);
+
+                if (showRightAxis) {
+                    const secLabelVal = Math.round(secYMax - (secYMax - secYMin) * ratio);
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = isLight ? '#7c3aed' : '#c084fc';
+                    ctx.fillText(String(secLabelVal), w - padR + 6, y + 3);
+                }
             }
 
+            // Left Axis Label
             ctx.save();
             ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
-            ctx.font = '700 9px "JetBrains Mono", monospace';
+            ctx.font = '700 8.5px "JetBrains Mono", monospace';
             ctx.textAlign = 'center';
-            ctx.translate(12, padT + plotH / 2);
+            ctx.translate(11, padT + plotH / 2);
             ctx.rotate(-Math.PI / 2);
             ctx.fillText(yAxisTitle, 0, 0);
             ctx.restore();
 
-            ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
-            ctx.font = '700 9px "JetBrains Mono", monospace';
-            ctx.textAlign = 'center';
-            ctx.fillText('SESSION DATE', padL + plotW / 2, h - 6);
+            // Right Axis Label (when overlay active)
+            if (showRightAxis) {
+                ctx.save();
+                ctx.fillStyle = isLight ? '#7c3aed' : '#c084fc';
+                ctx.font = '700 8.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.translate(w - 10, padT + plotH / 2);
+                ctx.rotate(Math.PI / 2);
+                ctx.fillText(rightAxisTitle, 0, 0);
+                ctx.restore();
+            }
 
+            // X-Axis Label
+            ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
+            ctx.font = '700 8.5px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText(analyticsUseTimeScale ? 'TIMELINE (REAL DATE SPACING)' : 'SESSION SEQUENCE', padL + plotW / 2, h - 6);
+
+            // Compute X coordinates (real date spacing vs sequential)
+            const validDates = points.map(p => p.dateMs).filter(ms => !isNaN(ms));
+            const minDateMs = validDates.length > 0 ? Math.min(...validDates) : 0;
+            const maxDateMs = validDates.length > 0 ? Math.max(...validDates) : 0;
+            const dateSpanMs = maxDateMs - minDateMs;
+            const canUseTimeScale = analyticsUseTimeScale && points.length > 1 && dateSpanMs > 0;
+
+            const movingAvgValues = computeMovingAverageSeries(values, 3);
+
+            analyticsRenderedCoords = points.map((p, idx) => {
+                let x;
+                if (points.length === 1) {
+                    x = padL + plotW / 2;
+                } else if (canUseTimeScale && !isNaN(p.dateMs)) {
+                    x = padL + ((p.dateMs - minDateMs) / dateSpanMs) * plotW;
+                } else {
+                    x = padL + (idx / (points.length - 1)) * plotW;
+                }
+                const y = padT + plotH - ((p.value - yMin) / Math.max(0.01, yMax - yMin)) * plotH;
+                const secY = padT + plotH - ((p.secondaryValue - secYMin) / Math.max(0.01, secYMax - secYMin)) * plotH;
+                const avgY = padT + plotH - ((movingAvgValues[idx] - yMin) / Math.max(0.01, yMax - yMin)) * plotH;
+                return { x, y, secY, avgY, avgVal: movingAvgValues[idx], point: p, idx };
+            });
+
+            // Date ticks on X-axis
             if (points.length >= 1) {
                 ctx.font = '600 8.5px "JetBrains Mono", monospace';
                 ctx.fillStyle = isLight ? '#64748b' : '#71717a';
@@ -6127,29 +6465,43 @@
                 } else {
                     ctx.textAlign = 'left';
                     ctx.fillText(formatShortAxisDate(points[0].date), padL, padT + plotH + 13);
+                    if (points.length >= 4) {
+                        const midCoord = analyticsRenderedCoords[Math.floor(points.length / 2)];
+                        ctx.textAlign = 'center';
+                        ctx.fillText(formatShortAxisDate(midCoord.point.date), midCoord.x, padT + plotH + 13);
+                    }
                     ctx.textAlign = 'right';
                     ctx.fillText(formatShortAxisDate(points[points.length - 1].date), w - padR, padT + plotH + 13);
                 }
             }
 
-            analyticsRenderedCoords = points.map((p, idx) => {
-                const x = points.length === 1
-                    ? padL + plotW / 2
-                    : padL + (idx / (points.length - 1)) * plotW;
-                const y = padT + plotH - ((p.value - yMin) / Math.max(0.01, yMax - yMin)) * plotH;
-                return { x, y, point: p, idx };
-            });
-
             ctx.save();
-            const clipWidth = padL + plotW * Math.max(0.02, Math.min(1, revealProgress)) + 8;
+            const clipWidth = padL + plotW * Math.max(0.02, Math.min(1, revealProgress)) + 10;
             ctx.beginPath();
             ctx.rect(0, 0, clipWidth, h);
             ctx.clip();
 
+            // Shaded Plateau Window (last 3 sessions if stalled)
+            if (hasPlateau && analyticsRenderedCoords.length >= 3) {
+                const startPlateau = analyticsRenderedCoords[analyticsRenderedCoords.length - 3];
+                const endPlateau = analyticsRenderedCoords[analyticsRenderedCoords.length - 1];
+                const bandX = Math.max(padL, startPlateau.x - 10);
+                const bandW = Math.min(w - padR, endPlateau.x + 10) - bandX;
+                if (bandW > 0) {
+                    ctx.fillStyle = isLight ? 'rgba(245, 158, 11, 0.12)' : 'rgba(245, 158, 11, 0.14)';
+                    ctx.fillRect(bandX, padT, bandW, plotH);
+                    ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+                    ctx.setLineDash([3, 3]);
+                    ctx.strokeRect(bandX, padT, bandW, plotH);
+                    ctx.setLineDash([]);
+                }
+            }
+
+            // Primary Area Gradient Fill
             if (analyticsRenderedCoords.length >= 2) {
                 const areaGrad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
-                areaGrad.addColorStop(0, `rgba(${accentRgbComma}, ${isLight ? '0.32' : '0.44'})`);
-                areaGrad.addColorStop(0.65, `rgba(${accentRgbComma}, ${isLight ? '0.12' : '0.16'})`);
+                areaGrad.addColorStop(0, `rgba(${accentRgbComma}, ${isLight ? '0.28' : '0.38'})`);
+                areaGrad.addColorStop(0.65, `rgba(${accentRgbComma}, ${isLight ? '0.10' : '0.14'})`);
                 areaGrad.addColorStop(1, `rgba(${accentRgbComma}, 0.0)`);
 
                 ctx.fillStyle = areaGrad;
@@ -6161,6 +6513,37 @@
                 ctx.fill();
             }
 
+            // Secondary Intensity / Volume Overlay Curve (dotted purple)
+            if (showRightAxis) {
+                ctx.save();
+                ctx.strokeStyle = isLight ? '#7c3aed' : '#c084fc';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([3, 4]);
+                ctx.beginPath();
+                analyticsRenderedCoords.forEach((pt, idx) => {
+                    if (idx === 0) ctx.moveTo(pt.x, pt.secY);
+                    else ctx.lineTo(pt.x, pt.secY);
+                });
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // 3-Session Moving Average Trendline (dashed sky blue)
+            if (analyticsShowMovingAvg && analyticsRenderedCoords.length >= 2) {
+                ctx.save();
+                ctx.strokeStyle = isLight ? '#0284c7' : '#38bdf8';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                analyticsRenderedCoords.forEach((pt, idx) => {
+                    if (idx === 0) ctx.moveTo(pt.x, pt.avgY);
+                    else ctx.lineTo(pt.x, pt.avgY);
+                });
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Primary Metric Curve
             ctx.save();
             ctx.strokeStyle = accentHex;
             ctx.lineWidth = 3;
@@ -6176,13 +6559,31 @@
             ctx.stroke();
             ctx.restore();
 
+            // Data Points & PR Star Milestones
             analyticsRenderedCoords.forEach((pt, idx) => {
                 const isSelected = analyticsSelectedPointIdx === idx;
-                ctx.fillStyle = isSelected ? '#f59e0b' : (isLight ? '#ffffff' : '#09090b');
-                ctx.strokeStyle = isSelected ? '#fbbf24' : accentHex;
+                const isPr = pt.point.isAnyPr;
+
+                if (isPr) {
+                    // Gold PR halo & star badge above point
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, isSelected ? 10 : 8, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.font = 'bold 10px Inter, sans-serif';
+                    ctx.fillStyle = '#f59e0b';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('★', pt.x, Math.max(11, pt.y - 9));
+                    ctx.restore();
+                }
+
+                ctx.fillStyle = isSelected ? '#f59e0b' : (isPr ? '#fbbf24' : (isLight ? '#ffffff' : '#09090b'));
+                ctx.strokeStyle = isSelected ? '#ffffff' : (isPr ? '#f59e0b' : accentHex);
                 ctx.lineWidth = isSelected ? 3 : 2.5;
                 ctx.beginPath();
-                ctx.arc(pt.x, pt.y, isSelected ? 6.5 : 4.5, 0, Math.PI * 2);
+                ctx.arc(pt.x, pt.y, isSelected ? 6.5 : (isPr ? 5.2 : 4.2), 0, Math.PI * 2);
                 ctx.fill();
                 ctx.stroke();
             });
@@ -6205,12 +6606,22 @@
                     analyticsSelectedPointIdx = closest.idx;
                     const bar = document.getElementById('analytics-inspect-bar');
                     if (bar) {
+                        const prBadge = closest.point.isAnyPr
+                            ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/50 text-[9px] font-mono font-extrabold text-amber-300 shrink-0">★ PR</span>`
+                            : '';
+                        const gapText = closest.point.daysSincePrev !== null ? ` (+${closest.point.daysSincePrev}d)` : '';
+                        const secSummary = metric === 'volume'
+                            ? `e1RM ${closest.point.e1rm}kg`
+                            : `Vol ${closest.point.volume.toLocaleString()}kg`;
                         bar.innerHTML = `
-                            <span class="text-white font-bold truncate">${escapeHtml(formatDisplayDate(closest.point.date))} • ${escapeHtml(closest.point.setsText)}</span>
-                            <span class="font-mono font-extrabold text-emerald-400 shrink-0">${closest.point.value.toLocaleString()} kg</span>
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                ${prBadge}
+                                <span class="text-white font-bold truncate">${escapeHtml(formatDisplayDate(closest.point.date))}${gapText} • ${escapeHtml(closest.point.setsText)}</span>
+                            </div>
+                            <span class="font-mono font-extrabold text-emerald-400 shrink-0">${closest.point.value.toLocaleString()} kg <span class="text-slate-400 font-normal">(${secSummary})</span></span>
                         `;
                     }
-                    drawProgressionCanvasChart(points, 1);
+                    drawProgressionCanvasChart(points, 1, hasPlateau);
                 }
             };
         }
@@ -6220,11 +6631,14 @@
             const badge = document.getElementById('weekly-volume-total-badge');
             if (!container) return;
 
+            const [minTarget, maxTarget] = (weeklyVolumeTargetRange || '10-20').split('-').map(n => parseInt(n, 10) || 10);
+
             const cutoff = new Date();
             cutoff.setDate(cutoff.getDate() - 7);
             const cutoffIso = `${cutoff.getFullYear()}-${String(cutoff.getMonth() + 1).padStart(2, '0')}-${String(cutoff.getDate()).padStart(2, '0')}`;
 
             const counts = {};
+            const tonnage = {};
             let totalSets = 0;
             sessions.forEach(sess => {
                 if ((sess.date || '') < cutoffIso) return;
@@ -6233,6 +6647,12 @@
                     const sCount = (ex.sets || []).length;
                     counts[muscle] = (counts[muscle] || 0) + sCount;
                     totalSets += sCount;
+
+                    let exVol = 0;
+                    (ex.sets || []).forEach(s => {
+                        exVol += getEffectiveSetLoad(ex.name, s.weight) * (Number(s.reps) || 0);
+                    });
+                    tonnage[muscle] = (tonnage[muscle] || 0) + exVol;
                 });
             });
 
@@ -6244,17 +6664,37 @@
                 return;
             }
 
-            const maxSets = Math.max(...entries.map(e => e[1]), 1);
+            const scaleMax = Math.max(maxTarget + 4, ...entries.map(e => e[1]));
+            const minZonePct = Math.round((minTarget / scaleMax) * 100);
+            const maxZonePct = Math.round((maxTarget / scaleMax) * 100);
+
             container.innerHTML = entries.map(([muscle, count]) => {
-                const pct = Math.round((count / maxSets) * 100);
+                const pct = Math.min(100, Math.round((count / scaleMax) * 100));
+                const muscleKg = Math.round(tonnage[muscle] || 0);
+                const inOptimal = count >= minTarget && count <= maxTarget;
+                const overMax = count > maxTarget;
+
+                const statusBadge = overMax
+                    ? `<span class="px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 font-mono text-[9px] font-extrabold">HIGH (${count}/${maxTarget})</span>`
+                    : (inOptimal
+                        ? `<span class="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-400 font-mono text-[9px] font-extrabold">IN ZONE ✓</span>`
+                        : `<span class="px-1.5 py-0.2 rounded bg-slatecard text-slate-400 font-mono text-[9px] font-bold">-${minTarget - count} to min</span>`);
+
+                const barColor = overMax ? 'bg-amber-400' : (inOptimal ? 'bg-emerald-500' : 'bg-sky-400');
+
                 return `
                     <div class="space-y-1">
-                        <div class="flex justify-between text-xs">
-                            <span class="font-bold text-white">${escapeHtml(muscle)}</span>
-                            <span class="font-mono font-extrabold text-emerald-400">${count} sets</span>
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="font-bold text-white truncate">${escapeHtml(muscle)}</span>
+                                ${statusBadge}
+                            </div>
+                            <span class="font-mono font-extrabold text-emerald-400 shrink-0">${count} sets <span class="text-slate-400 font-normal">(${muscleKg.toLocaleString()}kg)</span></span>
                         </div>
-                        <div class="w-full h-2 rounded-full bg-obsidian border border-slateborder overflow-hidden">
-                            <div class="h-full bg-emerald-500 rounded-full" style="width: ${pct}%;"></div>
+                        <div class="relative w-full h-2.5 rounded-full bg-obsidian border border-slateborder overflow-hidden">
+                            <!-- Target Hypertrophy Band Marker -->
+                            <div class="absolute inset-y-0 bg-emerald-500/15 border-x border-emerald-500/40 pointer-events-none" style="left: ${minZonePct}%; width: ${Math.max(4, maxZonePct - minZonePct)}%;"></div>
+                            <div class="relative h-full ${barColor} rounded-full transition-all duration-300" style="width: ${pct}%;"></div>
                         </div>
                     </div>
                 `;
