@@ -1108,6 +1108,31 @@
                 </div>
             </div>
 
+            <!-- Split-to-Split & Session Comparison Card -->
+            <div class="bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-extrabold text-white">Split-to-Split Comparison</h2>
+                        <p class="text-xs text-slate-400">Compare two runs of a split or pit any two sessions head-to-head.</p>
+                    </div>
+                    <span class="px-2 py-1 rounded-lg bg-slatecard border border-slateborder text-[10px] font-mono font-bold text-sky-400">A vs B</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div>
+                        <label for="split-compare-a-select" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Baseline Session (A)</label>
+                        <select id="split-compare-a-select" onchange="renderSplitToSplitComparison()" class="w-full h-10 px-2.5 rounded-xl bg-obsidian border border-slateborder text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </select>
+                    </div>
+                    <div>
+                        <label for="split-compare-b-select" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Comparison Session (B)</label>
+                        <select id="split-compare-b-select" onchange="renderSplitToSplitComparison()" class="w-full h-10 px-2.5 rounded-xl bg-obsidian border border-slateborder text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </select>
+                    </div>
+                </div>
+                <div id="split-comparison-results" class="space-y-2.5">
+                </div>
+            </div>
+
             <!-- Weekly Muscle Group Volume vs. Hypertrophy Target Band -->
             <div class="bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-3">
                 <div class="flex items-center justify-between gap-2">
@@ -1278,6 +1303,21 @@
                     <p class="text-xs text-slate-400">Fine-tune weight increments, RPE column, PR alerts, and 1RM math.</p>
                 </div>
 
+                <div class="p-3 rounded-xl bg-slatecard/60 border border-slateborder space-y-2.5">
+                    <div class="flex items-center justify-between gap-3">
+                        <div>
+                            <div class="text-xs font-extrabold text-white">Bodyweight Tracker (kg)</div>
+                            <div class="text-[11px] text-slate-400">Used for bodyweight &amp; weighted-bodyweight lifts (dips, pull-ups)</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <input type="number" step="0.1" id="setting-bodyweight-kg" onchange="updateUserBodyweightSetting(this.value)" class="w-20 h-9 px-2.5 rounded-lg bg-obsidian border border-slateborder font-mono text-xs font-extrabold text-emerald-400 text-right">
+                            <span class="font-mono text-xs font-bold text-slate-400">kg</span>
+                        </div>
+                    </div>
+                    <div id="setting-bodyweight-history-strip" class="flex items-center justify-between gap-2 text-[10px] font-mono text-slate-400 pt-1.5 border-t border-slateborder/60">
+                    </div>
+                </div>
+
                 <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder">
                     <div>
                         <div class="text-xs font-extrabold text-white">Default Weight Step (kg)</div>
@@ -1396,7 +1436,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.18</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.19</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -1514,6 +1554,10 @@
     <!-- Custom Thumb-Friendly Gym-Floor Numeric Keypad Drawer -->
     <div id="gym-keypad-drawer" class="fixed inset-x-0 bottom-0 z-40 hidden bg-slatepanel/95 backdrop-blur-md border-t border-slateborder shadow-2xl px-3 pt-2.5 pb-4 select-none">
         <div class="max-w-md mx-auto space-y-2">
+            <!-- Ultra-Realistic Barbell Plate Visualiser Strip -->
+            <div id="gym-keypad-plate-visualizer" class="hidden rounded-xl bg-obsidian/90 border border-slateborder p-2 space-y-1.5 overflow-hidden">
+            </div>
+
             <!-- Header Context Bar -->
             <div class="flex items-center justify-between gap-2 px-1">
                 <div class="min-w-0">
@@ -1628,7 +1672,9 @@
             wakeLock: true,
             compactMode: false,
             floorHudEnabled: true,
-            floorHudSensitivity: 2
+            floorHudSensitivity: 2,
+            bodyWeightKg: 85,
+            bodyWeightHistory: []
         };
 
         const DEFAULT_EXERCISE_LIBRARY = [
@@ -1652,7 +1698,7 @@
             { name: 'Incline Dumbbell Curl', muscle: 'Biceps', targetRange: '3×10-15', step: 2, hasMachineWeight: false, machineWeight: 0, isDumbbell: true, dumbbellMode: 'both', cue: '' },
             { name: 'Overhead Barbell Press', muscle: 'Shoulders', targetRange: '3×6-10', step: 2.5, hasMachineWeight: false, machineWeight: 0, isDumbbell: false, dumbbellMode: 'both', cue: '' },
             { name: 'Machine Shoulder Press', muscle: 'Shoulders', targetRange: '3×8-12', step: 2.5, hasMachineWeight: true, machineWeight: 10, isDumbbell: false, dumbbellMode: 'both', cue: '' },
-            { name: 'Weighted Dips', muscle: 'Chest', targetRange: '3×8-12', step: 2.5, hasMachineWeight: false, machineWeight: 0, isDumbbell: false, dumbbellMode: 'both', cue: '' }
+            { name: 'Weighted Dips', muscle: 'Chest', targetRange: '3×8-12', step: 2.5, hasMachineWeight: false, machineWeight: 0, isDumbbell: false, dumbbellMode: 'both', isBodyweight: true, bodyweightPct: 100, cue: '' }
         ];
 
         const DEFAULT_SPLIT_TEMPLATES = [
@@ -2482,6 +2528,7 @@
                 drawer.classList.add('animate-keypad-enter');
             }
             triggerHaptic(10);
+            updateGymKeypadPlateVisualizer();
             renderActiveWorkout();
             scrollActiveKeypadRowIntoView(exIdx, setIdx);
         }
@@ -2536,6 +2583,7 @@
                 }
             }
             saveActiveWorkoutToStorage();
+            updateGymKeypadPlateVisualizer();
             renderActiveWorkout();
         }
 
@@ -2614,6 +2662,7 @@
             gymKeypadState.freshEntry = true;
             triggerHaptic(10);
             saveActiveWorkoutToStorage();
+            updateGymKeypadPlateVisualizer();
             renderActiveWorkout();
         }
 
@@ -2787,9 +2836,20 @@
             return rawMuscle || 'General';
         }
 
+        function getUserBodyweightKg() {
+            const bw = parseFloat(userSettings.bodyWeightKg);
+            return !isNaN(bw) && bw > 0 ? bw : 85;
+        }
+
         function getExerciseInputModeLabel(exName) {
             const meta = getExerciseMeta(exName);
             const parts = [];
+            if (meta.isBodyweight) {
+                const bw = getUserBodyweightKg();
+                const pct = Math.max(10, Math.min(150, Number(meta.bodyweightPct) || 100));
+                const effBw = Math.round((bw * pct / 100) * 10) / 10;
+                parts.push(pct === 100 ? `Bodyweight (${effBw}kg) + Added Load` : `Bodyweight ${pct}% (${effBw}kg) + Added`);
+            }
             if (meta.isDumbbell) {
                 parts.push(meta.dumbbellMode === 'both' ? 'Dumbbell • Per Hand (Both Hands ×2)' : 'Dumbbell • Single Hand (×1)');
             }
@@ -2814,9 +2874,10 @@
         }
 
         function getEffectiveSetLoad(exName, rawWeight) {
-            const w = parseFloat(rawWeight);
-            if (isNaN(w)) return 0;
+            const parsed = parseFloat(rawWeight);
             const meta = getExerciseMeta(exName);
+            if (isNaN(parsed) && !meta.isBodyweight) return 0;
+            const w = isNaN(parsed) ? 0 : parsed;
             let total = w;
             if (meta.isDumbbell && meta.dumbbellMode === 'both') {
                 total = w * 2;
@@ -2833,7 +2894,164 @@
             if (meta.hasMachineWeight && Number(meta.machineWeight) > 0) {
                 total += Number(meta.machineWeight);
             }
+            if (meta.isBodyweight) {
+                const bw = getUserBodyweightKg();
+                const pct = Math.max(10, Math.min(150, Number(meta.bodyweightPct) || 100));
+                total += (bw * pct) / 100;
+            }
             return Math.round(total * 100) / 100;
+        }
+
+        // =====================================================================
+        // ULTRA-REALISTIC BARBELL PLATE VISUALISER
+        // =====================================================================
+        const IWF_CALIBRATED_PLATES = [
+            { weight: 25,   label: '25',   h: 64, w: 12, body: 'linear-gradient(180deg, #ef4444 0%, #dc2626 45%, #991b1b 100%)', rim: '#fca5a5', text: '#ffffff', rubber: false },
+            { weight: 20,   label: '20',   h: 64, w: 11, body: 'linear-gradient(180deg, #3b82f6 0%, #2563eb 45%, #1e40af 100%)', rim: '#93c5fd', text: '#ffffff', rubber: false },
+            { weight: 15,   label: '15',   h: 56, w: 10, body: 'linear-gradient(180deg, #facc15 0%, #eab308 48%, #a16207 100%)', rim: '#fef08a', text: '#0f172a', rubber: false },
+            { weight: 10,   label: '10',   h: 48, w: 9,  body: 'linear-gradient(180deg, #22c55e 0%, #16a34a 48%, #166534 100%)', rim: '#86efac', text: '#ffffff', rubber: false },
+            { weight: 5,    label: '5',    h: 38, w: 7,  body: 'linear-gradient(180deg, #f8fafc 0%, #e2e8f0 50%, #94a3b8 100%)', rim: '#ffffff', text: '#0f172a', rubber: false },
+            { weight: 2.5,  label: '2.5',  h: 31, w: 6,  body: 'linear-gradient(180deg, #334155 0%, #1e293b 50%, #09090b 100%)', rim: '#64748b', text: '#f8fafc', rubber: true  },
+            { weight: 1.25, label: '1.25', h: 25, w: 5,  body: 'linear-gradient(180deg, #cbd5e1 0%, #94a3b8 50%, #475569 100%)', rim: '#f1f5f9', text: '#0f172a', rubber: false },
+            { weight: 0.5,  label: '0.5',  h: 21, w: 4,  body: 'linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 50%, #64748b 100%)', rim: '#ffffff', text: '#0f172a', rubber: false }
+        ];
+
+        function resolveBarbellPlateSetup(exName, rawWeight) {
+            const meta = getExerciseMeta(exName);
+            const isExplicitBar = Boolean(meta.isBarbell);
+            const looksLikeBar = !meta.isDumbbell && !meta.isCableMachine && !meta.hasMachineWeight && !meta.isBodyweight &&
+                /(barbell|bench press|back squat|front squat|deadlift|overhead press|ez-?bar|smith|pendlay|hip thrust)/i.test(exName || '');
+            if (!isExplicitBar && !looksLikeBar) return null;
+
+            const barW = isExplicitBar
+                ? (parseFloat(meta.barWeight) || 0)
+                : (/ez-?bar/i.test(exName) ? 10 : 20);
+            const barLabel = isExplicitBar
+                ? (meta.barType || 'Barbell')
+                : (/ez-?bar/i.test(exName) ? 'EZ Curl Bar' : 'Olympic Bar');
+            const mode = isExplicitBar ? (meta.barPlateMode || 'total') : 'total';
+            const w = parseFloat(rawWeight);
+            const safeW = isNaN(w) ? 0 : Math.max(0, w);
+
+            let totalWeight = safeW;
+            let perSideWeight = 0;
+            if (mode === 'per_side') {
+                perSideWeight = safeW;
+                totalWeight = barW + safeW * 2;
+            } else if (mode === 'plates_only') {
+                perSideWeight = safeW / 2;
+                totalWeight = barW + safeW;
+            } else {
+                totalWeight = safeW;
+                perSideWeight = Math.max(0, (safeW - barW) / 2);
+            }
+
+            let rem = Math.round(perSideWeight * 100) / 100;
+            const plates = [];
+            for (const spec of IWF_CALIBRATED_PLATES) {
+                while (rem + 0.001 >= spec.weight && plates.length < 12) {
+                    plates.push(spec);
+                    rem = Math.round((rem - spec.weight) * 100) / 100;
+                }
+            }
+
+            const countsMap = new Map();
+            plates.forEach(p => {
+                countsMap.set(p.label, (countsMap.get(p.label) || 0) + 1);
+            });
+            const breakdownText = countsMap.size > 0
+                ? Array.from(countsMap.entries()).map(([lbl, cnt]) => `${cnt}×${lbl}kg`).join(' + ')
+                : 'Empty Bar';
+
+            return {
+                barLabel,
+                barW,
+                totalWeight: Math.round(totalWeight * 100) / 100,
+                perSideWeight: Math.round(perSideWeight * 100) / 100,
+                plates,
+                remainder: rem,
+                breakdownText
+            };
+        }
+
+        function updateGymKeypadPlateVisualizer() {
+            const box = document.getElementById('gym-keypad-plate-visualizer');
+            if (!box) return;
+            if (!gymKeypadState || !activeWorkout) {
+                box.classList.add('hidden');
+                return;
+            }
+            const ex = activeWorkout.exercises?.[gymKeypadState.exIdx];
+            const set = ex?.sets?.[gymKeypadState.setIdx];
+            if (!ex || !set) {
+                box.classList.add('hidden');
+                return;
+            }
+
+            const setup = resolveBarbellPlateSetup(ex.name, set.weight);
+            if (!setup) {
+                box.classList.add('hidden');
+                return;
+            }
+
+            box.classList.remove('hidden');
+
+            const renderSleeveSide = (side) => {
+                const orderedPlates = side === 'left' ? [...setup.plates].reverse() : setup.plates;
+                const platesHtml = orderedPlates.map(p => `
+                    <div title="${p.weight} kg calibrated plate"
+                        style="height:${p.h}px;width:${p.w}px;background:${p.body};border-color:${p.rim};box-shadow:inset 0 1px 1px rgba(255,255,255,0.45), inset 0 -2px 3px rgba(0,0,0,0.55), 0 2px 5px rgba(0,0,0,0.65);"
+                        class="relative rounded-[2px] border-x flex items-center justify-center shrink-0 transition-all duration-150">
+                        <span style="background:${p.rim};opacity:0.45;" class="absolute inset-x-0 top-1.5 h-[1px]"></span>
+                        <span style="background:${p.rim};opacity:0.35;" class="absolute inset-x-0 bottom-1.5 h-[1px]"></span>
+                        ${p.w >= 9 ? `<span style="color:${p.text};writing-mode:vertical-rl;text-orientation:mixed;" class="font-mono font-black text-[7px] leading-none tracking-tighter select-none">${p.label}</span>` : ''}
+                    </div>
+                `).join('');
+
+                const collarHtml = setup.plates.length > 0 ? `
+                    <div title="Competition Lock Collar"
+                        style="height:22px;width:7px;background:linear-gradient(180deg,#e2e8f0 0%,#94a3b8 45%,#475569 100%);box-shadow:inset 0 1px 0 #fff, 0 1px 3px rgba(0,0,0,0.7);"
+                        class="rounded-[1.5px] border border-slate-300/70 relative shrink-0 flex items-center justify-center">
+                        <span class="w-1 h-3.5 bg-rose-500 rounded-full"></span>
+                    </div>
+                ` : '';
+
+                const innerFlangeHtml = `
+                    <div style="height:26px;width:5px;background:linear-gradient(180deg,#f8fafc 0%,#94a3b8 50%,#334155 100%);box-shadow:0 1px 3px rgba(0,0,0,0.7);"
+                        class="rounded-[1px] border-x border-slate-300/60 shrink-0"></div>
+                `;
+
+                const sleeveStub = `
+                    <div style="height:10px;background:repeating-linear-gradient(90deg,#cbd5e1 0px,#94a3b8 2px,#64748b 3px);"
+                        class="w-3 ${side === 'left' ? 'rounded-l-sm' : 'rounded-r-sm'} opacity-85 shrink-0"></div>
+                `;
+
+                return side === 'left'
+                    ? `<div class="flex items-center justify-end flex-1 min-w-0 gap-[1.5px]">${sleeveStub}${collarHtml}${platesHtml}${innerFlangeHtml}</div>`
+                    : `<div class="flex items-center justify-start flex-1 min-w-0 gap-[1.5px]">${innerFlangeHtml}${platesHtml}${collarHtml}${sleeveStub}</div>`;
+            };
+
+            box.innerHTML = `
+                <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
+                    <span class="font-extrabold text-slate-300 truncate">${escapeHtml(setup.barLabel)} (${setup.barW}kg) • <span class="text-emerald-400">${escapeHtml(setup.breakdownText)}</span></span>
+                    <span class="font-black text-white shrink-0">${setup.perSideWeight}kg/side <span class="text-slate-400 font-bold">(${setup.totalWeight}kg)</span></span>
+                </div>
+                <div class="relative h-[68px] flex items-center justify-center px-1 select-none">
+                    <!-- Chrome & Knurled Steel Shaft -->
+                    <div style="height:7px;background:linear-gradient(180deg,#f1f5f9 0%,#94a3b8 48%,#475569 100%);box-shadow:0 2px 4px rgba(0,0,0,0.65);"
+                        class="absolute inset-x-2 rounded-full flex items-center justify-between px-12 pointer-events-none">
+                        <span style="background:repeating-linear-gradient(45deg,#334155 0px,#334155 1px,#94a3b8 1px,#94a3b8 2px);" class="w-10 h-full opacity-75"></span>
+                        <span style="background:repeating-linear-gradient(45deg,#334155 0px,#334155 1px,#94a3b8 1px,#94a3b8 2px);" class="w-10 h-full opacity-75"></span>
+                    </div>
+                    <!-- Left Sleeve, Center Shaft Gap, Right Sleeve -->
+                    <div class="relative z-10 w-full flex items-center justify-between gap-6">
+                        ${renderSleeveSide('left')}
+                        <div class="w-10 shrink-0"></div>
+                        ${renderSleeveSide('right')}
+                    </div>
+                </div>
+                ${setup.remainder > 0 ? `<div class="text-[9px] font-mono text-amber-400 text-right">Unmatched micro-fraction: +${setup.remainder}kg/side</div>` : ''}
+            `;
         }
 
         function computeOneRepMax(weight, reps) {
@@ -5873,7 +6091,167 @@
             }
 
             renderAnalyticsChartAndBreakdown();
+            populateSplitComparisonSelectors();
             renderWeeklyMuscleVolume();
+        }
+
+        function populateSplitComparisonSelectors() {
+            const selA = document.getElementById('split-compare-a-select');
+            const selB = document.getElementById('split-compare-b-select');
+            if (!selA || !selB) return;
+
+            const sorted = [...sessions].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+            if (sorted.length < 2) {
+                const opts = sorted.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(formatDisplayDate(s.date))} • ${escapeHtml(s.splitName || 'Session')}</option>`).join('');
+                selA.innerHTML = opts || '<option value="">No sessions yet</option>';
+                selB.innerHTML = opts || '<option value="">No sessions yet</option>';
+                renderSplitToSplitComparison();
+                return;
+            }
+
+            const prevA = selA.value;
+            const prevB = selB.value;
+            const optionsHtml = sorted.map(s =>
+                `<option value="${escapeHtml(s.id)}">${escapeHtml(formatDisplayDate(s.date))} • ${escapeHtml(s.splitName || 'Session')}</option>`
+            ).join('');
+
+            selA.innerHTML = optionsHtml;
+            selB.innerHTML = optionsHtml;
+
+            if (prevA && sorted.some(s => s.id === prevA) && prevB && sorted.some(s => s.id === prevB)) {
+                selA.value = prevA;
+                selB.value = prevB;
+            } else {
+                const latest = sorted[0];
+                const sameSplitPrev = sorted.slice(1).find(s =>
+                    (latest.splitId && s.splitId === latest.splitId) ||
+                    ((latest.splitName || '').toLowerCase() === (s.splitName || '').toLowerCase())
+                ) || sorted[1];
+                selB.value = latest.id;
+                selA.value = sameSplitPrev.id;
+            }
+
+            renderSplitToSplitComparison();
+        }
+
+        function computeSessionComparisonMetrics(sess) {
+            let totalVolume = 0;
+            let totalSets = 0;
+            let peakE1rm = 0;
+            const exerciseStats = new Map();
+
+            (sess?.exercises || []).forEach(ex => {
+                let exVol = 0;
+                let exTopLoad = 0;
+                let exBest1RM = 0;
+                let exSets = 0;
+                (ex.sets || []).forEach(s => {
+                    const effW = getEffectiveSetLoad(ex.name, s.weight);
+                    const reps = Number(s.reps) || 0;
+                    const v = effW * reps;
+                    totalVolume += v;
+                    totalSets++;
+                    exVol += v;
+                    exSets++;
+                    if (effW > exTopLoad) exTopLoad = effW;
+                    const e1 = computeOneRepMax(effW, reps);
+                    if (e1 > exBest1RM) exBest1RM = e1;
+                    if (e1 > peakE1rm) peakE1rm = e1;
+                });
+                exerciseStats.set(ex.name.toLowerCase(), {
+                    name: ex.name,
+                    volume: Math.round(exVol),
+                    topLoad: exTopLoad,
+                    e1rm: exBest1RM,
+                    sets: exSets
+                });
+            });
+
+            return {
+                volume: Math.round(totalVolume),
+                sets: totalSets,
+                peakE1rm: Math.round(peakE1rm * 10) / 10,
+                durationMin: sess?.durationMin || 0,
+                exerciseStats
+            };
+        }
+
+        function renderSplitToSplitComparison() {
+            const box = document.getElementById('split-comparison-results');
+            const idA = document.getElementById('split-compare-a-select')?.value;
+            const idB = document.getElementById('split-compare-b-select')?.value;
+            if (!box) return;
+
+            const sessA = sessions.find(s => s.id === idA);
+            const sessB = sessions.find(s => s.id === idB);
+
+            if (!sessA || !sessB) {
+                box.innerHTML = `<div class="p-4 rounded-xl bg-obsidian border border-slateborder text-xs text-slate-400 text-center">Log at least 2 sessions to unlock head-to-head split comparisons.</div>`;
+                return;
+            }
+
+            const mA = computeSessionComparisonMetrics(sessA);
+            const mB = computeSessionComparisonMetrics(sessB);
+
+            const formatDeltaBadge = (valA, valB, unit = 'kg') => {
+                const diff = Math.round((valB - valA) * 10) / 10;
+                if (diff === 0) return `<span class="text-[10px] font-mono font-bold text-slate-400">0 ${unit}</span>`;
+                const pct = valA > 0 ? Math.round((diff / valA) * 100) : 0;
+                const cls = diff > 0 ? 'text-emerald-400' : 'text-rose-400';
+                return `<span class="text-[10px] font-mono font-extrabold ${cls}">${diff > 0 ? '+' : ''}${diff.toLocaleString()} ${unit}${valA > 0 ? ` (${diff > 0 ? '+' : ''}${pct}%)` : ''}</span>`;
+            };
+
+            const allKeys = Array.from(new Set([...mA.exerciseStats.keys(), ...mB.exerciseStats.keys()]));
+            const rowsHtml = allKeys.map(k => {
+                const a = mA.exerciseStats.get(k);
+                const b = mB.exerciseStats.get(k);
+                const displayName = b?.name || a?.name || k;
+                const e1A = a ? a.e1rm : 0;
+                const e1B = b ? b.e1rm : 0;
+                const volA = a ? a.volume : 0;
+                const volB = b ? b.volume : 0;
+                const deltaE1 = Math.round((e1B - e1A) * 10) / 10;
+
+                return `
+                    <div class="p-2.5 rounded-xl bg-obsidian border border-slateborder flex items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0 flex-1">
+                            <div class="font-extrabold text-white truncate">${escapeHtml(displayName)}</div>
+                            <div class="font-mono text-[10px] text-slate-400 mt-0.5">
+                                A: ${a ? `${a.topLoad}kg • e1RM ${e1A}kg (${volA.toLocaleString()}kg)` : '—'}
+                            </div>
+                            <div class="font-mono text-[10px] text-slate-200">
+                                B: ${b ? `${b.topLoad}kg • e1RM ${e1B}kg (${volB.toLocaleString()}kg)` : '—'}
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0">
+                            ${(a && b)
+                                ? `<div class="px-2 py-0.5 rounded-md font-mono text-[10px] font-extrabold ${deltaE1 > 0 ? 'bg-emerald-500/15 text-emerald-400' : (deltaE1 < 0 ? 'bg-rose-500/15 text-rose-400' : 'bg-slatecard text-slate-400')}">${deltaE1 > 0 ? '+' : ''}${deltaE1}kg 1RM</div>`
+                                : `<span class="px-2 py-0.5 rounded-md bg-slatecard font-mono text-[9px] text-slate-400">${b ? 'New in B' : 'Only in A'}</span>`}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            box.innerHTML = `
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="p-2.5 rounded-xl bg-obsidian/80 border border-slateborder">
+                        <div class="text-[9px] font-bold uppercase text-slate-400">Total Tonnage</div>
+                        <div class="font-mono font-extrabold text-xs text-white mt-0.5">${mB.volume.toLocaleString()} kg</div>
+                        <div>${formatDeltaBadge(mA.volume, mB.volume, 'kg')}</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-obsidian/80 border border-slateborder">
+                        <div class="text-[9px] font-bold uppercase text-slate-400">Peak Est. 1RM</div>
+                        <div class="font-mono font-extrabold text-xs text-white mt-0.5">${mB.peakE1rm} kg</div>
+                        <div>${formatDeltaBadge(mA.peakE1rm, mB.peakE1rm, 'kg')}</div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-obsidian/80 border border-slateborder">
+                        <div class="text-[9px] font-bold uppercase text-slate-400">Working Sets</div>
+                        <div class="font-mono font-extrabold text-xs text-white mt-0.5">${mB.sets} sets</div>
+                        <div>${formatDeltaBadge(mA.sets, mB.sets, 'sets')}</div>
+                    </div>
+                </div>
+                <div class="space-y-1.5">${rowsHtml}</div>
+            `;
         }
 
         function setAnalyticsMuscleFilter(m) {
@@ -7590,6 +7968,22 @@
                                 <input type="number" step="0.5" id="lib-ex-machine-w" value="${item.machineWeight || 0}" class="w-full h-9 px-2.5 rounded-lg bg-slatepanel border border-slateborder font-mono text-xs font-bold text-white">
                             </div>
                         </div>
+
+                        <!-- 5. Bodyweight + Added Load -->
+                        <div class="p-2.5 rounded-xl bg-obsidian/80 border border-slateborder space-y-2">
+                            <label class="flex items-center justify-between gap-2 cursor-pointer">
+                                <span class="text-xs font-extrabold text-white">Bodyweight Movement (+ Added Weight)</span>
+                                <input type="checkbox" id="lib-ex-is-bw" ${item.isBodyweight ? 'checked' : ''} onchange="toggleLibEquipmentSection('bw', this.checked)" class="w-4 h-4 accent-emerald-500">
+                            </label>
+                            <div id="lib-ex-bw-panel" class="${item.isBodyweight ? 'pt-1 border-t border-slateborder/60' : 'hidden'}">
+                                <label class="block text-[10px] font-bold text-slate-400 mb-1">Bodyweight Percentage Moved (Current BW: ${getUserBodyweightKg()}kg)</label>
+                                <select id="lib-ex-bw-pct" class="w-full h-9 px-2 rounded-lg bg-slatepanel border border-slateborder text-xs font-bold text-white">
+                                    <option value="100" ${(Number(item.bodyweightPct) || 100) === 100 ? 'selected' : ''}>100% Bodyweight (Pull-Ups, Dips, Chin-Ups)</option>
+                                    <option value="70" ${Number(item.bodyweightPct) === 70 ? 'selected' : ''}>70% Bodyweight (Push-Ups, Inverted Rows)</option>
+                                    <option value="50" ${Number(item.bodyweightPct) === 50 ? 'selected' : ''}>50% Bodyweight (Assisted / Partial)</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
                 </div>
             `;
@@ -7669,6 +8063,9 @@
             const hasMachineWeight = Boolean(document.getElementById('lib-ex-has-machine')?.checked);
             const machineWeight = hasMachineWeight ? (parseFloat(document.getElementById('lib-ex-machine-w')?.value) || 0) : 0;
 
+            const isBodyweight = Boolean(document.getElementById('lib-ex-is-bw')?.checked);
+            const bodyweightPct = isBodyweight ? (parseInt(document.getElementById('lib-ex-bw-pct')?.value, 10) || 100) : 100;
+
             const updated = {
                 name,
                 muscle,
@@ -7684,6 +8081,8 @@
                 barPlateMode,
                 isCableMachine,
                 cableStackMode,
+                isBodyweight,
+                bodyweightPct,
                 cue: ''
             };
 
@@ -7766,6 +8165,51 @@
             renderSettingsUI();
         }
 
+        function updateUserBodyweightSetting(rawVal) {
+            const parsed = parseFloat(rawVal);
+            if (isNaN(parsed) || parsed < 25 || parsed > 300) {
+                showToast('Enter a valid bodyweight (25–300 kg)');
+                return;
+            }
+            const rounded = Math.round(parsed * 10) / 10;
+            userSettings.bodyWeightKg = rounded;
+            if (!Array.isArray(userSettings.bodyWeightHistory)) {
+                userSettings.bodyWeightHistory = [];
+            }
+            const today = getTodayIsoDate();
+            const existingIdx = userSettings.bodyWeightHistory.findIndex(e => e.date === today);
+            if (existingIdx !== -1) {
+                userSettings.bodyWeightHistory[existingIdx].kg = rounded;
+            } else {
+                userSettings.bodyWeightHistory.push({ date: today, kg: rounded });
+                if (userSettings.bodyWeightHistory.length > 30) {
+                    userSettings.bodyWeightHistory = userSettings.bodyWeightHistory.slice(-30);
+                }
+            }
+            saveSettingsToStorage();
+            renderBodyweightHistoryStrip();
+            if (activeWorkout) renderActiveWorkout();
+            showToast(`Bodyweight updated to ${rounded} kg`);
+        }
+
+        function renderBodyweightHistoryStrip() {
+            const strip = document.getElementById('setting-bodyweight-history-strip');
+            if (!strip) return;
+            const hist = Array.isArray(userSettings.bodyWeightHistory) ? userSettings.bodyWeightHistory : [];
+            if (hist.length === 0) {
+                strip.innerHTML = `<span>No weigh-in trend logged yet</span><span>Current: ${getUserBodyweightKg()} kg</span>`;
+                return;
+            }
+            const latest = hist[hist.length - 1];
+            const first = hist[0];
+            const delta = Math.round((latest.kg - first.kg) * 10) / 10;
+            const deltaStr = hist.length > 1 ? ` (${delta >= 0 ? '+' : ''}${delta} kg trend)` : '';
+            strip.innerHTML = `
+                <span>${hist.length} weigh-in${hist.length === 1 ? '' : 's'} logged${deltaStr}</span>
+                <span class="text-emerald-400 font-bold">Last: ${escapeHtml(formatDisplayDate(latest.date))}</span>
+            `;
+        }
+
         function renderSettingsUI() {
             ['dark', 'light', 'system'].forEach(m => {
                 const btn = document.getElementById(`theme-btn-${m}`);
@@ -7793,6 +8237,8 @@
             const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = String(val); };
 
             setChecked('setting-vibrate', userSettings.vibrateEnabled);
+            setVal('setting-bodyweight-kg', getUserBodyweightKg());
+            renderBodyweightHistoryStrip();
             setVal('setting-home-animation', userSettings.homeAnimation || 'orbit');
             setVal('setting-weight-step', userSettings.defaultWeightStep ?? 2.5);
             setVal('setting-rest-seconds', userSettings.defaultRestSeconds ?? 90);
