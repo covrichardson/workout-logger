@@ -1133,6 +1133,73 @@
                 </div>
             </div>
 
+            <!-- Bodyweight & Relative Strength (× BW) Card -->
+            <div class="bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-extrabold text-white">Bodyweight &amp; Relative Strength</h2>
+                        <p class="text-xs text-slate-400">7-day smoothed scale trend vs. pound-for-pound strength (× BW).</p>
+                    </div>
+                    <span id="bw-phase-badge" class="px-2 py-1 rounded-lg bg-slatecard border border-slateborder text-[10px] font-mono font-bold text-emerald-400">Maintenance</span>
+                </div>
+
+                <!-- Quick Weigh-In Logger Row -->
+                <div class="flex items-center gap-2 flex-wrap bg-obsidian/80 border border-slateborder rounded-xl p-2.5">
+                    <div class="flex items-center gap-1.5 flex-1 min-w-[175px]">
+                        <input type="date" id="bw-log-date-input" class="h-9 px-2 rounded-lg bg-slatepanel border border-slateborder font-mono text-xs font-bold text-slate-200 focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                        <input type="number" step="0.1" id="bw-log-kg-input" placeholder="85.0" class="w-20 h-9 px-2.5 rounded-lg bg-slatepanel border border-slateborder font-mono text-xs font-extrabold text-emerald-400 text-right focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                        <span class="font-mono text-xs font-bold text-slate-400">kg</span>
+                    </div>
+                    <button type="button" onclick="logBodyweightEntryFromAnalytics()" class="h-9 px-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-obsidian text-xs font-extrabold shrink-0 transition">
+                        + Log Weigh-In
+                    </button>
+                </div>
+
+                <!-- Chart Overlay & Lift Selector Controls -->
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <button type="button" id="bw-toggle-ratio-overlay" onclick="toggleBwRatioOverlay()" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/50 text-[10px] font-mono font-extrabold text-emerald-400 transition">
+                        + Strength-to-BW (× BW) Overlay
+                    </button>
+                    <select id="bw-ratio-exercise-select" onchange="renderBodyweightAnalyticsCard()" class="h-8 px-2.5 rounded-lg bg-obsidian border border-slateborder text-[11px] font-bold text-white max-w-[210px] truncate focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                    </select>
+                </div>
+
+                <!-- Bodyweight & Relative Strength KPIs -->
+                <div class="grid grid-cols-3 gap-2">
+                    <div class="bg-obsidian/80 border border-slateborder rounded-xl p-2.5 text-center">
+                        <div class="text-[10px] font-bold uppercase text-slate-400">7-Day Trend</div>
+                        <div id="bw-kpi-trend-val" class="font-mono font-extrabold text-sm text-white mt-0.5">—</div>
+                    </div>
+                    <div class="bg-obsidian/80 border border-slateborder rounded-xl p-2.5 text-center">
+                        <div class="text-[10px] font-bold uppercase text-slate-400">Weekly Rate</div>
+                        <div id="bw-kpi-rate-val" class="font-mono font-extrabold text-sm text-sky-400 mt-0.5">—</div>
+                    </div>
+                    <div class="bg-obsidian/80 border border-slateborder rounded-xl p-2.5 text-center">
+                        <div class="text-[10px] font-bold uppercase text-slate-400">Peak × BW Ratio</div>
+                        <div id="bw-kpi-ratio-val" class="font-mono font-extrabold text-sm text-amber-400 mt-0.5">—</div>
+                    </div>
+                </div>
+
+                <!-- Tap-to-Inspect Readout Bar -->
+                <div id="bw-inspect-bar" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slatecard/70 border border-slateborder text-xs">
+                    <span class="text-slate-400 font-semibold">Tap any point on the chart to inspect scale weight &amp; × BW ratio</span>
+                    <span class="font-mono font-bold text-emerald-400">—</span>
+                </div>
+
+                <!-- Dual-Axis Canvas Chart -->
+                <div class="bg-obsidian border border-slateborder rounded-xl p-3 space-y-2">
+                    <div class="w-full h-56 relative">
+                        <canvas id="bodyweight-canvas" class="w-full h-full block cursor-pointer touch-pan-y"></canvas>
+                    </div>
+                    <div id="bw-chart-legend" class="flex items-center justify-between gap-2 flex-wrap pt-1 border-t border-slateborder/60 text-[10px] font-mono text-slate-400">
+                    </div>
+                </div>
+
+                <!-- Recent Weigh-In History Chips (With Quick Delete) -->
+                <div id="bw-recent-entries-list" class="space-y-1.5">
+                </div>
+            </div>
+
             <!-- Weekly Muscle Group Volume vs. Hypertrophy Target Band -->
             <div class="bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-3">
                 <div class="flex items-center justify-between gap-2">
@@ -1316,98 +1383,10 @@
                     </div>
                     <div id="setting-bodyweight-history-strip" class="flex items-center justify-between gap-2 text-[10px] font-mono text-slate-400 pt-1.5 border-t border-slateborder/60">
                     </div>
-                </div>
-
-                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder">
-                    <div>
-                        <div class="text-xs font-extrabold text-white">Default Weight Step (kg)</div>
-                        <div class="text-[11px] text-slate-400">Increment for − and + buttons on sets</div>
-                    </div>
-                    <select id="setting-weight-step" onchange="updateSetting('defaultWeightStep', parseFloat(this.value))" class="h-9 px-2.5 rounded-lg bg-obsidian border border-slateborder text-xs font-mono font-bold text-white">
-                        <option value="1">1.0 kg</option>
-                        <option value="1.25">1.25 kg</option>
-                        <option value="2">2.0 kg</option>
-                        <option value="2.5">2.5 kg</option>
-                        <option value="5">5.0 kg</option>
-                    </select>
-                </div>
-
-                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder">
-                    <div>
-                        <div class="text-xs font-extrabold text-white">Auto Rest Timer (Seconds)</div>
-                        <div class="text-[11px] text-slate-400">Countdown started automatically after ticking off a set</div>
-                    </div>
-                    <select id="setting-rest-seconds" onchange="updateSetting('defaultRestSeconds', parseInt(this.value, 10))" class="h-9 px-2.5 rounded-lg bg-obsidian border border-slateborder text-xs font-mono font-bold text-white">
-                        <option value="0">Off</option>
-                        <option value="45">45s</option>
-                        <option value="60">60s (1:00)</option>
-                        <option value="90">90s (1:30)</option>
-                        <option value="120">120s (2:00)</option>
-                        <option value="180">180s (3:00)</option>
-                    </select>
-                </div>
-
-                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder">
-                    <div>
-                        <div class="text-xs font-extrabold text-white">Estimated 1RM Formula</div>
-                        <div class="text-[11px] text-slate-400">Used for Previous Best badges & charts</div>
-                    </div>
-                    <select id="setting-1rm-formula" onchange="updateSetting('oneRmFormula', this.value)" class="h-9 px-2.5 rounded-lg bg-obsidian border border-slateborder text-xs font-bold text-white">
-                        <option value="epley">Epley (w × (1 + r/30))</option>
-                        <option value="brzycki">Brzycki (w × 36 / (37 − r))</option>
-                    </select>
-                </div>
-
-                <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder cursor-pointer">
-                    <div>
-                        <div class="text-xs font-extrabold text-white">Show RPE Column</div>
-                        <div class="text-[11px] text-slate-400">Log Rate of Perceived Exertion per set</div>
-                    </div>
-                    <input type="checkbox" id="setting-show-rpe" onchange="updateSetting('showRpe', this.checked)" class="w-5 h-5 accent-emerald-500 rounded">
-                </label>
-
-                <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder cursor-pointer">
-                    <div>
-                        <div class="text-xs font-extrabold text-white">Live PR Celebration Alerts</div>
-                        <div class="text-[11px] text-slate-400">Show banner when beating an all-time weight or e1RM record</div>
-                    </div>
-                    <input type="checkbox" id="setting-pr-toasts" onchange="updateSetting('prToasts', this.checked)" class="w-5 h-5 accent-emerald-500 rounded">
-                </label>
-
-                <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder cursor-pointer">
-                    <div>
-                        <div class="text-xs font-extrabold text-white">Keep Screen Awake During Workouts</div>
-                        <div class="text-[11px] text-slate-400">Prevents phone screen lock mid-session</div>
-                    </div>
-                    <input type="checkbox" id="setting-wake-lock" onchange="updateSetting('wakeLock', this.checked)" class="w-5 h-5 accent-emerald-500 rounded">
-                </label>
-
-                <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder cursor-pointer">
-                    <div>
-                        <div class="text-xs font-extrabold text-white">Compact Gym-Floor Rows</div>
-                        <div class="text-[11px] text-slate-400">Tighter vertical padding to fit more sets on screen</div>
-                    </div>
-                    <input type="checkbox" id="setting-compact-mode" onchange="updateSetting('compactMode', this.checked)" class="w-5 h-5 accent-emerald-500 rounded">
-                </label>
-
-                <div class="p-3 rounded-xl bg-slatecard/60 border border-slateborder space-y-2.5">
-                    <label class="flex items-center justify-between gap-3 cursor-pointer">
-                        <div>
-                            <div class="text-xs font-extrabold text-white">Gym-Floor HUD Overlay</div>
-                            <div class="text-[11px] text-slate-400">Shows big-type lift readout when phone lies flat &amp; still for 3s</div>
-                        </div>
-                        <input type="checkbox" id="setting-floor-hud" onchange="updateSetting('floorHudEnabled', this.checked)" class="w-5 h-5 accent-emerald-500 rounded">
-                    </label>
-                    <div id="setting-floor-hud-sens-wrap" class="pt-2 border-t border-slateborder/70 space-y-1.5">
-                        <div class="flex items-center justify-between text-[11px]">
-                            <span class="font-bold text-slate-300">Pickup Exit Sensitivity</span>
-                            <span id="setting-floor-hud-sens-label" class="font-mono font-extrabold text-emerald-400">2 / 5 (Low)</span>
-                        </div>
-                        <input type="range" id="setting-floor-hud-sens" min="1" max="5" step="1" value="2" oninput="updateFloorHudSensitivitySetting(this.value)" class="w-full accent-emerald-500 cursor-pointer">
-                        <div class="flex justify-between text-[9px] font-mono text-slate-400">
-                            <span>1 • Ignore Heavy Drops</span>
-                            <span>5 • Instant Pickup</span>
-                        </div>
+                    <div class="pt-1">
+                        <button type="button" onclick="switchTab('analytics'); setTimeout(() => document.getElementById('bodyweight-canvas')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);" class="w-full py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[11px] font-extrabold text-emerald-400 transition">
+                            Open Bodyweight &amp; × BW Trend Chart →
+                        </button>
                     </div>
                 </div>
             </div>
@@ -1436,7 +1415,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.19</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.20</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -6092,6 +6071,7 @@
 
             renderAnalyticsChartAndBreakdown();
             populateSplitComparisonSelectors();
+            renderBodyweightAnalyticsCard();
             renderWeeklyMuscleVolume();
         }
 
@@ -6252,6 +6232,551 @@
                 </div>
                 <div class="space-y-1.5">${rowsHtml}</div>
             `;
+        }
+
+        // =====================================================================
+        // BODYWEIGHT & RELATIVE STRENGTH (× BW) CHART & LOGGING
+        // =====================================================================
+        let bwShowRatioOverlay = true;
+        let bwSelectedPointIdx = null;
+        let bwRenderedCoords = [];
+
+        function toggleBwRatioOverlay() {
+            bwShowRatioOverlay = !bwShowRatioOverlay;
+            const btn = document.getElementById('bw-toggle-ratio-overlay');
+            if (btn) {
+                btn.className = bwShowRatioOverlay
+                    ? 'px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/50 text-[10px] font-mono font-extrabold text-emerald-400 transition'
+                    : 'px-2.5 py-1 rounded-lg bg-slatecard border border-slateborder text-[10px] font-mono font-bold text-slate-400 transition';
+            }
+            triggerHaptic(10);
+            renderBodyweightAnalyticsCard();
+        }
+
+        function getNormalizedBodyweightHistory() {
+            const raw = Array.isArray(userSettings.bodyWeightHistory) ? userSettings.bodyWeightHistory : [];
+            const byDate = new Map();
+            raw.forEach(item => {
+                const kg = parseFloat(item?.kg);
+                if (item?.date && !isNaN(kg) && kg >= 25 && kg <= 300) {
+                    byDate.set(item.date, Math.round(kg * 10) / 10);
+                }
+            });
+            const currentBw = getUserBodyweightKg();
+            const today = getTodayIsoDate();
+            if (byDate.size === 0) {
+                byDate.set(today, currentBw);
+            }
+            return Array.from(byDate.entries())
+                .map(([date, kg]) => ({ date, kg, dateMs: parseIsoDateToUtcMs(date) }))
+                .sort((a, b) => a.date.localeCompare(b.date));
+        }
+
+        function getBodyweightOnOrBeforeDate(isoDate, sortedBwList) {
+            if (!sortedBwList || sortedBwList.length === 0) return getUserBodyweightKg();
+            let chosen = sortedBwList[0].kg;
+            for (const entry of sortedBwList) {
+                if (entry.date <= isoDate) chosen = entry.kg;
+                else break;
+            }
+            return chosen;
+        }
+
+        function computeExponentialTrendSeries(values, alpha = 0.35) {
+            if (!values || values.length === 0) return [];
+            const out = [values[0]];
+            for (let i = 1; i < values.length; i++) {
+                const prev = out[i - 1];
+                const next = prev + alpha * (values[i] - prev);
+                out.push(Math.round(next * 100) / 100);
+            }
+            return out;
+        }
+
+        function logBodyweightEntryFromAnalytics() {
+            const dateInput = document.getElementById('bw-log-date-input');
+            const kgInput = document.getElementById('bw-log-kg-input');
+            const isoDate = (dateInput?.value || getTodayIsoDate()).trim();
+            const parsed = parseFloat(kgInput?.value);
+
+            if (isNaN(parsed) || parsed < 25 || parsed > 300) {
+                showToast('Enter a valid bodyweight (25–300 kg)');
+                return;
+            }
+
+            const rounded = Math.round(parsed * 10) / 10;
+            if (!Array.isArray(userSettings.bodyWeightHistory)) {
+                userSettings.bodyWeightHistory = [];
+            }
+
+            const idx = userSettings.bodyWeightHistory.findIndex(e => e.date === isoDate);
+            if (idx !== -1) {
+                userSettings.bodyWeightHistory[idx].kg = rounded;
+            } else {
+                userSettings.bodyWeightHistory.push({ date: isoDate, kg: rounded });
+            }
+            userSettings.bodyWeightHistory.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+            if (userSettings.bodyWeightHistory.length > 90) {
+                userSettings.bodyWeightHistory = userSettings.bodyWeightHistory.slice(-90);
+            }
+
+            const latestEntry = userSettings.bodyWeightHistory[userSettings.bodyWeightHistory.length - 1];
+            if (latestEntry) {
+                userSettings.bodyWeightKg = latestEntry.kg;
+            }
+
+            saveSettingsToStorage();
+            bwSelectedPointIdx = null;
+            renderBodyweightHistoryStrip();
+            renderBodyweightAnalyticsCard();
+            if (activeWorkout) renderActiveWorkout();
+            triggerHaptic(16);
+            showToast(`Logged ${rounded} kg on ${formatDisplayDate(isoDate)}`);
+        }
+
+        function deleteBodyweightEntry(isoDate) {
+            if (!Array.isArray(userSettings.bodyWeightHistory)) return;
+            userSettings.bodyWeightHistory = userSettings.bodyWeightHistory.filter(e => e.date !== isoDate);
+            if (userSettings.bodyWeightHistory.length > 0) {
+                const latest = userSettings.bodyWeightHistory[userSettings.bodyWeightHistory.length - 1];
+                userSettings.bodyWeightKg = latest.kg;
+            }
+            saveSettingsToStorage();
+            bwSelectedPointIdx = null;
+            renderBodyweightHistoryStrip();
+            renderBodyweightAnalyticsCard();
+            if (activeWorkout) renderActiveWorkout();
+            showToast('Weigh-in removed');
+        }
+
+        function renderBodyweightAnalyticsCard() {
+            const dateInput = document.getElementById('bw-log-date-input');
+            const kgInput = document.getElementById('bw-log-kg-input');
+            if (dateInput && !dateInput.value) dateInput.value = getTodayIsoDate();
+            if (kgInput && !kgInput.value) kgInput.value = String(getUserBodyweightKg());
+
+            const ratioSelect = document.getElementById('bw-ratio-exercise-select');
+            if (ratioSelect) {
+                const prevVal = ratioSelect.value;
+                const compoundPriority = [
+                    'Flat Barbell Bench Press',
+                    'Barbell Back Squat',
+                    'Romanian Deadlift',
+                    'Overhead Barbell Press',
+                    'Weighted Dips'
+                ];
+                const loggedNames = new Set();
+                sessions.forEach(s => (s.exercises || []).forEach(e => {
+                    if (e.name && Array.isArray(e.sets) && e.sets.length > 0) loggedNames.add(e.name);
+                }));
+                const allCandidates = Array.from(new Set([
+                    ...compoundPriority.filter(n => loggedNames.has(n)),
+                    ...Array.from(loggedNames)
+                ]));
+
+                ratioSelect.innerHTML = [
+                    `<option value="__PEAK_COMPOUND__">Best Lift Ratio (Auto)</option>`,
+                    ...allCandidates.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`)
+                ].join('');
+
+                if (prevVal && (prevVal === '__PEAK_COMPOUND__' || allCandidates.includes(prevVal))) {
+                    ratioSelect.value = prevVal;
+                } else {
+                    ratioSelect.value = '__PEAK_COMPOUND__';
+                }
+            }
+
+            const selectedLift = ratioSelect?.value || '__PEAK_COMPOUND__';
+            const bwSeries = getNormalizedBodyweightHistory();
+            const rawWeights = bwSeries.map(p => p.kg);
+            const trendWeights = computeExponentialTrendSeries(rawWeights, 0.35);
+
+            // Build Strength-to-Bodyweight (× BW) ratio points from logged sessions
+            const chronologicalSessions = [...sessions].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+            const ratioPoints = [];
+            chronologicalSessions.forEach(sess => {
+                if (!sess.date) return;
+                const bwAtSession = getBodyweightOnOrBeforeDate(sess.date, bwSeries);
+                if (bwAtSession <= 0) return;
+
+                let bestRatio = 0;
+                let bestLiftName = '';
+                let bestE1 = 0;
+
+                (sess.exercises || []).forEach(ex => {
+                    if (selectedLift !== '__PEAK_COMPOUND__' && ex.name.toLowerCase() !== selectedLift.toLowerCase()) {
+                        return;
+                    }
+                    (ex.sets || []).forEach(s => {
+                        const effW = getEffectiveSetLoad(ex.name, s.weight);
+                        const reps = Number(s.reps) || 0;
+                        const e1 = computeOneRepMax(effW, reps);
+                        const ratio = e1 / bwAtSession;
+                        if (ratio > bestRatio) {
+                            bestRatio = ratio;
+                            bestLiftName = ex.name;
+                            bestE1 = e1;
+                        }
+                    });
+                });
+
+                if (bestRatio > 0) {
+                    ratioPoints.push({
+                        date: sess.date,
+                        dateMs: parseIsoDateToUtcMs(sess.date),
+                        ratio: Math.round(bestRatio * 100) / 100,
+                        liftName: bestLiftName,
+                        e1rm: bestE1,
+                        bw: bwAtSession
+                    });
+                }
+            });
+
+            // Compute weekly rate of change & phase classification
+            const latestTrend = trendWeights[trendWeights.length - 1] || getUserBodyweightKg();
+            let weeklyRateKg = 0;
+            let weeklyRatePct = 0;
+            if (bwSeries.length >= 2) {
+                const first = bwSeries[0];
+                const last = bwSeries[bwSeries.length - 1];
+                const daysSpan = Math.max(1, (last.dateMs - first.dateMs) / 86400000);
+                const effectiveWeeks = Math.max(1, daysSpan / 7);
+                const totalDelta = trendWeights[trendWeights.length - 1] - trendWeights[0];
+                weeklyRateKg = Math.round((totalDelta / effectiveWeeks) * 100) / 100;
+                weeklyRatePct = first.kg > 0 ? Math.round((weeklyRateKg / first.kg) * 1000) / 10 : 0;
+            }
+
+            const phaseBadge = document.getElementById('bw-phase-badge');
+            if (phaseBadge) {
+                if (bwSeries.length < 2 || Math.abs(weeklyRateKg) < 0.08) {
+                    phaseBadge.textContent = 'Maintenance';
+                    phaseBadge.className = 'px-2 py-1 rounded-lg bg-sky-500/15 border border-sky-500/40 text-[10px] font-mono font-bold text-sky-400';
+                } else if (weeklyRateKg > 0) {
+                    const isAggressive = weeklyRatePct > 0.5;
+                    phaseBadge.textContent = isAggressive ? `Surplus (+${weeklyRatePct}%/wk)` : `Lean Gain (+${weeklyRatePct}%/wk)`;
+                    phaseBadge.className = isAggressive
+                        ? 'px-2 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-[10px] font-mono font-bold text-amber-300'
+                        : 'px-2 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-[10px] font-mono font-bold text-emerald-400';
+                } else {
+                    phaseBadge.textContent = `Cut (${weeklyRatePct}%/wk)`;
+                    phaseBadge.className = 'px-2 py-1 rounded-lg bg-purple-500/15 border border-purple-500/40 text-[10px] font-mono font-bold text-purple-300';
+                }
+            }
+
+            const trendKpi = document.getElementById('bw-kpi-trend-val');
+            const rateKpi = document.getElementById('bw-kpi-rate-val');
+            const ratioKpi = document.getElementById('bw-kpi-ratio-val');
+
+            if (trendKpi) trendKpi.textContent = `${latestTrend.toFixed(1)} kg`;
+            if (rateKpi) {
+                rateKpi.textContent = bwSeries.length >= 2
+                    ? `${weeklyRateKg >= 0 ? '+' : ''}${weeklyRateKg.toFixed(2)} kg/wk`
+                    : 'Log 2+ days';
+            }
+            if (ratioKpi) {
+                const peakR = ratioPoints.length > 0 ? Math.max(...ratioPoints.map(r => r.ratio)) : 0;
+                ratioKpi.textContent = peakR > 0 ? `${peakR.toFixed(2)}× BW` : '—';
+            }
+
+            // Legend
+            const legendEl = document.getElementById('bw-chart-legend');
+            if (legendEl) {
+                legendEl.innerHTML = `
+                    <div class="flex items-center gap-3 flex-wrap">
+                        <span class="inline-flex items-center gap-1 text-slate-300 font-bold">
+                            <span class="w-2.5 h-0.5 bg-emerald-500 inline-block"></span> 7d Trend Weight
+                        </span>
+                        <span class="inline-flex items-center gap-1 text-slate-400">
+                            <span class="w-2 h-2 rounded-full border border-slate-400 inline-block"></span> Raw Weigh-In
+                        </span>
+                        ${bwShowRatioOverlay && ratioPoints.length >= 1 ? `
+                            <span class="inline-flex items-center gap-1 text-amber-400 font-bold">
+                                <span class="w-2.5 border-t-2 border-dashed border-amber-400 inline-block"></span> Strength (× BW)
+                            </span>
+                        ` : ''}
+                    </div>
+                    <span>${bwSeries.length} weigh-in${bwSeries.length === 1 ? '' : 's'}</span>
+                `;
+            }
+
+            // Recent entries list (last 5 weigh-ins with delete option)
+            const recentList = document.getElementById('bw-recent-entries-list');
+            if (recentList) {
+                const storedHist = Array.isArray(userSettings.bodyWeightHistory) ? [...userSettings.bodyWeightHistory].sort((a, b) => (b.date || '').localeCompare(a.date || '')) : [];
+                if (storedHist.length === 0) {
+                    recentList.innerHTML = `<div class="text-[11px] text-slate-400 text-center py-1">Log your morning scale weight above to start tracking trend vs. relative strength.</div>`;
+                } else {
+                    recentList.innerHTML = storedHist.slice(0, 5).map((entry, i) => {
+                        const prevEntry = storedHist[i + 1];
+                        const diff = prevEntry ? Math.round((entry.kg - prevEntry.kg) * 10) / 10 : null;
+                        const diffBadge = diff !== null
+                            ? `<span class="font-mono text-[10px] font-bold ${diff > 0 ? 'text-emerald-400' : (diff < 0 ? 'text-sky-400' : 'text-slate-400')}">${diff > 0 ? '+' : ''}${diff.toFixed(1)}kg</span>`
+                            : '';
+                        return `
+                            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-obsidian/70 border border-slateborder text-xs">
+                                <span class="font-mono text-[11px] text-slate-300">${escapeHtml(formatDisplayDate(entry.date))}</span>
+                                <div class="flex items-center gap-2">
+                                    ${diffBadge}
+                                    <span class="font-mono font-extrabold text-white">${Number(entry.kg).toFixed(1)} kg</span>
+                                    <button type="button" onclick="deleteBodyweightEntry('${escapeJsString(entry.date)}')" class="text-slate-500 hover:text-rose-400 text-[11px] font-bold px-1" title="Remove weigh-in">✕</button>
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
+
+            drawBodyweightAndStrengthCanvas(bwSeries, trendWeights, ratioPoints);
+        }
+
+        function drawBodyweightAndStrengthCanvas(bwSeries, trendWeights, ratioPoints) {
+            const canvas = document.getElementById('bodyweight-canvas');
+            if (!canvas) return;
+            const dpr = window.devicePixelRatio || 1;
+            const rect = canvas.getBoundingClientRect();
+            canvas.width = Math.max(240, rect.width) * dpr;
+            canvas.height = Math.max(180, rect.height) * dpr;
+
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+            ctx.scale(dpr, dpr);
+            const w = rect.width;
+            const h = rect.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const accentHex = getComputedStyle(document.documentElement).getPropertyValue('--accent-hex').trim() || '#3b82f6';
+            const accentRgbRaw = getComputedStyle(document.documentElement).getPropertyValue('--accent-rgb').trim() || '59 130 246';
+            const accentRgbComma = accentRgbRaw.split(/\s+/).join(', ');
+            const isLight = document.documentElement.classList.contains('light-theme');
+
+            const showRatio = bwShowRatioOverlay && ratioPoints.length >= 1;
+            const padL = 48;
+            const padR = showRatio ? 46 : 16;
+            const padT = 18;
+            const padB = 30;
+            const plotW = w - padL - padR;
+            const plotH = h - padT - padB;
+
+            const allBwVals = [...bwSeries.map(p => p.kg), ...trendWeights];
+            const minBw = Math.min(...allBwVals);
+            const maxBw = Math.max(...allBwVals);
+            const bwSpan = Math.max(1.5, maxBw - minBw);
+            const yMin = Math.max(20, minBw - bwSpan * 0.22);
+            const yMax = maxBw + bwSpan * 0.22;
+
+            let rMin = 0.5;
+            let rMax = 2.0;
+            if (showRatio) {
+                const rVals = ratioPoints.map(r => r.ratio);
+                const minR = Math.min(...rVals);
+                const maxR = Math.max(...rVals);
+                const rSpan = Math.max(0.2, maxR - minR);
+                rMin = Math.max(0, minR - rSpan * 0.2);
+                rMax = maxR + rSpan * 0.2;
+            }
+
+            // Gridlines & Y-Axis Ticks
+            ctx.strokeStyle = isLight ? '#e2e8f0' : '#272732';
+            ctx.lineWidth = 1;
+            ctx.font = '600 9.5px "JetBrains Mono", monospace';
+
+            for (let g = 0; g <= 3; g++) {
+                const ratio = g / 3;
+                const y = padT + plotH * ratio;
+                const bwTick = (yMax - (yMax - yMin) * ratio).toFixed(1);
+
+                ctx.beginPath();
+                ctx.moveTo(padL, y);
+                ctx.lineTo(w - padR, y);
+                ctx.stroke();
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = isLight ? '#64748b' : '#94a3b8';
+                ctx.fillText(bwTick, padL - 6, y + 3);
+
+                if (showRatio) {
+                    const rTick = (rMax - (rMax - rMin) * ratio).toFixed(2) + '×';
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = isLight ? '#d97706' : '#fbbf24';
+                    ctx.fillText(rTick, w - padR + 6, y + 3);
+                }
+            }
+
+            // Left Axis Label
+            ctx.save();
+            ctx.fillStyle = isLight ? '#475569' : '#94a3b8';
+            ctx.font = '700 8.5px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.translate(11, padT + plotH / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.fillText('BODYWEIGHT (KG)', 0, 0);
+            ctx.restore();
+
+            if (showRatio) {
+                ctx.save();
+                ctx.fillStyle = isLight ? '#d97706' : '#fbbf24';
+                ctx.font = '700 8.5px "JetBrains Mono", monospace';
+                ctx.textAlign = 'center';
+                ctx.translate(w - 10, padT + plotH / 2);
+                ctx.rotate(Math.PI / 2);
+                ctx.fillText('STRENGTH (× BW)', 0, 0);
+                ctx.restore();
+            }
+
+            // Shared Timeline Bounds across BW & Ratio points
+            const allTimestamps = [
+                ...bwSeries.map(p => p.dateMs),
+                ...(showRatio ? ratioPoints.map(r => r.dateMs) : [])
+            ].filter(ms => !isNaN(ms));
+
+            const minMs = allTimestamps.length > 0 ? Math.min(...allTimestamps) : 0;
+            const maxMs = allTimestamps.length > 0 ? Math.max(...allTimestamps) : 0;
+            const spanMs = maxMs - minMs;
+
+            const mapDateToX = (ms, fallbackIdx, totalCount) => {
+                if (spanMs > 0 && !isNaN(ms)) {
+                    return padL + ((ms - minMs) / spanMs) * plotW;
+                }
+                if (totalCount <= 1) return padL + plotW / 2;
+                return padL + (fallbackIdx / (totalCount - 1)) * plotW;
+            };
+
+            const mapBwToY = (kg) => padT + plotH - ((kg - yMin) / Math.max(0.01, yMax - yMin)) * plotH;
+            const mapRatioToY = (r) => padT + plotH - ((r - rMin) / Math.max(0.01, rMax - rMin)) * plotH;
+
+            // X-axis date labels
+            if (allTimestamps.length > 0) {
+                const fmtAxis = (ms) => {
+                    const d = new Date(ms);
+                    return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+                };
+                ctx.font = '600 8.5px "JetBrains Mono", monospace';
+                ctx.fillStyle = isLight ? '#64748b' : '#71717a';
+                if (spanMs === 0) {
+                    ctx.textAlign = 'center';
+                    ctx.fillText(fmtAxis(minMs), padL + plotW / 2, h - 8);
+                } else {
+                    ctx.textAlign = 'left';
+                    ctx.fillText(fmtAxis(minMs), padL, h - 8);
+                    ctx.textAlign = 'right';
+                    ctx.fillText(fmtAxis(maxMs), w - padR, h - 8);
+                }
+            }
+
+            bwRenderedCoords = bwSeries.map((p, idx) => ({
+                x: mapDateToX(p.dateMs, idx, bwSeries.length),
+                rawY: mapBwToY(p.kg),
+                trendY: mapBwToY(trendWeights[idx]),
+                trendKg: trendWeights[idx],
+                point: p,
+                idx
+            }));
+
+            // Shaded area under 7-day trend curve
+            if (bwRenderedCoords.length >= 2) {
+                const areaGrad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
+                areaGrad.addColorStop(0, `rgba(${accentRgbComma}, ${isLight ? '0.22' : '0.32'})`);
+                areaGrad.addColorStop(1, `rgba(${accentRgbComma}, 0.0)`);
+
+                ctx.fillStyle = areaGrad;
+                ctx.beginPath();
+                ctx.moveTo(bwRenderedCoords[0].x, padT + plotH);
+                bwRenderedCoords.forEach(pt => ctx.lineTo(pt.x, pt.trendY));
+                ctx.lineTo(bwRenderedCoords[bwRenderedCoords.length - 1].x, padT + plotH);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // Relative Strength (× BW) Overlay Curve (amber dashed)
+            if (showRatio) {
+                const rCoords = ratioPoints.map((r, idx) => ({
+                    x: mapDateToX(r.dateMs, idx, ratioPoints.length),
+                    y: mapRatioToY(r.ratio),
+                    data: r
+                }));
+
+                if (rCoords.length >= 2) {
+                    ctx.save();
+                    ctx.strokeStyle = isLight ? '#d97706' : '#fbbf24';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([5, 4]);
+                    ctx.beginPath();
+                    rCoords.forEach((pt, idx) => {
+                        if (idx === 0) ctx.moveTo(pt.x, pt.y);
+                        else ctx.lineTo(pt.x, pt.y);
+                    });
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                rCoords.forEach(pt => {
+                    ctx.fillStyle = isLight ? '#ffffff' : '#09090b';
+                    ctx.strokeStyle = isLight ? '#d97706' : '#fbbf24';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(pt.x, pt.y, 3.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                });
+            }
+
+            // Smoothed 7-Day Bodyweight Trend Line
+            if (bwRenderedCoords.length >= 2) {
+                ctx.save();
+                ctx.strokeStyle = accentHex;
+                ctx.lineWidth = 3;
+                ctx.lineJoin = 'round';
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                bwRenderedCoords.forEach((pt, idx) => {
+                    if (idx === 0) ctx.moveTo(pt.x, pt.trendY);
+                    else ctx.lineTo(pt.x, pt.trendY);
+                });
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Raw Scale Weigh-In Hollow Dots
+            bwRenderedCoords.forEach((pt, idx) => {
+                const isSelected = bwSelectedPointIdx === idx;
+                ctx.fillStyle = isSelected ? '#f59e0b' : (isLight ? '#ffffff' : '#09090b');
+                ctx.strokeStyle = isSelected ? '#fbbf24' : accentHex;
+                ctx.lineWidth = isSelected ? 3 : 2;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.rawY, isSelected ? 6 : 4, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            });
+
+            canvas.onclick = (evt) => {
+                const cRect = canvas.getBoundingClientRect();
+                const cx = evt.clientX - cRect.left;
+                const cy = evt.clientY - cRect.top;
+                let closest = null;
+                let minDist = 30;
+                bwRenderedCoords.forEach(item => {
+                    const d = Math.hypot(item.x - cx, item.rawY - cy);
+                    if (d < minDist) {
+                        minDist = d;
+                        closest = item;
+                    }
+                });
+                if (closest) {
+                    bwSelectedPointIdx = closest.idx;
+                    const bar = document.getElementById('bw-inspect-bar');
+                    if (bar) {
+                        const matchingRatio = ratioPoints.filter(r => r.date <= closest.point.date).slice(-1)[0];
+                        const ratioBadge = matchingRatio
+                            ? ` • <span class="text-amber-400 font-extrabold">${matchingRatio.ratio.toFixed(2)}× BW</span>`
+                            : '';
+                        bar.innerHTML = `
+                            <span class="text-white font-bold truncate">${escapeHtml(formatDisplayDate(closest.point.date))} • Scale: <span class="font-mono">${closest.point.kg.toFixed(1)} kg</span>${ratioBadge}</span>
+                            <span class="font-mono font-extrabold text-emerald-400 shrink-0">Trend: ${closest.trendKg.toFixed(1)} kg</span>
+                        `;
+                    }
+                    drawBodyweightAndStrengthCanvas(bwSeries, trendWeights, ratioPoints);
+                }
+            };
         }
 
         function setAnalyticsMuscleFilter(m) {
@@ -8189,6 +8714,7 @@
             saveSettingsToStorage();
             renderBodyweightHistoryStrip();
             if (activeWorkout) renderActiveWorkout();
+            if (activeTab === 'analytics') renderBodyweightAnalyticsCard();
             showToast(`Bodyweight updated to ${rounded} kg`);
         }
 
