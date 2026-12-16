@@ -1515,7 +1515,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.24</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.25</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -2087,7 +2087,12 @@
             try {
                 const savedSessions = JSON.parse(localStorage.getItem(STORAGE_KEY_SESSIONS) || 'null');
                 if (Array.isArray(savedSessions)) {
-                    sessions = savedSessions;
+                    sessions = savedSessions.map((s, idx) => ({
+                        ...s,
+                        id: s && s.id !== undefined && s.id !== null && String(s.id).trim() !== ''
+                            ? String(s.id)
+                            : `sess_migrated_${Date.now()}_${idx}`
+                    }));
                 } else {
                     sessions = [];
                 }
@@ -5423,7 +5428,7 @@
             });
 
             const finishedSession = {
-                id: activeWorkout.id || `sess_${Date.now()}`,
+                id: String(activeWorkout.id || `sess_${Date.now()}`),
                 splitId: activeWorkout.splitId || 'custom',
                 splitName: activeWorkout.splitName || 'Workout Session',
                 date: activeWorkout.date || getTodayIsoDate(),
@@ -5458,13 +5463,14 @@
         }
 
         function openHistorySessionReceipt(sessionId) {
-            const sess = sessions.find(s => s.id === sessionId);
+            const targetId = String(sessionId ?? '');
+            const sess = sessions.find(s => String(s.id) === targetId);
             if (!sess) return;
             let totalSets = 0;
             let totalVolume = 0;
             const prsHit = [];
 
-            const priorSessions = sessions.filter(s => s.id !== sess.id && (s.date || '') <= (sess.date || ''));
+            const priorSessions = sessions.filter(s => String(s.id) !== String(sess.id) && (s.date || '') <= (sess.date || ''));
 
             (sess.exercises || []).forEach(ex => {
                 let priorBestW = 0;
@@ -6250,7 +6256,7 @@
             selA.innerHTML = optionsHtml;
             selB.innerHTML = optionsHtml;
 
-            if (prevA && sorted.some(s => s.id === prevA) && prevB && sorted.some(s => s.id === prevB)) {
+            if (prevA && sorted.some(s => String(s.id) === String(prevA)) && prevB && sorted.some(s => String(s.id) === String(prevB))) {
                 selA.value = prevA;
                 selB.value = prevB;
             } else {
@@ -6310,12 +6316,12 @@
 
         function renderSplitToSplitComparison() {
             const box = document.getElementById('split-comparison-results');
-            const idA = document.getElementById('split-compare-a-select')?.value;
-            const idB = document.getElementById('split-compare-b-select')?.value;
+            const idA = String(document.getElementById('split-compare-a-select')?.value || '');
+            const idB = String(document.getElementById('split-compare-b-select')?.value || '');
             if (!box) return;
 
-            const sessA = sessions.find(s => s.id === idA);
-            const sessB = sessions.find(s => s.id === idB);
+            const sessA = sessions.find(s => String(s.id) === idA);
+            const sessB = sessions.find(s => String(s.id) === idB);
 
             if (!sessA || !sessB) {
                 box.innerHTML = `<div class="p-4 rounded-xl bg-obsidian border border-slateborder text-xs text-slate-400 text-center">Log at least 2 sessions to unlock head-to-head split comparisons.</div>`;
@@ -7782,6 +7788,7 @@
         // =====================================================================
         function jumpToSessionInHistory(sessionId, isoDate) {
             if (!sessionId) return;
+            const sid = String(sessionId);
             historySelectedDate = null;
             historyMuscleFilter = 'ALL';
             const searchInput = document.getElementById('history-search-input');
@@ -7792,12 +7799,12 @@
                     historyCalendarCursor = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
                 }
             }
-            historyExpandedSessionIds.add(sessionId);
-            justToggledHistorySessionId = sessionId;
+            historyExpandedSessionIds.add(sid);
+            justToggledHistorySessionId = sid;
             triggerHaptic(12);
             switchTab('history');
             requestAnimationFrame(() => {
-                const cardEl = document.querySelector(`[data-history-session-id="${CSS.escape(sessionId)}"]`);
+                const cardEl = document.querySelector(`[data-history-session-id="${CSS.escape(sid)}"]`);
                 if (cardEl) {
                     cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
@@ -7849,12 +7856,13 @@
         }
 
         function toggleHistorySessionExercises(sessionId) {
-            if (historyExpandedSessionIds.has(sessionId)) {
-                historyExpandedSessionIds.delete(sessionId);
+            const sid = String(sessionId ?? '');
+            if (historyExpandedSessionIds.has(sid)) {
+                historyExpandedSessionIds.delete(sid);
             } else {
-                historyExpandedSessionIds.add(sessionId);
+                historyExpandedSessionIds.add(sid);
             }
-            justToggledHistorySessionId = sessionId;
+            justToggledHistorySessionId = sid;
             triggerHaptic(10);
             renderHistoryView();
         }
@@ -7979,6 +7987,7 @@
             }
 
             listEl.innerHTML = filtered.map(sess => {
+                const sid = String(sess.id ?? '');
                 let vol = 0;
                 let setsCount = 0;
                 (sess.exercises || []).forEach(ex => {
@@ -7989,8 +7998,8 @@
                 });
 
                 const exList = sess.exercises || [];
-                const isExpanded = historyExpandedSessionIds.has(sess.id);
-                const isAnimatingThisHistoryCard = justToggledHistorySessionId === sess.id;
+                const isExpanded = historyExpandedSessionIds.has(sid);
+                const isAnimatingThisHistoryCard = justToggledHistorySessionId === sid;
                 const historyDrawerInitialClass = isAnimatingThisHistoryCard
                     ? (isExpanded ? '' : 'is-open')
                     : (isExpanded ? 'is-open' : '');
@@ -8060,7 +8069,7 @@
                 const hasNotes = Boolean((sess.notes || '').trim());
 
                 return `
-                    <div data-history-session-id="${escapeHtml(sess.id)}" onclick="toggleHistorySessionExercises('${escapeJsString(sess.id)}')" class="p-3.5 rounded-2xl bg-slatepanel hover:bg-slatecard/80 border border-slateborder border-l-4 border-l-emerald-500 cursor-pointer space-y-2.5 shadow-sm transition">
+                    <div data-history-session-id="${escapeHtml(sid)}" onclick="toggleHistorySessionExercises('${escapeJsString(sid)}')" class="p-3.5 rounded-2xl bg-slatepanel hover:bg-slatecard/80 border border-slateborder border-l-4 border-l-emerald-500 cursor-pointer space-y-2.5 shadow-sm transition">
                         <div class="space-y-2">
                             <div class="min-w-0">
                                 <div class="flex items-center justify-between gap-2">
@@ -8070,13 +8079,13 @@
                                 <div class="text-[11px] font-mono text-slate-400 mt-0.5">${escapeHtml(formatDisplayDate(sess.date))} • ${setsCount} sets • ${Math.round(vol).toLocaleString()} kg</div>
                             </div>
                             <div class="grid grid-cols-4 gap-1.5" onclick="event.stopPropagation()">
-                                <button type="button" onclick="openEditHistorySessionModal('${escapeJsString(sess.id)}')" class="py-1.5 px-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-[11px] font-extrabold text-sky-400 text-center">Edit</button>
-                                <button type="button" onclick="openEditHistorySessionNotesModal('${escapeJsString(sess.id)}')" class="py-1.5 px-2 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-extrabold text-center ${hasNotes ? 'text-sky-400' : 'text-slate-300'}">${hasNotes ? 'Note' : '+ Note'}</button>
-                                <button type="button" onclick="openHistorySessionReceipt('${escapeJsString(sess.id)}')" class="py-1.5 px-2 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-extrabold text-emerald-400 text-center">Receipt</button>
-                                <button type="button" onclick="deleteHistorySession('${escapeJsString(sess.id)}')" class="py-1.5 px-2 rounded-lg bg-slatecard hover:bg-rose-500/20 border border-slateborder text-[11px] font-extrabold text-slate-400 hover:text-rose-300 text-center">Delete</button>
+                                <button type="button" onclick="openEditHistorySessionModal('${escapeJsString(sid)}')" class="py-1.5 px-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-[11px] font-extrabold text-sky-400 text-center">Edit</button>
+                                <button type="button" onclick="openEditHistorySessionNotesModal('${escapeJsString(sid)}')" class="py-1.5 px-2 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-extrabold text-center ${hasNotes ? 'text-sky-400' : 'text-slate-300'}">${hasNotes ? 'Note' : '+ Note'}</button>
+                                <button type="button" onclick="openHistorySessionReceipt('${escapeJsString(sid)}')" class="py-1.5 px-2 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-extrabold text-emerald-400 text-center">Receipt</button>
+                                <button type="button" onclick="deleteHistorySession('${escapeJsString(sid)}')" class="py-1.5 px-2 rounded-lg bg-slatecard hover:bg-rose-500/20 border border-slateborder text-[11px] font-extrabold text-slate-400 hover:text-rose-300 text-center">Delete</button>
                             </div>
                         </div>
-                        <div data-history-drawer-id="${escapeHtml(sess.id)}" class="smooth-accordion-drawer ${historyDrawerInitialClass}">
+                        <div data-history-drawer-id="${escapeHtml(sid)}" class="smooth-accordion-drawer ${historyDrawerInitialClass}">
                             <div class="smooth-accordion-inner space-y-2">
                                 ${exerciseBlocksHtml.join('')}
                             </div>
@@ -8102,7 +8111,8 @@
         }
 
         function openEditHistorySessionNotesModal(sessionId) {
-            const sess = sessions.find(s => s.id === sessionId);
+            const targetId = String(sessionId ?? '');
+            const sess = sessions.find(s => String(s.id) === targetId);
             if (!sess) return;
             openModal(`
                 <div class="space-y-3">
@@ -8116,14 +8126,15 @@
                     <textarea id="history-session-notes-textarea" rows="4" placeholder="Add notes about how the session felt, form cues, energy, or adjustments..." class="w-full p-3 rounded-xl bg-obsidian border border-slateborder text-xs font-medium text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500">${escapeHtml(sess.notes || '')}</textarea>
                     <div class="flex items-center justify-end gap-2 pt-1">
                         <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded-xl bg-slatecard border border-slateborder text-xs font-bold text-slate-300">Cancel</button>
-                        <button type="button" onclick="saveHistorySessionNotes('${escapeJsString(sessionId)}')" class="px-4 py-2 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">Save Note</button>
+                        <button type="button" onclick="saveHistorySessionNotes('${escapeJsString(targetId)}')" class="px-4 py-2 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">Save Note</button>
                     </div>
                 </div>
             `);
         }
 
         function saveHistorySessionNotes(sessionId) {
-            const sess = sessions.find(s => s.id === sessionId);
+            const targetId = String(sessionId ?? '');
+            const sess = sessions.find(s => String(s.id) === targetId);
             if (!sess) return;
             const val = document.getElementById('history-session-notes-textarea')?.value || '';
             sess.notes = val.trim();
@@ -8138,7 +8149,8 @@
         let historySessionDraft = null;
 
         function openEditHistorySessionModal(sessionId) {
-            const sess = sessions.find(s => s.id === sessionId);
+            const targetId = String(sessionId ?? '');
+            const sess = sessions.find(s => String(s.id) === targetId);
             if (!sess) return;
             historySessionDraft = JSON.parse(JSON.stringify(sess));
             if (!Array.isArray(historySessionDraft.exercises)) {
@@ -8474,7 +8486,7 @@
                 return;
             }
 
-            const idx = sessions.findIndex(s => s.id === historySessionDraft.id);
+            const idx = sessions.findIndex(s => String(s.id) === String(historySessionDraft.id));
             if (idx !== -1) {
                 sessions[idx] = {
                     ...sessions[idx],
@@ -8487,7 +8499,7 @@
             }
 
             saveSessionsToStorage();
-            historyExpandedSessionIds.add(historySessionDraft.id);
+            historyExpandedSessionIds.add(String(historySessionDraft.id));
             historySessionDraft = null;
             closeModal();
             renderHistoryView();
@@ -8495,11 +8507,30 @@
             showToast('Past session updated ✓');
         }
 
+        function deleteHistorySession(sessionId) {
+            const targetId = String(sessionId ?? '');
+            const sess = sessions.find(s => String(s.id) === targetId);
+            if (!sess) return;
+            openModal(`
+                <div class="space-y-3">
+                    <h3 class="text-base font-extrabold text-white">Delete Workout Log?</h3>
+                    <p class="text-xs text-slate-400">Are you sure you want to permanently delete <span class="text-white font-bold">${escapeHtml(sess.splitName || 'this workout')}</span> from <span class="font-mono text-slate-300">${escapeHtml(formatDisplayDate(sess.date))}</span>?</p>
+                    <div class="flex items-center justify-end gap-2 pt-2">
+                        <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded-xl bg-slatecard border border-slateborder text-xs font-bold text-slate-300">Cancel</button>
+                        <button type="button" onclick="confirmDeleteHistorySession('${escapeJsString(targetId)}')" class="px-3.5 py-2 rounded-xl bg-rose-500 text-white text-xs font-extrabold">Delete Workout</button>
+                    </div>
+                </div>
+            `);
+        }
+
         function confirmDeleteHistorySession(sessionId) {
-            sessions = sessions.filter(s => s.id !== sessionId);
+            const targetId = String(sessionId ?? '');
+            sessions = sessions.filter(s => String(s.id) !== targetId);
+            historyExpandedSessionIds.delete(targetId);
             saveSessionsToStorage();
             closeModal();
             renderHistoryView();
+            triggerHaptic([15, 25]);
             showToast('Workout deleted from history');
         }
 
@@ -9560,7 +9591,12 @@
             try {
                 const parsed = JSON.parse(rawText);
                 if (Array.isArray(parsed.sessions)) {
-                    sessions = parsed.sessions;
+                    sessions = parsed.sessions.map((s, idx) => ({
+                        ...s,
+                        id: s && s.id !== undefined && s.id !== null && String(s.id).trim() !== ''
+                            ? String(s.id)
+                            : `sess_imported_${Date.now()}_${idx}`
+                    }));
                     saveSessionsToStorage();
                 }
                 if (Array.isArray(parsed.exerciseLibrary) && parsed.exerciseLibrary.length > 0) {
