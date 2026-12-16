@@ -869,6 +869,126 @@
             border-color: #fbbf24 !important;
             animation: moltenGoldSetGlow 1.1s ease-in-out 3;
         }
+
+        /* ============================================================= */
+        /* DUAL SYRINGE PULSATING INJECTION -> PB SIGN EXPLOSION (V2.28) */
+        /* ============================================================= */
+        @keyframes pbSyringeLeftThrust {
+            0%   { opacity: 0; transform: translate3d(-110px, -18px, 0) rotate(24deg) scale(0.8); }
+            14%  { opacity: 1; transform: translate3d(-12px, 0, 0) rotate(24deg) scale(1); }
+            26%  { transform: translate3d(-2px, 0, 0) rotate(24deg) scale(1.06); }
+            38%  { transform: translate3d(-10px, 0, 0) rotate(24deg) scale(1); }
+            50%  { transform: translate3d(0px, 0, 0) rotate(24deg) scale(1.1); }
+            62%  { transform: translate3d(-9px, 0, 0) rotate(24deg) scale(1.02); }
+            74%  { transform: translate3d(3px, 0, 0) rotate(24deg) scale(1.15); }
+            84%  { opacity: 1; transform: translate3d(-65px, -45px, 0) rotate(-32deg) scale(0.95); }
+            100% { opacity: 0; transform: translate3d(-135px, -85px, 0) rotate(-55deg) scale(0.65); }
+        }
+        @keyframes pbSyringeRightThrust {
+            0%   { opacity: 0; transform: translate3d(110px, -18px, 0) scaleX(-1) rotate(24deg) scale(0.8); }
+            14%  { opacity: 1; transform: translate3d(12px, 0, 0) scaleX(-1) rotate(24deg) scale(1); }
+            26%  { transform: translate3d(2px, 0, 0) scaleX(-1) rotate(24deg) scale(1.06); }
+            38%  { transform: translate3d(10px, 0, 0) scaleX(-1) rotate(24deg) scale(1); }
+            50%  { transform: translate3d(0px, 0, 0) scaleX(-1) rotate(24deg) scale(1.1); }
+            62%  { transform: translate3d(9px, 0, 0) scaleX(-1) rotate(24deg) scale(1.02); }
+            74%  { transform: translate3d(-3px, 0, 0) scaleX(-1) rotate(24deg) scale(1.15); }
+            84%  { opacity: 1; transform: translate3d(65px, -45px, 0) scaleX(-1) rotate(-32deg) scale(0.95); }
+            100% { opacity: 0; transform: translate3d(135px, -85px, 0) scaleX(-1) rotate(-55deg) scale(0.65); }
+        }
+        @keyframes pbSyringePlungerPump {
+            0%, 14% { transform: translateX(0px); }
+            26%     { transform: translateX(10px); }
+            38%     { transform: translateX(9px); }
+            50%     { transform: translateX(20px); }
+            62%     { transform: translateX(19px); }
+            74%, 100% { transform: translateX(30px); }
+        }
+        @keyframes pbSyringeFluidDrain {
+            0%, 14% { transform: scaleX(1); }
+            26%     { transform: scaleX(0.68); }
+            38%     { transform: scaleX(0.68); }
+            50%     { transform: scaleX(0.36); }
+            62%     { transform: scaleX(0.36); }
+            74%, 100% { transform: scaleX(0.05); }
+        }
+        @keyframes pbSignOverdoseSwellExplode {
+            0% {
+                opacity: 0;
+                transform: scale(0.35) rotate(-5deg);
+                filter: brightness(1);
+            }
+            12% {
+                opacity: 1;
+                transform: scale(1) rotate(-1.5deg);
+                filter: brightness(1);
+            }
+            26% {
+                transform: scale(1.13) rotate(2deg);
+                box-shadow: 0 0 36px rgba(163, 230, 53, 0.85), 0 0 60px rgba(245, 158, 11, 0.65);
+            }
+            38% {
+                transform: scale(1.06) rotate(-1.5deg);
+            }
+            50% {
+                transform: scale(1.26) rotate(2.8deg);
+                box-shadow: 0 0 54px rgba(163, 230, 53, 1), 0 0 85px rgba(239, 68, 68, 0.85);
+                filter: brightness(1.22);
+            }
+            62% {
+                transform: scale(1.18) rotate(-2.5deg);
+            }
+            74% {
+                opacity: 1;
+                transform: scale(1.44) rotate(1.5deg);
+                box-shadow: 0 0 85px #bef264, 0 0 120px #ef4444;
+                filter: brightness(1.65);
+            }
+            81% {
+                opacity: 1;
+                transform: scale(1.68) rotate(-2deg);
+                filter: brightness(2.4);
+            }
+            92% {
+                opacity: 0;
+                transform: scale(2.35) rotate(6deg);
+                filter: blur(8px) brightness(3);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(2.5);
+            }
+        }
+        @keyframes pbNeedleVeinPulse {
+            0%, 14%, 38%, 62%, 82%, 100% { opacity: 0.25; transform: scaleY(0.8); }
+            26%, 50%, 74% { opacity: 1; transform: scaleY(1.45); }
+        }
+        .pb-syringe-left {
+            animation: pbSyringeLeftThrust 2550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            transform-origin: right center;
+        }
+        .pb-syringe-right {
+            animation: pbSyringeRightThrust 2550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            transform-origin: right center;
+        }
+        .pb-syringe-plunger-anim {
+            animation: pbSyringePlungerPump 2550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .pb-syringe-fluid-anim {
+            transform-origin: right center;
+            animation: pbSyringeFluidDrain 2550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .pb-sign-overdose-card {
+            animation: pbSignOverdoseSwellExplode 2550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            background: linear-gradient(135deg, #09090b 0%, #142612 48%, #291509 100%);
+            border: 3px solid #a3e635;
+            box-shadow:
+                0 26px 60px -10px rgba(0, 0, 0, 0.9),
+                0 0 38px rgba(163, 230, 53, 0.75),
+                inset 0 0 24px rgba(163, 230, 53, 0.28);
+        }
+        .pb-vein-glow {
+            animation: pbNeedleVeinPulse 2550ms ease-in-out forwards;
+        }
         .slambo-slider-shimmer-text.is-dragging {
             animation: none;
             background: none;
@@ -1672,7 +1792,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.27</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.28</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -10156,11 +10276,132 @@
                     ring.className = 'pb-shockwave-ring';
                     ring.style.left = `${cx}px`;
                     ring.style.top = `${cy}px`;
-                    ring.style.borderColor = idx === 1 ? '#ef4444' : '#fbbf24';
+                    ring.style.borderColor = idx === 1 ? '#ef4444' : (idx === 2 ? '#a3e635' : '#fbbf24');
                     document.body.appendChild(ring);
                     setTimeout(() => ring.remove(), 960);
                 }, delay);
             });
+        }
+
+        function buildSyringeSvgMarkup(gradId) {
+            return `
+                <svg viewBox="0 0 132 48" class="w-24 sm:w-32 h-auto overflow-visible drop-shadow-[0_6px_14px_rgba(0,0,0,0.85)]" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#d9f99d"/>
+                            <stop offset="45%" stop-color="#84cc16"/>
+                            <stop offset="100%" stop-color="#3f6212"/>
+                        </linearGradient>
+                    </defs>
+                    <!-- Plunger Handle & Shaft (Animates inward on each pulse) -->
+                    <g class="pb-syringe-plunger-anim">
+                        <rect x="2" y="13" width="5" height="22" rx="2" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>
+                        <rect x="7" y="21" width="34" height="6" rx="1.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="1"/>
+                        <rect x="38" y="16" width="5" height="16" rx="1.5" fill="#1e293b"/>
+                    </g>
+                    <!-- Barrel Finger Flange -->
+                    <rect x="34" y="9" width="5" height="30" rx="2" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
+                    <!-- Translucent Glass Barrel -->
+                    <rect x="39" y="13" width="54" height="22" rx="3" fill="rgba(248,250,252,0.22)" stroke="#e2e8f0" stroke-width="1.8"/>
+                    <!-- Glowing Neon-Green Anabolic Serum -->
+                    <rect x="41" y="15" width="50" height="18" rx="2" fill="url(#${gradId})" class="pb-syringe-fluid-anim"/>
+                    <!-- Dosage Tick Marks -->
+                    <line x1="48" y1="13" x2="48" y2="18" stroke="#ffffff" stroke-width="1.3"/>
+                    <line x1="57" y1="13" x2="57" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+                    <line x1="66" y1="13" x2="66" y2="18" stroke="#ffffff" stroke-width="1.3"/>
+                    <line x1="75" y1="13" x2="75" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+                    <line x1="84" y1="13" x2="84" y2="18" stroke="#ffffff" stroke-width="1.3"/>
+                    <!-- Needle Hub & Luer Lock -->
+                    <rect x="93" y="18" width="9" height="12" rx="2" fill="#94a3b8" stroke="#0f172a" stroke-width="1.2"/>
+                    <!-- Stainless Steel Needle -->
+                    <polygon points="102,22.5 130,24 102,25.5" fill="#f8fafc" stroke="#475569" stroke-width="0.6"/>
+                    <!-- Injection Tip Glow -->
+                    <circle cx="129" cy="24" r="4.5" fill="#bef264" class="pb-vein-glow"/>
+                </svg>
+            `;
+        }
+
+        function triggerGymBroPbCelebration({ exerciseName, weight, reps, e1rm, prTagLabel, originX = null, originY = null }) {
+            const cx = originX !== null ? originX : window.innerWidth * 0.5;
+            const cy = originY !== null ? originY : window.innerHeight * 0.44;
+
+            // 1. Initial needle jab haptic + sound
+            triggerHaptic([30, 40, 35]);
+            playGymBroPbSoundEffect();
+
+            // 2. Full-Screen Dual Syringe Flanking the PB Sign + Pulsating Swell
+            const slamWrap = document.getElementById('pb-slam-banner-wrap');
+            if (slamWrap) {
+                if (pbSlamHideTimer) clearTimeout(pbSlamHideTimer);
+                const headline = PB_HYPE_TITLES[Math.floor(Math.random() * PB_HYPE_TITLES.length)];
+                slamWrap.innerHTML = `
+                    <div class="relative flex items-center justify-center w-full max-w-xl">
+                        <!-- Left Syringe Injecting Into PB Sign -->
+                        <div class="pb-syringe-left shrink-0 -mr-5 sm:-mr-6 z-20 pointer-events-none">
+                            ${buildSyringeSvgMarkup('pbSerumGradL')}
+                        </div>
+
+                        <!-- Center PB Sign Swelling & Overloading Until Explosion -->
+                        <div id="pb-sign-explosion-target" class="pb-sign-overdose-card relative z-10 rounded-3xl px-5 py-4 max-w-[260px] sm:max-w-xs w-full text-center space-y-1.5">
+                            <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-lime-400/20 border border-lime-300/70 font-mono text-[9px] sm:text-[10px] font-extrabold tracking-widest text-lime-300 uppercase">
+                                <span>💉</span>
+                                <span>${escapeHtml(prTagLabel || 'MAXIMUM OVERDOSE PB')}</span>
+                                <span>💉</span>
+                            </div>
+                            <div class="slambo-wordmark pb-slam-headline text-3xl sm:text-5xl tracking-wide leading-none py-0.5">
+                                ${escapeHtml(headline)}
+                            </div>
+                            <div class="text-xs sm:text-sm font-extrabold text-white truncate">
+                                ${escapeHtml(exerciseName)}
+                            </div>
+                            <div class="font-mono text-[11px] sm:text-xs font-black text-lime-300">
+                                ${weight} kg × ${reps} reps ${e1rm ? `<span class="text-amber-300 font-bold">• e1RM ${e1rm} kg</span>` : ''}
+                            </div>
+                        </div>
+
+                        <!-- Right Syringe Injecting Into PB Sign -->
+                        <div class="pb-syringe-right shrink-0 -ml-5 sm:-ml-6 z-20 pointer-events-none">
+                            ${buildSyringeSvgMarkup('pbSerumGradR')}
+                        </div>
+                    </div>
+                `;
+                slamWrap.classList.remove('hidden');
+
+                // Synchronized pump haptics at each injection pulse (26%, 50%, 74% of 2550ms)
+                setTimeout(() => triggerHaptic([25, 25, 35]), 660);
+                setTimeout(() => triggerHaptic([35, 25, 50]), 1275);
+
+                // Detonation climax at ~1920ms (75% of 2550ms) when the sign explodes!
+                setTimeout(() => {
+                    const signEl = document.getElementById('pb-sign-explosion-target');
+                    const rect = signEl ? signEl.getBoundingClientRect() : null;
+                    const boomX = rect ? rect.left + rect.width * 0.5 : window.innerWidth * 0.5;
+                    const boomY = rect ? rect.top + rect.height * 0.5 : window.innerHeight * 0.44;
+
+                    triggerHaptic([70, 30, 90, 30, 140]);
+
+                    // Violent screen shake + gold/neon edge flash + shockwave rings
+                    document.body.classList.remove('pb-screen-shake');
+                    void document.body.offsetWidth;
+                    document.body.classList.add('pb-screen-shake');
+                    setTimeout(() => document.body.classList.remove('pb-screen-shake'), 600);
+
+                    const edgeFlash = document.getElementById('pb-edge-flash-overlay');
+                    if (edgeFlash) {
+                        edgeFlash.classList.remove('is-flashing');
+                        void edgeFlash.offsetWidth;
+                        edgeFlash.classList.add('is-flashing');
+                    }
+
+                    spawnPbShockwaveRings(boomX, boomY);
+                    launchCelebrationParticles(boomX, boomY, 96, true);
+                }, 1920);
+
+                pbSlamHideTimer = setTimeout(() => {
+                    slamWrap.classList.add('hidden');
+                    slamWrap.innerHTML = '';
+                }, 2600);
+            }
         }
 
         function triggerGymBroPbCelebration({ exerciseName, weight, reps, e1rm, prTagLabel, originX = null, originY = null }) {
@@ -10255,27 +10496,29 @@
 
             const particles = Array.from({ length: count }, (_, idx) => {
                 const angle = Math.random() * Math.PI * 2;
-                const speed = gymBroMode ? (3.5 + Math.random() * 9.5) : (2.5 + Math.random() * 6.5);
+                const speed = gymBroMode ? (4.0 + Math.random() * 11.0) : (2.5 + Math.random() * 6.5);
                 let kind = 'dot';
                 if (gymBroMode) {
                     if (idx < 14) kind = 'plate';
-                    else if (idx < 34) kind = 'chalk';
+                    else if (idx < 32) kind = 'chalk';
+                    else if (idx < 50) kind = 'shrapnel';
+                    else if (idx < 66) kind = 'serum';
                     else kind = 'spark';
                 }
                 const spec = plateSpecs[idx % plateSpecs.length];
                 return {
                     kind,
                     spec,
-                    x: startX + (kind === 'chalk' ? (Math.random() - 0.5) * 40 : 0),
-                    y: startY + (kind === 'chalk' ? (Math.random() - 0.5) * 24 : 0),
-                    vx: Math.cos(angle) * speed * (kind === 'chalk' ? 0.65 : 1),
-                    vy: Math.sin(angle) * speed * (kind === 'chalk' ? 0.55 : 1) - (kind === 'plate' ? 4.2 : 2.5),
+                    x: startX + (kind === 'chalk' ? (Math.random() - 0.5) * 48 : (Math.random() - 0.5) * 18),
+                    y: startY + (kind === 'chalk' ? (Math.random() - 0.5) * 28 : (Math.random() - 0.5) * 14),
+                    vx: Math.cos(angle) * speed * (kind === 'chalk' ? 0.65 : 1.05),
+                    vy: Math.sin(angle) * speed * (kind === 'chalk' ? 0.55 : 1.05) - (kind === 'plate' || kind === 'shrapnel' ? 4.8 : 2.8),
                     rot: Math.random() * Math.PI * 2,
-                    vRot: (Math.random() - 0.5) * 0.24,
-                    size: kind === 'chalk' ? (14 + Math.random() * 18) : (4 + Math.random() * 5),
+                    vRot: (Math.random() - 0.5) * 0.34,
+                    size: kind === 'chalk' ? (16 + Math.random() * 20) : (kind === 'shrapnel' ? (7 + Math.random() * 8) : (4 + Math.random() * 5)),
                     color: palette[Math.floor(Math.random() * palette.length)],
-                    alpha: kind === 'chalk' ? 0.72 : 1,
-                    decay: kind === 'chalk' ? (0.012 + Math.random() * 0.01) : (0.013 + Math.random() * 0.012)
+                    alpha: kind === 'chalk' ? 0.78 : 1,
+                    decay: kind === 'chalk' ? (0.012 + Math.random() * 0.01) : (0.012 + Math.random() * 0.011)
                 };
             });
 
@@ -10375,6 +10618,43 @@
                         ctx.textAlign = 'center';
                         ctx.textBaseline = 'middle';
                         ctx.fillText(p.spec.kg, 0, -r * 0.64);
+                        ctx.restore();
+                        return;
+                    }
+
+                    if (p.kind === 'shrapnel') {
+                        p.vy += 0.28;
+                        p.alpha -= p.decay * 0.9;
+                        ctx.save();
+                        ctx.globalAlpha = Math.max(0, p.alpha);
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.rot);
+                        ctx.fillStyle = '#18181f';
+                        ctx.strokeStyle = '#fbbf24';
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.moveTo(-p.size, -p.size * 0.6);
+                        ctx.lineTo(p.size * 0.9, -p.size * 0.2);
+                        ctx.lineTo(p.size * 0.3, p.size * 0.85);
+                        ctx.lineTo(-p.size * 0.7, p.size * 0.4);
+                        ctx.closePath();
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.restore();
+                        return;
+                    }
+
+                    if (p.kind === 'serum') {
+                        p.vy += 0.22;
+                        p.alpha -= p.decay;
+                        ctx.save();
+                        ctx.globalAlpha = Math.max(0, p.alpha);
+                        ctx.fillStyle = '#a3e635';
+                        ctx.shadowColor = '#84cc16';
+                        ctx.shadowBlur = 10;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size * 0.85, 0, Math.PI * 2);
+                        ctx.fill();
                         ctx.restore();
                         return;
                     }
