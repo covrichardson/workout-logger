@@ -71,6 +71,32 @@
             z-index: 2;
         }
 
+        /* Personal Best Chroma-Key Video Celebration Overlay */
+        #pb-celebration-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 9998;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 220ms ease, visibility 220ms ease;
+            background: radial-gradient(circle at center, rgba(16, 185, 129, 0.16) 0%, rgba(9, 9, 11, 0.35) 100%);
+        }
+        #pb-celebration-overlay.pb-overlay-visible {
+            opacity: 1;
+            visibility: visible;
+        }
+        #pb-celebration-canvas {
+            width: min(94vw, 440px);
+            height: min(82vh, 760px);
+            object-fit: contain;
+            filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.65));
+        }
+
         body {
             background-color: #09090b;
             color: #f4f4f5;
@@ -717,19 +743,131 @@
             -webkit-text-fill-color: transparent;
             animation: sliderTextSweep 2.6s linear infinite;
         }
-        html.light-theme .slambo-slider-shimmer-text {
-            background: linear-gradient(
-                90deg,
-                rgba(71, 85, 105, 0.78) 0%,
-                rgba(71, 85, 105, 0.78) 36%,
-                #0f172a 50%,
-                rgba(71, 85, 105, 0.78) 64%,
-                rgba(71, 85, 105, 0.78) 100%
-            );
-            background-size: 200% auto;
+
+        /* ============================================================= */
+        /* GYM-BRO PB MADNESS CELEBRATION ANIMATIONS                     */
+        /* ============================================================= */
+        @keyframes slamboScreenShake {
+            0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+            10% { transform: translate3d(-7px, -5px, 0) rotate(-0.75deg); }
+            20% { transform: translate3d(8px, 4px, 0) rotate(0.85deg); }
+            30% { transform: translate3d(-6px, 6px, 0) rotate(-0.6deg); }
+            40% { transform: translate3d(7px, -4px, 0) rotate(0.6deg); }
+            50% { transform: translate3d(-5px, -3px, 0) rotate(-0.4deg); }
+            65% { transform: translate3d(4px, 3px, 0) rotate(0.35deg); }
+            80% { transform: translate3d(-3px, -2px, 0) rotate(-0.2deg); }
+        }
+        body.pb-screen-shake {
+            animation: slamboScreenShake 560ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+
+        @keyframes pbEdgeFlashBurst {
+            0% { opacity: 0; }
+            14% { opacity: 1; }
+            45% { opacity: 0.72; }
+            100% { opacity: 0; }
+        }
+        #pb-edge-flash-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 54;
+            pointer-events: none;
+            opacity: 0;
+            background:
+                radial-gradient(circle at center, rgba(251, 191, 36, 0.16) 0%, rgba(239, 68, 68, 0.24) 68%, rgba(245, 158, 11, 0.55) 100%);
+            box-shadow: inset 0 0 65px 14px rgba(251, 191, 36, 0.85), inset 0 0 120px 28px rgba(239, 68, 68, 0.55);
+        }
+        #pb-edge-flash-overlay.is-flashing {
+            animation: pbEdgeFlashBurst 1150ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes pbShockwaveExpand {
+            0% {
+                transform: translate(-50%, -50%) scale(0.15);
+                opacity: 0.95;
+            }
+            70% {
+                opacity: 0.55;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(2.85);
+                opacity: 0;
+            }
+        }
+        .pb-shockwave-ring {
+            position: fixed;
+            width: 240px;
+            height: 240px;
+            border-radius: 9999px;
+            border: 5px solid #fbbf24;
+            box-shadow: 0 0 32px rgba(245, 158, 11, 0.9), inset 0 0 24px rgba(239, 68, 68, 0.75);
+            pointer-events: none;
+            z-index: 54;
+            animation: pbShockwaveExpand 920ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes pbSlamStampLifecycle {
+            0% {
+                opacity: 0;
+                transform: translate3d(0, -36px, 0) scale(2.55) rotate(-7deg);
+            }
+            12% {
+                opacity: 1;
+                transform: translate3d(0, 4px, 0) scale(0.92) rotate(2.2deg);
+            }
+            19% {
+                transform: translate3d(0, -2px, 0) scale(1.06) rotate(-1.2deg);
+            }
+            26%, 78% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) scale(1) rotate(-1.5deg);
+            }
+            100% {
+                opacity: 0;
+                transform: translate3d(0, -28px, 0) scale(0.86) rotate(2deg);
+            }
+        }
+        #pb-slam-banner-wrap {
+            position: fixed;
+            inset: 0;
+            z-index: 56;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+        .pb-slam-card {
+            animation: pbSlamStampLifecycle 2350ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            background: linear-gradient(135deg, #09090b 0%, #1c1917 48%, #291509 100%);
+            border: 3px solid #fbbf24;
+            box-shadow:
+                0 26px 60px -10px rgba(0, 0, 0, 0.9),
+                0 0 42px rgba(245, 158, 11, 0.78),
+                inset 0 0 24px rgba(251, 191, 36, 0.25);
+        }
+        .pb-slam-headline {
+            background: linear-gradient(180deg, #fef08a 0%, #f59e0b 52%, #ef4444 100%);
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.95));
+        }
+
+        @keyframes moltenGoldSetGlow {
+            0%, 100% {
+                border-color: #f59e0b;
+                box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45), 0 0 24px rgba(245, 158, 11, 0.42);
+            }
+            50% {
+                border-color: #fef08a;
+                box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.75), 0 0 34px rgba(239, 68, 68, 0.55);
+            }
+        }
+        .pb-molten-gold-row {
+            background: linear-gradient(90deg, rgba(245, 158, 11, 0.22) 0%, rgba(239, 68, 68, 0.14) 50%, rgba(245, 158, 11, 0.22) 100%) !important;
+            border-color: #fbbf24 !important;
+            animation: moltenGoldSetGlow 1.1s ease-in-out 3;
         }
         .slambo-slider-shimmer-text.is-dragging {
             animation: none;
@@ -790,6 +928,12 @@
             class="px-3 py-1.5 rounded-xl bg-black/60 hover:bg-black/80 border border-white/15 text-xs font-mono font-bold text-slate-200 backdrop-blur-sm">
             Skip →
         </button>
+    </div>
+
+    <!-- Personal Best Green-Screen Chroma-Key Celebration Overlay -->
+    <div id="pb-celebration-overlay" aria-hidden="true">
+        <video id="pb-celebration-video" src="gemini_generated_video_542e205b.mp4" playsinline preload="auto" crossorigin="anonymous" class="hidden"></video>
+        <canvas id="pb-celebration-canvas"></canvas>
     </div>
 
     <!-- Top Sticky Header -->
@@ -1448,10 +1592,23 @@
                 <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder cursor-pointer">
                     <div>
                         <div class="text-xs font-extrabold text-white">Live PR Celebration Alerts</div>
-                        <div class="text-[11px] text-slate-400">Show banner when beating an all-time weight or e1RM record</div>
+                        <div class="text-[11px] text-slate-400">Full-screen Slambo PB stamp, flying 25kg plates &amp; screen shake</div>
                     </div>
                     <input type="checkbox" id="setting-pr-toasts" onchange="updateSetting('prToasts', this.checked)" class="w-5 h-5 accent-emerald-500 rounded">
                 </label>
+
+                <div class="p-3 rounded-xl bg-slatecard/60 border border-slateborder flex items-center justify-between gap-3">
+                    <label class="flex items-center justify-between gap-3 flex-1 cursor-pointer">
+                        <div>
+                            <div class="text-xs font-extrabold text-white">PB Audio Fanfare (Barbell Clank + Bass)</div>
+                            <div class="text-[11px] text-slate-400">Synthesized iron clank &amp; stadium chord on new PBs</div>
+                        </div>
+                        <input type="checkbox" id="setting-pb-sound" onchange="updateSetting('pbSoundEnabled', this.checked)" class="w-5 h-5 accent-emerald-500 rounded shrink-0">
+                    </label>
+                    <button type="button" onclick="previewGymBroPbCelebration()" class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/50 text-[11px] font-extrabold text-amber-300 shrink-0 transition" title="Test the full PB celebration">
+                        👑 Preview PB Madness
+                    </button>
+                </div>
 
                 <label class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder cursor-pointer">
                     <div>
@@ -1515,7 +1672,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.25</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.27</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -1630,6 +1787,10 @@
     <!-- Non-blocking Particle Burst Canvas for PRs & Session Completion -->
     <canvas id="celebration-particle-canvas" class="fixed inset-0 z-50 pointer-events-none hidden"></canvas>
 
+    <!-- Gym-Bro PB Edge Flash & Full-Screen Slam Stamp Container -->
+    <div id="pb-edge-flash-overlay" aria-hidden="true"></div>
+    <div id="pb-slam-banner-wrap" class="hidden" aria-live="polite"></div>
+
     <!-- Custom Thumb-Friendly Gym-Floor Numeric Keypad Drawer -->
     <div id="gym-keypad-drawer" class="fixed inset-x-0 bottom-0 z-40 hidden bg-slatepanel/95 backdrop-blur-md border-t border-slateborder shadow-2xl px-3 pt-2.5 pb-4 select-none">
         <div class="max-w-md mx-auto space-y-2">
@@ -1717,6 +1878,129 @@
         }
 
         // =====================================================================
+        // PERSONAL BEST GREEN-SCREEN CHROMA-KEY VIDEO CELEBRATION
+        // =====================================================================
+        const PB_VIDEO_SRC = 'gemini_generated_video_542e205b.mp4';
+        let pbCelebrationRaf = null;
+        let pbCelebrationTimeout = null;
+        let pbIsPlaying = false;
+
+        function stopPbCelebrationVideo() {
+            pbIsPlaying = false;
+            if (pbCelebrationRaf) {
+                cancelAnimationFrame(pbCelebrationRaf);
+                pbCelebrationRaf = null;
+            }
+            if (pbCelebrationTimeout) {
+                clearTimeout(pbCelebrationTimeout);
+                pbCelebrationTimeout = null;
+            }
+            const overlay = document.getElementById('pb-celebration-overlay');
+            const vid = document.getElementById('pb-celebration-video');
+            const canvas = document.getElementById('pb-celebration-canvas');
+            if (overlay) overlay.classList.remove('pb-overlay-visible');
+            if (vid) {
+                try {
+                    vid.pause();
+                    vid.currentTime = 0;
+                } catch (e) {}
+            }
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        function playPbCelebrationVideo() {
+            const overlay = document.getElementById('pb-celebration-overlay');
+            const vid = document.getElementById('pb-celebration-video');
+            const canvas = document.getElementById('pb-celebration-canvas');
+            if (!overlay || !vid || !canvas) return;
+
+            stopPbCelebrationVideo();
+            pbIsPlaying = true;
+
+            const offCanvas = document.createElement('canvas');
+            const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+            const outCtx = canvas.getContext('2d');
+            if (!offCtx || !outCtx) return;
+
+            const renderChromaKeyFrame = () => {
+                if (!pbIsPlaying) return;
+                if (vid.readyState >= 2 && vid.videoWidth > 0 && vid.videoHeight > 0) {
+                    const targetW = 360;
+                    const aspect = vid.videoHeight / vid.videoWidth;
+                    const targetH = Math.round(targetW * aspect);
+
+                    if (offCanvas.width !== targetW || offCanvas.height !== targetH) {
+                        offCanvas.width = targetW;
+                        offCanvas.height = targetH;
+                        canvas.width = targetW;
+                        canvas.height = targetH;
+                    }
+
+                    offCtx.drawImage(vid, 0, 0, targetW, targetH);
+                    try {
+                        const frame = offCtx.getImageData(0, 0, targetW, targetH);
+                        const data = frame.data;
+                        for (let i = 0; i < data.length; i += 4) {
+                            const r = data[i];
+                            const g = data[i + 1];
+                            const b = data[i + 2];
+
+                            const maxRB = Math.max(r, b);
+                            const greenDominance = g - maxRB;
+
+                            if (g > 72 && greenDominance > 26) {
+                                // Smooth alpha feathering around confetti & silver edges
+                                const alphaFactor = Math.max(0, Math.min(1, (56 - greenDominance) / 30));
+                                data[i + 3] = Math.round(data[i + 3] * alphaFactor);
+                                // Despill green reflection on metallic rim
+                                if (data[i + 3] > 0) {
+                                    data[i + 1] = Math.min(g, maxRB + 10);
+                                }
+                            }
+                        }
+                        outCtx.putImageData(frame, 0, 0);
+                    } catch (err) {
+                        // Fallback if browser blocks pixel readback on file://
+                        outCtx.clearRect(0, 0, targetW, targetH);
+                        outCtx.drawImage(vid, 0, 0, targetW, targetH);
+                    }
+                }
+                if (!vid.paused && !vid.ended && pbIsPlaying) {
+                    pbCelebrationRaf = requestAnimationFrame(renderChromaKeyFrame);
+                }
+            };
+
+            vid.onended = () => stopPbCelebrationVideo();
+            vid.onerror = () => stopPbCelebrationVideo();
+
+            vid.src = PB_VIDEO_SRC;
+            vid.muted = false;
+            vid.volume = 0.85;
+            vid.currentTime = 0;
+
+            overlay.classList.add('pb-overlay-visible');
+            pbCelebrationTimeout = setTimeout(stopPbCelebrationVideo, 10000);
+
+            const startPlayback = () => {
+                pbCelebrationRaf = requestAnimationFrame(renderChromaKeyFrame);
+            };
+
+            const playPromise = vid.play();
+            if (playPromise && typeof playPromise.then === 'function') {
+                playPromise.then(startPlayback).catch(() => {
+                    // Retry muted if browser autoplay policy requires gesture audio unlock
+                    vid.muted = true;
+                    vid.play().then(startPlayback).catch(() => stopPbCelebrationVideo());
+                });
+            } else {
+                startPlayback();
+            }
+        }
+
+        // =====================================================================
         // STORAGE KEYS (PRESERVED FOR EXISTING USER DATA COMPATIBILITY)
         // =====================================================================
         const STORAGE_KEY_SESSIONS = 'irontrack_metric_sessions_v2';
@@ -1748,6 +2032,7 @@
             oneRmFormula: 'epley',
             showRpe: false,
             prToasts: true,
+            pbSoundEnabled: true,
             wakeLock: true,
             compactMode: false,
             floorHudEnabled: true,
@@ -1874,6 +2159,7 @@
         let libraryMuscleFilter = 'ALL';
         let lastCheckedSetKey = null;
         let lastAddedSetKey = null;
+        let lastPrSetKey = null;
         let lastCompletedExerciseIdx = null;
         let justCompletedExerciseScrollTargetIdx = null;
         let justToggledCollapseIdx = null;
@@ -2089,9 +2375,9 @@
                 if (Array.isArray(savedSessions)) {
                     sessions = savedSessions.map((s, idx) => ({
                         ...s,
-                        id: s && s.id !== undefined && s.id !== null && String(s.id).trim() !== ''
+                        id: (s && s.id !== undefined && s.id !== null && String(s.id).trim() !== '')
                             ? String(s.id)
-                            : `sess_migrated_${Date.now()}_${idx}`
+                            : `sess_legacy_${idx}_${(s?.date || '').replace(/\D/g, '')}`
                     }));
                 } else {
                     sessions = [];
@@ -3954,7 +4240,9 @@
                 const reps = Number(set.reps) || 0;
                 const setVol = Math.round(effW * reps);
                 const e1rm = computeOneRepMax(effW, reps);
-                const isNewPr = Boolean(records.bestWeight > 0 && (effW > records.bestWeight || e1rm > records.bestE1rm));
+                const isNewWeightPr = records.bestWeight > 0 && effW > records.bestWeight;
+                const isNewE1rmPr = records.bestE1rm > 0 && e1rm > records.bestE1rm;
+                const isNewPr = Boolean(isNewWeightPr || isNewE1rmPr);
 
                 const rowEl = document.querySelector(`[data-set-row="${exIdx}-${setIdx}"]`);
                 const checkBtn = rowEl?.querySelector('button[onclick*="toggleSetDone"]');
@@ -3968,14 +4256,24 @@
                     );
                 }
 
+                if (isNewPr) {
+                    lastPrSetKey = `${exIdx}-${setIdx}`;
+                    set.isPr = true;
+                }
+
                 if (userSettings.prToasts && isNewPr) {
-                    showToast(`★ NEW PR on ${ex.name}! (${effW} kg × ${reps})`);
-                    const rect = rowEl ? rowEl.getBoundingClientRect() : null;
-                    launchCelebrationParticles(
-                        rect ? rect.left + rect.width * 0.5 : null,
-                        rect ? rect.top + rect.height * 0.5 : null,
-                        32
-                    );
+                    const prTagLabel = isNewWeightPr && isNewE1rmPr
+                        ? 'DOUBLE PB • MAX LOAD & 1RM'
+                        : (isNewWeightPr ? 'ALL-TIME LOAD PB' : 'EST. 1RM PB');
+                    triggerGymBroPbCelebration({
+                        exerciseName: ex.name,
+                        weight: effW,
+                        reps,
+                        e1rm,
+                        prTagLabel,
+                        originX: anchorRect ? anchorRect.left + anchorRect.width * 0.5 : null,
+                        originY: anchorRect ? anchorRect.top + anchorRect.height * 0.5 : null
+                    });
                 }
 
                 if (Array.isArray(ex.sets) && ex.sets.length > 0 && ex.sets.every(s => s.done)) {
@@ -4404,10 +4702,11 @@
                             ? (isFailureSet ? 'bg-rose-500/10 border-rose-500/50 opacity-75' : 'bg-emerald-500/10 border-emerald-500/40 opacity-75')
                             : (isFailureSet ? 'bg-rose-500/10 border-rose-500/50' : 'bg-obsidian/70 border-slateborder'));
 
+                    const isMoltenPrRow = Boolean(s.isPr || lastPrSetKey === setKey);
                     const valueTextClass = s.done ? 'text-slate-400' : 'text-white';
 
                     return `
-                        <div data-set-row="${exIdx}-${setIdx}" class="set-row-box p-2 rounded-xl border transition ${rowStateClass} ${lastCheckedSetKey === setKey ? 'animate-set-flash' : ''} ${lastAddedSetKey === setKey ? 'animate-set-enter' : ''}">
+                        <div data-set-row="${exIdx}-${setIdx}" class="set-row-box p-2 rounded-xl border transition ${rowStateClass} ${isMoltenPrRow ? 'pb-molten-gold-row !opacity-100' : ''} ${lastCheckedSetKey === setKey ? 'animate-set-flash' : ''} ${lastAddedSetKey === setKey ? 'animate-set-enter' : ''}">
                             <div class="flex items-center gap-1.5">
                                 <button type="button" onclick="cycleSetType(${exIdx}, ${setIdx})" title="Tap to toggle Failure (F) tag"
                                     class="w-7 h-8 rounded-lg border font-mono font-extrabold text-xs flex items-center justify-center shrink-0 transition ${typeMeta.cls || (s.done ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-400' : 'bg-slatecard border-slateborder text-slate-300')}">
@@ -4441,7 +4740,10 @@
                             </div>
                             <div class="flex items-center justify-between pl-8 pr-8 pt-1 text-[10px] font-mono text-slate-400 gap-1.5">
                                 <span class="truncate">Load: <strong class="text-slate-200">${effWeight}kg</strong> • Vol: <strong class="text-emerald-400">${setVolume.toLocaleString()}kg</strong></span>
-                                ${isFailureSet ? `<span class="px-1.5 py-0.2 rounded bg-rose-500/20 border border-rose-500/40 text-rose-400 font-extrabold text-[9px] shrink-0">[F] FAILURE</span>` : ''}
+                                <div class="flex items-center gap-1 shrink-0">
+                                    ${isMoltenPrRow ? `<span class="px-1.5 py-0.2 rounded bg-amber-500/25 border border-amber-400/70 text-amber-300 font-extrabold text-[9px]">👑 ALL-TIME PB</span>` : ''}
+                                    ${isFailureSet ? `<span class="px-1.5 py-0.2 rounded bg-rose-500/20 border border-rose-500/40 text-rose-400 font-extrabold text-[9px]">[F] FAILURE</span>` : ''}
+                                </div>
                             </div>
                         </div>
                     `;
@@ -4613,6 +4915,7 @@
 
             lastCheckedSetKey = null;
             lastAddedSetKey = null;
+            lastPrSetKey = null;
             lastCompletedExerciseIdx = null;
             justToggledCollapseIdx = null;
             justToggledExpandIdx = null;
@@ -5428,7 +5731,7 @@
             });
 
             const finishedSession = {
-                id: String(activeWorkout.id || `sess_${Date.now()}`),
+                id: activeWorkout.id || `sess_${Date.now()}`,
                 splitId: activeWorkout.splitId || 'custom',
                 splitName: activeWorkout.splitName || 'Workout Session',
                 date: activeWorkout.date || getTodayIsoDate(),
@@ -5463,14 +5766,13 @@
         }
 
         function openHistorySessionReceipt(sessionId) {
-            const targetId = String(sessionId ?? '');
-            const sess = sessions.find(s => String(s.id) === targetId);
+            const sess = sessions.find(s => String(s.id) === String(sessionId));
             if (!sess) return;
             let totalSets = 0;
             let totalVolume = 0;
             const prsHit = [];
 
-            const priorSessions = sessions.filter(s => String(s.id) !== String(sess.id) && (s.date || '') <= (sess.date || ''));
+            const priorSessions = sessions.filter(s => s.id !== sess.id && (s.date || '') <= (sess.date || ''));
 
             (sess.exercises || []).forEach(ex => {
                 let priorBestW = 0;
@@ -6316,12 +6618,12 @@
 
         function renderSplitToSplitComparison() {
             const box = document.getElementById('split-comparison-results');
-            const idA = String(document.getElementById('split-compare-a-select')?.value || '');
-            const idB = String(document.getElementById('split-compare-b-select')?.value || '');
+            const idA = document.getElementById('split-compare-a-select')?.value;
+            const idB = document.getElementById('split-compare-b-select')?.value;
             if (!box) return;
 
-            const sessA = sessions.find(s => String(s.id) === idA);
-            const sessB = sessions.find(s => String(s.id) === idB);
+            const sessA = sessions.find(s => String(s.id) === String(idA));
+            const sessB = sessions.find(s => String(s.id) === String(idB));
 
             if (!sessA || !sessB) {
                 box.innerHTML = `<div class="p-4 rounded-xl bg-obsidian border border-slateborder text-xs text-slate-400 text-center">Log at least 2 sessions to unlock head-to-head split comparisons.</div>`;
@@ -7788,7 +8090,6 @@
         // =====================================================================
         function jumpToSessionInHistory(sessionId, isoDate) {
             if (!sessionId) return;
-            const sid = String(sessionId);
             historySelectedDate = null;
             historyMuscleFilter = 'ALL';
             const searchInput = document.getElementById('history-search-input');
@@ -7799,12 +8100,12 @@
                     historyCalendarCursor = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
                 }
             }
-            historyExpandedSessionIds.add(sid);
-            justToggledHistorySessionId = sid;
+            historyExpandedSessionIds.add(sessionId);
+            justToggledHistorySessionId = sessionId;
             triggerHaptic(12);
             switchTab('history');
             requestAnimationFrame(() => {
-                const cardEl = document.querySelector(`[data-history-session-id="${CSS.escape(sid)}"]`);
+                const cardEl = document.querySelector(`[data-history-session-id="${CSS.escape(sessionId)}"]`);
                 if (cardEl) {
                     cardEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
@@ -7856,13 +8157,12 @@
         }
 
         function toggleHistorySessionExercises(sessionId) {
-            const sid = String(sessionId ?? '');
-            if (historyExpandedSessionIds.has(sid)) {
-                historyExpandedSessionIds.delete(sid);
+            if (historyExpandedSessionIds.has(sessionId)) {
+                historyExpandedSessionIds.delete(sessionId);
             } else {
-                historyExpandedSessionIds.add(sid);
+                historyExpandedSessionIds.add(sessionId);
             }
-            justToggledHistorySessionId = sid;
+            justToggledHistorySessionId = sessionId;
             triggerHaptic(10);
             renderHistoryView();
         }
@@ -7987,7 +8287,6 @@
             }
 
             listEl.innerHTML = filtered.map(sess => {
-                const sid = String(sess.id ?? '');
                 let vol = 0;
                 let setsCount = 0;
                 (sess.exercises || []).forEach(ex => {
@@ -7998,8 +8297,8 @@
                 });
 
                 const exList = sess.exercises || [];
-                const isExpanded = historyExpandedSessionIds.has(sid);
-                const isAnimatingThisHistoryCard = justToggledHistorySessionId === sid;
+                const isExpanded = historyExpandedSessionIds.has(sess.id);
+                const isAnimatingThisHistoryCard = justToggledHistorySessionId === sess.id;
                 const historyDrawerInitialClass = isAnimatingThisHistoryCard
                     ? (isExpanded ? '' : 'is-open')
                     : (isExpanded ? 'is-open' : '');
@@ -8069,7 +8368,7 @@
                 const hasNotes = Boolean((sess.notes || '').trim());
 
                 return `
-                    <div data-history-session-id="${escapeHtml(sid)}" onclick="toggleHistorySessionExercises('${escapeJsString(sid)}')" class="p-3.5 rounded-2xl bg-slatepanel hover:bg-slatecard/80 border border-slateborder border-l-4 border-l-emerald-500 cursor-pointer space-y-2.5 shadow-sm transition">
+                    <div data-history-session-id="${escapeHtml(sess.id)}" onclick="toggleHistorySessionExercises('${escapeJsString(sess.id)}')" class="p-3.5 rounded-2xl bg-slatepanel hover:bg-slatecard/80 border border-slateborder border-l-4 border-l-emerald-500 cursor-pointer space-y-2.5 shadow-sm transition">
                         <div class="space-y-2">
                             <div class="min-w-0">
                                 <div class="flex items-center justify-between gap-2">
@@ -8079,13 +8378,13 @@
                                 <div class="text-[11px] font-mono text-slate-400 mt-0.5">${escapeHtml(formatDisplayDate(sess.date))} • ${setsCount} sets • ${Math.round(vol).toLocaleString()} kg</div>
                             </div>
                             <div class="grid grid-cols-4 gap-1.5" onclick="event.stopPropagation()">
-                                <button type="button" onclick="openEditHistorySessionModal('${escapeJsString(sid)}')" class="py-1.5 px-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-[11px] font-extrabold text-sky-400 text-center">Edit</button>
-                                <button type="button" onclick="openEditHistorySessionNotesModal('${escapeJsString(sid)}')" class="py-1.5 px-2 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-extrabold text-center ${hasNotes ? 'text-sky-400' : 'text-slate-300'}">${hasNotes ? 'Note' : '+ Note'}</button>
-                                <button type="button" onclick="openHistorySessionReceipt('${escapeJsString(sid)}')" class="py-1.5 px-2 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-extrabold text-emerald-400 text-center">Receipt</button>
-                                <button type="button" onclick="deleteHistorySession('${escapeJsString(sid)}')" class="py-1.5 px-2 rounded-lg bg-slatecard hover:bg-rose-500/20 border border-slateborder text-[11px] font-extrabold text-slate-400 hover:text-rose-300 text-center">Delete</button>
+                                <button type="button" onclick="openEditHistorySessionModal('${escapeJsString(sess.id)}')" class="py-1.5 px-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-[11px] font-extrabold text-sky-400 text-center">Edit</button>
+                                <button type="button" onclick="openEditHistorySessionNotesModal('${escapeJsString(sess.id)}')" class="py-1.5 px-2 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-extrabold text-center ${hasNotes ? 'text-sky-400' : 'text-slate-300'}">${hasNotes ? 'Note' : '+ Note'}</button>
+                                <button type="button" onclick="openHistorySessionReceipt('${escapeJsString(sess.id)}')" class="py-1.5 px-2 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-extrabold text-emerald-400 text-center">Receipt</button>
+                                <button type="button" onclick="deleteHistorySession('${escapeJsString(sess.id)}')" class="py-1.5 px-2 rounded-lg bg-slatecard hover:bg-rose-500/20 border border-slateborder text-[11px] font-extrabold text-slate-400 hover:text-rose-300 text-center">Delete</button>
                             </div>
                         </div>
-                        <div data-history-drawer-id="${escapeHtml(sid)}" class="smooth-accordion-drawer ${historyDrawerInitialClass}">
+                        <div data-history-drawer-id="${escapeHtml(sess.id)}" class="smooth-accordion-drawer ${historyDrawerInitialClass}">
                             <div class="smooth-accordion-inner space-y-2">
                                 ${exerciseBlocksHtml.join('')}
                             </div>
@@ -8111,8 +8410,7 @@
         }
 
         function openEditHistorySessionNotesModal(sessionId) {
-            const targetId = String(sessionId ?? '');
-            const sess = sessions.find(s => String(s.id) === targetId);
+            const sess = sessions.find(s => String(s.id) === String(sessionId));
             if (!sess) return;
             openModal(`
                 <div class="space-y-3">
@@ -8126,15 +8424,14 @@
                     <textarea id="history-session-notes-textarea" rows="4" placeholder="Add notes about how the session felt, form cues, energy, or adjustments..." class="w-full p-3 rounded-xl bg-obsidian border border-slateborder text-xs font-medium text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500">${escapeHtml(sess.notes || '')}</textarea>
                     <div class="flex items-center justify-end gap-2 pt-1">
                         <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded-xl bg-slatecard border border-slateborder text-xs font-bold text-slate-300">Cancel</button>
-                        <button type="button" onclick="saveHistorySessionNotes('${escapeJsString(targetId)}')" class="px-4 py-2 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">Save Note</button>
+                        <button type="button" onclick="saveHistorySessionNotes('${escapeJsString(sessionId)}')" class="px-4 py-2 rounded-xl bg-emerald-500 text-obsidian text-xs font-extrabold">Save Note</button>
                     </div>
                 </div>
             `);
         }
 
         function saveHistorySessionNotes(sessionId) {
-            const targetId = String(sessionId ?? '');
-            const sess = sessions.find(s => String(s.id) === targetId);
+            const sess = sessions.find(s => String(s.id) === String(sessionId));
             if (!sess) return;
             const val = document.getElementById('history-session-notes-textarea')?.value || '';
             sess.notes = val.trim();
@@ -8149,8 +8446,7 @@
         let historySessionDraft = null;
 
         function openEditHistorySessionModal(sessionId) {
-            const targetId = String(sessionId ?? '');
-            const sess = sessions.find(s => String(s.id) === targetId);
+            const sess = sessions.find(s => String(s.id) === String(sessionId));
             if (!sess) return;
             historySessionDraft = JSON.parse(JSON.stringify(sess));
             if (!Array.isArray(historySessionDraft.exercises)) {
@@ -8499,7 +8795,7 @@
             }
 
             saveSessionsToStorage();
-            historyExpandedSessionIds.add(String(historySessionDraft.id));
+            historyExpandedSessionIds.add(historySessionDraft.id);
             historySessionDraft = null;
             closeModal();
             renderHistoryView();
@@ -8530,7 +8826,7 @@
             saveSessionsToStorage();
             closeModal();
             renderHistoryView();
-            triggerHaptic([15, 25]);
+            triggerHaptic(18);
             showToast('Workout deleted from history');
         }
 
@@ -9327,6 +9623,7 @@
             setVal('setting-1rm-formula', userSettings.oneRmFormula || 'epley');
             setChecked('setting-show-rpe', userSettings.showRpe);
             setChecked('setting-pr-toasts', userSettings.prToasts);
+            setChecked('setting-pb-sound', userSettings.pbSoundEnabled !== false);
             setChecked('setting-wake-lock', userSettings.wakeLock);
             setChecked('setting-compact-mode', userSettings.compactMode);
 
@@ -9593,9 +9890,9 @@
                 if (Array.isArray(parsed.sessions)) {
                     sessions = parsed.sessions.map((s, idx) => ({
                         ...s,
-                        id: s && s.id !== undefined && s.id !== null && String(s.id).trim() !== ''
+                        id: (s && s.id !== undefined && s.id !== null && String(s.id).trim() !== '')
                             ? String(s.id)
-                            : `sess_imported_${Date.now()}_${idx}`
+                            : `sess_imp_${Date.now()}_${idx}`
                     }));
                     saveSessionsToStorage();
                 }
@@ -9780,7 +10077,163 @@
             setTimeout(() => pop.remove(), 1020);
         }
 
-        function launchCelebrationParticles(originX = null, originY = null, count = 48) {
+        // =====================================================================
+        // GYM-BRO PB MADNESS CELEBRATION (STAMP, SHAKE, PLATES, CHALK & AUDIO)
+        // =====================================================================
+        const PB_HYPE_TITLES = [
+            'NEW PB!',
+            'LIGHTWEIGHT BABY!',
+            'IRON BEAST!',
+            'RECORD SMASHED!',
+            'PURE MASS!'
+        ];
+        let pbSlamHideTimer = null;
+
+        function playGymBroPbSoundEffect() {
+            if (userSettings.pbSoundEnabled === false) return;
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            try {
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+
+                // 1. Metallic Barbell Plate Clank (dual high-Q resonant pings)
+                [1420, 2190, 3180].forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = i === 0 ? 'triangle' : 'sine';
+                    osc.frequency.setValueAtTime(freq, now);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + 0.24);
+                    gain.gain.setValueAtTime(0.18 / (i + 1), now);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.26);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.27);
+                });
+
+                // 2. Heavy 808 Sub-Bass Impact Drop
+                const subOsc = ctx.createOscillator();
+                const subGain = ctx.createGain();
+                subOsc.type = 'sine';
+                subOsc.frequency.setValueAtTime(115, now + 0.03);
+                subOsc.frequency.exponentialRampToValueAtTime(36, now + 0.48);
+                subGain.gain.setValueAtTime(0.32, now + 0.03);
+                subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+                subOsc.connect(subGain);
+                subGain.connect(ctx.destination);
+                subOsc.start(now + 0.03);
+                subOsc.stop(now + 0.54);
+
+                // 3. Stadium Brass / Power Chord Fanfare
+                const chordNotes = [261.63, 329.63, 392.00, 523.25];
+                chordNotes.forEach((freq) => {
+                    const osc = ctx.createOscillator();
+                    const filter = ctx.createBiquadFilter();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, now + 0.12);
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(1950, now + 0.12);
+                    gain.gain.setValueAtTime(0.001, now + 0.12);
+                    gain.gain.linearRampToValueAtTime(0.075, now + 0.17);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.72);
+                    osc.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + 0.12);
+                    osc.stop(now + 0.74);
+                });
+
+                setTimeout(() => { try { ctx.close(); } catch (e) {} }, 950);
+            } catch (e) {}
+        }
+
+        function spawnPbShockwaveRings(cx, cy) {
+            [0, 140, 280].forEach((delay, idx) => {
+                setTimeout(() => {
+                    const ring = document.createElement('div');
+                    ring.className = 'pb-shockwave-ring';
+                    ring.style.left = `${cx}px`;
+                    ring.style.top = `${cy}px`;
+                    ring.style.borderColor = idx === 1 ? '#ef4444' : '#fbbf24';
+                    document.body.appendChild(ring);
+                    setTimeout(() => ring.remove(), 960);
+                }, delay);
+            });
+        }
+
+        function triggerGymBroPbCelebration({ exerciseName, weight, reps, e1rm, prTagLabel, originX = null, originY = null }) {
+            const cx = originX !== null ? originX : window.innerWidth * 0.5;
+            const cy = originY !== null ? originY : window.innerHeight * 0.42;
+
+            // 1. Multi-stage heavy haptic rumble
+            triggerHaptic([45, 30, 65, 30, 115]);
+
+            // 2. Synthesized Barbell Clank + Sub-Bass + Stadium Chord
+            playGymBroPbSoundEffect();
+
+            // 3. Screen Shake & Gold/Crimson Edge Flash
+            document.body.classList.remove('pb-screen-shake');
+            void document.body.offsetWidth;
+            document.body.classList.add('pb-screen-shake');
+            setTimeout(() => document.body.classList.remove('pb-screen-shake'), 600);
+
+            const edgeFlash = document.getElementById('pb-edge-flash-overlay');
+            if (edgeFlash) {
+                edgeFlash.classList.remove('is-flashing');
+                void edgeFlash.offsetWidth;
+                edgeFlash.classList.add('is-flashing');
+            }
+
+            // 4. Triple Shockwave Rings
+            spawnPbShockwaveRings(cx, cy);
+
+            // 5. Full-Screen Slamming PB Trophy Stamp
+            const slamWrap = document.getElementById('pb-slam-banner-wrap');
+            if (slamWrap) {
+                if (pbSlamHideTimer) clearTimeout(pbSlamHideTimer);
+                const headline = PB_HYPE_TITLES[Math.floor(Math.random() * PB_HYPE_TITLES.length)];
+                slamWrap.innerHTML = `
+                    <div class="pb-slam-card rounded-3xl px-6 py-4 max-w-sm w-full text-center space-y-1.5">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/60 font-mono text-[10px] font-extrabold tracking-widest text-amber-300 uppercase">
+                            <span>👑</span>
+                            <span>${escapeHtml(prTagLabel || 'ALL-TIME PERSONAL BEST')}</span>
+                            <span>👑</span>
+                        </div>
+                        <div class="slambo-wordmark pb-slam-headline text-4xl sm:text-5xl tracking-wide leading-none py-0.5">
+                            ${escapeHtml(headline)}
+                        </div>
+                        <div class="text-sm sm:text-base font-extrabold text-white truncate">
+                            ${escapeHtml(exerciseName)}
+                        </div>
+                        <div class="font-mono text-xs sm:text-sm font-black text-amber-300">
+                            ${weight} kg × ${reps} reps ${e1rm ? `<span class="text-slate-300 font-bold">• e1RM ${e1rm} kg</span>` : ''}
+                        </div>
+                    </div>
+                `;
+                slamWrap.classList.remove('hidden');
+                pbSlamHideTimer = setTimeout(() => {
+                    slamWrap.classList.add('hidden');
+                    slamWrap.innerHTML = '';
+                }, 2400);
+            }
+
+            // 6. Flying Calibrated Bumper Plates, Chalk Clouds & Lightning Bolts
+            launchCelebrationParticles(cx, cy, 78, true);
+        }
+
+        function previewGymBroPbCelebration() {
+            triggerGymBroPbCelebration({
+                exerciseName: 'Flat Barbell Bench Press',
+                weight: 140,
+                reps: 5,
+                e1rm: 163.3,
+                prTagLabel: 'DOUBLE PB • MAX LOAD & 1RM'
+            });
+        }
+
+        function launchCelebrationParticles(originX = null, originY = null, count = 48, gymBroMode = false) {
             const canvas = document.getElementById('celebration-particle-canvas');
             if (!canvas) return;
             const ctx = canvas.getContext('2d');
@@ -9793,41 +10246,150 @@
             const startX = originX !== null ? originX : canvas.width * 0.5;
             const startY = originY !== null ? originY : canvas.height * 0.35;
             const palette = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#8b5cf6', '#38bdf8'];
+            const plateSpecs = [
+                { kg: '25', color: '#ef4444', rim: '#fca5a5', r: 16 },
+                { kg: '20', color: '#3b82f6', rim: '#93c5fd', r: 15 },
+                { kg: '15', color: '#eab308', rim: '#fef08a', r: 14 },
+                { kg: '10', color: '#22c55e', rim: '#86efac', r: 13 }
+            ];
 
-            const particles = Array.from({ length: count }, () => {
+            const particles = Array.from({ length: count }, (_, idx) => {
                 const angle = Math.random() * Math.PI * 2;
-                const speed = 2.5 + Math.random() * 6.5;
+                const speed = gymBroMode ? (3.5 + Math.random() * 9.5) : (2.5 + Math.random() * 6.5);
+                let kind = 'dot';
+                if (gymBroMode) {
+                    if (idx < 14) kind = 'plate';
+                    else if (idx < 34) kind = 'chalk';
+                    else kind = 'spark';
+                }
+                const spec = plateSpecs[idx % plateSpecs.length];
                 return {
-                    x: startX,
-                    y: startY,
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed - 2.5,
-                    size: 4 + Math.random() * 5,
+                    kind,
+                    spec,
+                    x: startX + (kind === 'chalk' ? (Math.random() - 0.5) * 40 : 0),
+                    y: startY + (kind === 'chalk' ? (Math.random() - 0.5) * 24 : 0),
+                    vx: Math.cos(angle) * speed * (kind === 'chalk' ? 0.65 : 1),
+                    vy: Math.sin(angle) * speed * (kind === 'chalk' ? 0.55 : 1) - (kind === 'plate' ? 4.2 : 2.5),
+                    rot: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 0.24,
+                    size: kind === 'chalk' ? (14 + Math.random() * 18) : (4 + Math.random() * 5),
                     color: palette[Math.floor(Math.random() * palette.length)],
-                    alpha: 1,
-                    decay: 0.016 + Math.random() * 0.014
+                    alpha: kind === 'chalk' ? 0.72 : 1,
+                    decay: kind === 'chalk' ? (0.012 + Math.random() * 0.01) : (0.013 + Math.random() * 0.012)
                 };
             });
+
+            // Jagged electric lightning bolts for Gym-Bro PB Madness
+            const lightningBolts = gymBroMode ? Array.from({ length: 7 }, (_, bIdx) => {
+                const ang = (bIdx / 7) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+                const len = 110 + Math.random() * 130;
+                const segs = 6;
+                const pts = [{ x: startX, y: startY }];
+                for (let s = 1; s <= segs; s++) {
+                    const frac = s / segs;
+                    const jitter = s === segs ? 0 : (Math.random() - 0.5) * 34;
+                    const perpX = -Math.sin(ang) * jitter;
+                    const perpY = Math.cos(ang) * jitter;
+                    pts.push({
+                        x: startX + Math.cos(ang) * len * frac + perpX,
+                        y: startY + Math.sin(ang) * len * frac + perpY
+                    });
+                }
+                return { pts, alpha: 1 };
+            }) : [];
 
             let rafId = null;
             const step = () => {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 let alive = 0;
+
+                // Draw crackling electric lightning bolts
+                lightningBolts.forEach(bolt => {
+                    if (bolt.alpha <= 0) return;
+                    alive++;
+                    bolt.alpha -= 0.045;
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, bolt.alpha);
+                    ctx.strokeStyle = '#fef08a';
+                    ctx.shadowColor = '#f59e0b';
+                    ctx.shadowBlur = 16;
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    bolt.pts.forEach((pt, i) => {
+                        if (i === 0) ctx.moveTo(pt.x, pt.y);
+                        else ctx.lineTo(pt.x, pt.y);
+                    });
+                    ctx.stroke();
+                    ctx.restore();
+                });
+
                 particles.forEach(p => {
                     if (p.alpha <= 0) return;
                     alive++;
                     p.x += p.vx;
                     p.y += p.vy;
+                    p.rot += p.vRot;
+
+                    if (p.kind === 'chalk') {
+                        p.vx *= 0.94;
+                        p.vy *= 0.94;
+                        p.size += 0.65;
+                        p.alpha -= p.decay;
+                        ctx.save();
+                        ctx.globalAlpha = Math.max(0, p.alpha);
+                        const grad = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.size);
+                        grad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+                        grad.addColorStop(0.55, 'rgba(226, 232, 240, 0.38)');
+                        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                        ctx.fillStyle = grad;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                        return;
+                    }
+
+                    if (p.kind === 'plate') {
+                        p.vy += 0.24;
+                        p.alpha -= p.decay * 0.85;
+                        ctx.save();
+                        ctx.globalAlpha = Math.max(0, p.alpha);
+                        ctx.translate(p.x, p.y);
+                        ctx.rotate(p.rot);
+                        const r = p.spec.r;
+                        // Outer calibrated bumper plate
+                        ctx.fillStyle = p.spec.color;
+                        ctx.beginPath();
+                        ctx.arc(0, 0, r, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.lineWidth = 2;
+                        ctx.strokeStyle = p.spec.rim;
+                        ctx.stroke();
+                        // Inner hub & center sleeve hole
+                        ctx.fillStyle = '#18181f';
+                        ctx.beginPath();
+                        ctx.arc(0, 0, r * 0.36, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = '900 8px "JetBrains Mono", monospace';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(p.spec.kg, 0, -r * 0.64);
+                        ctx.restore();
+                        return;
+                    }
+
                     p.vy += 0.18;
                     p.alpha -= p.decay;
                     ctx.save();
                     ctx.globalAlpha = Math.max(0, p.alpha);
-                    ctx.fillStyle = p.color;
+                    ctx.fillStyle = p.kind === 'spark' ? '#fbbf24' : p.color;
                     ctx.beginPath();
                     ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.restore();
                 });
+
                 if (alive > 0) {
                     rafId = requestAnimationFrame(step);
                 } else {
