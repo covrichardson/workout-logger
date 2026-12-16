@@ -1515,7 +1515,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.22</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.23</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -8068,9 +8068,9 @@
                                     <span class="px-1.5 py-0.5 rounded bg-slatecard border border-slateborder font-mono text-[10px] font-bold text-slate-300 shrink-0 inline-flex items-center gap-1">${exList.length} lift${exList.length === 1 ? '' : 's'} <span class="inline-block transition-transform duration-300 ${isExpanded ? 'rotate-180' : ''}">▼</span></span>
                                 </div>
                                 <div class="text-[11px] font-mono text-slate-400 mt-0.5">${escapeHtml(formatDisplayDate(sess.date))} • ${setsCount} sets • ${Math.round(vol).toLocaleString()} kg</div>
-                            </div>
-                            <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
-                                <button type="button" onclick="openEditHistorySessionNotesModal('${escapeJsString(sess.id)}')" class="px-2.5 py-1 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-extrabold ${hasNotes ? 'text-sky-400' : 'text-slate-300'}">${hasNotes ? 'Edit Note' : '+ Note'}</button>
+                            <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end" onclick="event.stopPropagation()">
+                                <button type="button" onclick="openEditHistorySessionModal('${escapeJsString(sess.id)}')" class="px-2.5 py-1 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-[11px] font-extrabold text-sky-400">Edit</button>
+                                <button type="button" onclick="openEditHistorySessionNotesModal('${escapeJsString(sess.id)}')" class="px-2.5 py-1 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-extrabold ${hasNotes ? 'text-sky-400' : 'text-slate-300'}">${hasNotes ? 'Note' : '+ Note'}</button>
                                 <button type="button" onclick="openHistorySessionReceipt('${escapeJsString(sess.id)}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-[11px] font-extrabold text-emerald-400">Receipt</button>
                                 <button type="button" onclick="deleteHistorySession('${escapeJsString(sess.id)}')" class="px-2.5 py-1 rounded-lg bg-slatecard hover:bg-rose-500/20 border border-slateborder text-[11px] font-extrabold text-slate-400 hover:text-rose-300">Delete</button>
                             </div>
@@ -8131,19 +8131,367 @@
             renderHistoryView();
         }
 
-        function deleteHistorySession(sessionId) {
+        // =====================================================================
+        // FULL PAST SESSION EDITOR MODAL
+        // =====================================================================
+        let historySessionDraft = null;
+
+        function openEditHistorySessionModal(sessionId) {
             const sess = sessions.find(s => s.id === sessionId);
             if (!sess) return;
+            historySessionDraft = JSON.parse(JSON.stringify(sess));
+            if (!Array.isArray(historySessionDraft.exercises)) {
+                historySessionDraft.exercises = [];
+            }
+            historySessionDraft.exercises.forEach(ex => {
+                if (!Array.isArray(ex.sets)) ex.sets = [];
+                ex.sets.forEach(s => {
+                    if (!s.type) s.type = 'normal';
+                });
+            });
+            renderEditHistorySessionModal();
+        }
+
+        function syncHistoryDraftTopFields() {
+            if (!historySessionDraft) return;
+            const splitInput = document.getElementById('edit-hist-split-name');
+            const dateInput = document.getElementById('edit-hist-date');
+            const durInput = document.getElementById('edit-hist-duration');
+            const notesInput = document.getElementById('edit-hist-notes');
+            if (splitInput) historySessionDraft.splitName = splitInput.value;
+            if (dateInput && dateInput.value) historySessionDraft.date = dateInput.value;
+            if (durInput) {
+                const d = parseInt(durInput.value, 10);
+                historySessionDraft.durationMin = !isNaN(d) && d > 0 ? d : 45;
+            }
+            if (notesInput) historySessionDraft.notes = notesInput.value;
+        }
+
+        function updateHistoryDraftSetField(exIdx, setIdx, field, rawVal) {
+            if (!historySessionDraft?.exercises?.[exIdx]?.sets?.[setIdx]) return;
+            const set = historySessionDraft.exercises[exIdx].sets[setIdx];
+            if (rawVal === '' || rawVal === null || rawVal === undefined) {
+                set[field] = '';
+            } else {
+                const num = parseFloat(rawVal);
+                if (!isNaN(num)) {
+                    set[field] = field === 'reps' ? Math.max(0, Math.round(num)) : Math.max(0, num);
+                }
+            }
+            const loadEl = document.getElementById(`edit-hist-load-${exIdx}-${setIdx}`);
+            if (loadEl) {
+                const exName = historySessionDraft.exercises[exIdx].name;
+                const effW = getEffectiveSetLoad(exName, set.weight);
+                const r = Number(set.reps) || 0;
+                loadEl.textContent = `Load: ${effW}kg • Vol: ${Math.round(effW * r).toLocaleString()}kg`;
+            }
+        }
+
+        function toggleHistoryDraftSetFailure(exIdx, setIdx) {
+            if (!historySessionDraft?.exercises?.[exIdx]?.sets?.[setIdx]) return;
+            syncHistoryDraftTopFields();
+            const set = historySessionDraft.exercises[exIdx].sets[setIdx];
+            set.type = set.type === 'failure' ? 'normal' : 'failure';
+            triggerHaptic(12);
+            renderEditHistorySessionModal();
+        }
+
+        function addSetToHistoryDraftExercise(exIdx) {
+            if (!historySessionDraft?.exercises?.[exIdx]) return;
+            syncHistoryDraftTopFields();
+            const sets = historySessionDraft.exercises[exIdx].sets;
+            const last = sets[sets.length - 1] || { weight: '', reps: '', rpe: '', type: 'normal' };
+            sets.push({
+                weight: last.weight !== undefined ? last.weight : '',
+                reps: last.reps !== undefined ? last.reps : '',
+                rpe: last.rpe !== undefined ? last.rpe : '',
+                type: 'normal'
+            });
+            triggerHaptic(10);
+            renderEditHistorySessionModal();
+        }
+
+        function removeSetFromHistoryDraftExercise(exIdx, setIdx) {
+            if (!historySessionDraft?.exercises?.[exIdx]) return;
+            syncHistoryDraftTopFields();
+            const sets = historySessionDraft.exercises[exIdx].sets;
+            if (sets.length <= 1) {
+                showToast('At least 1 set required (or remove lift)');
+                return;
+            }
+            sets.splice(setIdx, 1);
+            triggerHaptic(10);
+            renderEditHistorySessionModal();
+        }
+
+        function moveHistoryDraftExercise(exIdx, dir) {
+            if (!historySessionDraft?.exercises) return;
+            syncHistoryDraftTopFields();
+            const targetIdx = exIdx + dir;
+            if (targetIdx < 0 || targetIdx >= historySessionDraft.exercises.length) return;
+            const [moved] = historySessionDraft.exercises.splice(exIdx, 1);
+            historySessionDraft.exercises.splice(targetIdx, 0, moved);
+            triggerHaptic(10);
+            renderEditHistorySessionModal();
+        }
+
+        function removeExerciseFromHistoryDraft(exIdx) {
+            if (!historySessionDraft?.exercises?.[exIdx]) return;
+            syncHistoryDraftTopFields();
+            const removed = historySessionDraft.exercises[exIdx];
+            historySessionDraft.exercises.splice(exIdx, 1);
+            if (removed.supersetGroup) {
+                const left = historySessionDraft.exercises.filter(e => e.supersetGroup === removed.supersetGroup);
+                if (left.length < 2) left.forEach(e => { e.supersetGroup = null; });
+            }
+            triggerHaptic(12);
+            renderEditHistorySessionModal();
+        }
+
+        function toggleHistoryDraftSupersetNext(exIdx) {
+            if (!historySessionDraft?.exercises?.[exIdx] || !historySessionDraft?.exercises?.[exIdx + 1]) return;
+            syncHistoryDraftTopFields();
+            const curr = historySessionDraft.exercises[exIdx];
+            const next = historySessionDraft.exercises[exIdx + 1];
+            if (curr.supersetGroup && curr.supersetGroup === next.supersetGroup) {
+                next.supersetGroup = null;
+                const left = historySessionDraft.exercises.filter(e => e.supersetGroup === curr.supersetGroup);
+                if (left.length < 2) curr.supersetGroup = null;
+            } else {
+                const gid = curr.supersetGroup || next.supersetGroup || `ss_${Date.now()}`;
+                curr.supersetGroup = gid;
+                next.supersetGroup = gid;
+            }
+            triggerHaptic(12);
+            renderEditHistorySessionModal();
+        }
+
+        function addExerciseToHistoryDraft() {
+            if (!historySessionDraft) return;
+            syncHistoryDraftTopFields();
+            const sel = document.getElementById('edit-hist-add-ex-select');
+            const exName = sel?.value;
+            if (!exName) return;
+            const seeded = buildExerciseEntryFromHistory(exName, 3);
+            historySessionDraft.exercises.push({
+                name: seeded.name,
+                supersetGroup: null,
+                sets: seeded.sets.map(s => ({
+                    weight: s.weight,
+                    reps: s.reps,
+                    rpe: s.rpe || '',
+                    type: 'normal'
+                }))
+            });
+            triggerHaptic(12);
+            renderEditHistorySessionModal();
+        }
+
+        function renderEditHistorySessionModal() {
+            if (!historySessionDraft) return;
+            const draft = historySessionDraft;
+            const exList = draft.exercises || [];
+
+            const exercisesHtml = exList.length > 0
+                ? exList.map((ex, exIdx) => {
+                    const modeHint = getExerciseInputModeLabel(ex.name);
+                    const isLinkedNext = Boolean(ex.supersetGroup && exList[exIdx + 1]?.supersetGroup === ex.supersetGroup);
+                    const setsHtml = (ex.sets || []).map((s, setIdx) => {
+                        const isFailure = s.type === 'failure';
+                        const effW = getEffectiveSetLoad(ex.name, s.weight);
+                        const r = Number(s.reps) || 0;
+                        return `
+                            <div class="p-2 rounded-xl bg-slatepanel border ${isFailure ? 'border-rose-500/50' : 'border-slateborder'} space-y-1">
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onclick="toggleHistoryDraftSetFailure(${exIdx}, ${setIdx})" title="Toggle Failure [F]"
+                                        class="w-7 h-8 rounded-lg border font-mono font-extrabold text-xs flex items-center justify-center shrink-0 ${isFailure ? 'bg-rose-500/20 border-rose-500/60 text-rose-400' : 'bg-slatecard border-slateborder text-slate-300'}">
+                                        ${isFailure ? 'F' : setIdx + 1}
+                                    </button>
+                                    <div class="flex-1 flex items-center bg-obsidian border border-slateborder rounded-lg px-2 h-8">
+                                        <input type="number" step="0.25" value="${s.weight !== '' && s.weight !== undefined ? escapeHtml(String(s.weight)) : ''}"
+                                            oninput="updateHistoryDraftSetField(${exIdx}, ${setIdx}, 'weight', this.value)"
+                                            placeholder="0"
+                                            class="w-full bg-transparent font-mono font-extrabold text-xs text-white focus:outline-none">
+                                        <span class="text-[10px] font-mono text-slate-400 ml-1">kg</span>
+                                    </div>
+                                    <div class="flex-1 flex items-center bg-obsidian border border-slateborder rounded-lg px-2 h-8">
+                                        <input type="number" step="1" value="${s.reps !== '' && s.reps !== undefined ? escapeHtml(String(s.reps)) : ''}"
+                                            oninput="updateHistoryDraftSetField(${exIdx}, ${setIdx}, 'reps', this.value)"
+                                            placeholder="0"
+                                            class="w-full bg-transparent font-mono font-extrabold text-xs text-white focus:outline-none">
+                                        <span class="text-[10px] font-mono text-slate-400 ml-1">reps</span>
+                                    </div>
+                                    ${userSettings.showRpe ? `
+                                        <div class="w-14 flex items-center bg-obsidian border border-slateborder rounded-lg px-1.5 h-8">
+                                            <input type="number" step="0.5" value="${s.rpe !== '' && s.rpe !== undefined ? escapeHtml(String(s.rpe)) : ''}"
+                                                oninput="updateHistoryDraftSetField(${exIdx}, ${setIdx}, 'rpe', this.value)"
+                                                placeholder="RPE"
+                                                class="w-full bg-transparent font-mono font-extrabold text-xs text-white focus:outline-none">
+                                        </div>
+                                    ` : ''}
+                                    <button type="button" onclick="removeSetFromHistoryDraftExercise(${exIdx}, ${setIdx})" class="w-7 h-8 rounded-lg text-slate-500 hover:text-rose-400 text-xs font-bold flex items-center justify-center shrink-0" title="Remove set">✕</button>
+                                </div>
+                                <div id="edit-hist-load-${exIdx}-${setIdx}" class="pl-8 text-[10px] font-mono text-slate-400">
+                                    Load: ${effW}kg • Vol: ${Math.round(effW * r).toLocaleString()}kg
+                                </div>
+                            </div>
+                        `;
+                    }).join('');
+
+                    return `
+                        <div class="p-3 rounded-2xl bg-obsidian/80 border ${ex.supersetGroup ? 'border-emerald-500/50' : 'border-slateborder'} space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5 flex-wrap">
+                                        <span class="text-xs font-extrabold text-white truncate">${escapeHtml(ex.name)}</span>
+                                        ${ex.supersetGroup ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-mono text-[9px] font-extrabold">⇄ SUPERSET</span>` : ''}
+                                    </div>
+                                    ${modeHint ? `<div class="text-[10px] font-mono text-emerald-400 mt-0.5">${escapeHtml(modeHint)}</div>` : ''}
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" onclick="moveHistoryDraftExercise(${exIdx}, -1)" ${exIdx === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-slatecard border border-slateborder text-[10px] font-bold text-slate-300 disabled:opacity-30" title="Move Up">▲</button>
+                                    <button type="button" onclick="moveHistoryDraftExercise(${exIdx}, 1)" ${exIdx === exList.length - 1 ? 'disabled' : ''} class="w-7 h-7 rounded-lg bg-slatecard border border-slateborder text-[10px] font-bold text-slate-300 disabled:opacity-30" title="Move Down">▼</button>
+                                    <button type="button" onclick="removeExerciseFromHistoryDraft(${exIdx})" class="w-7 h-7 rounded-lg bg-slatecard hover:bg-rose-500/20 border border-slateborder text-[10px] font-bold text-slate-400 hover:text-rose-300" title="Remove Exercise">✕</button>
+                                </div>
+                            </div>
+                            <div class="space-y-1.5">${setsHtml}</div>
+                            <div class="flex items-center justify-between gap-2 pt-0.5">
+                                <button type="button" onclick="addSetToHistoryDraftExercise(${exIdx})" class="px-2.5 py-1 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-[11px] font-extrabold text-emerald-400">+ Add Set</button>
+                                ${exList[exIdx + 1] ? `
+                                    <button type="button" onclick="toggleHistoryDraftSupersetNext(${exIdx})" class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold ${isLinkedNext ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300' : 'bg-slatecard border-slateborder text-slate-300'}">
+                                        ${isLinkedNext ? '⇄ Unlink' : '⇄ Link Superset'}
+                                    </button>
+                                ` : ''}
+                            </div>
+                        </div>
+                    `;
+                }).join('')
+                : `<div class="p-4 rounded-xl bg-obsidian border border-slateborder text-xs text-slate-400 text-center">No exercises in this session yet. Add a movement below.</div>`;
+
+            const libraryOptions = exerciseLibrary
+                .map(e => `<option value="${escapeHtml(e.name)}">${escapeHtml(e.name)} (${escapeHtml(e.muscle || 'General')})</option>`)
+                .join('');
+
             openModal(`
-                <div class="space-y-3">
-                    <h3 class="text-base font-extrabold text-white">Delete Workout Log?</h3>
-                    <p class="text-xs text-slate-400">Are you sure you want to permanently delete <span class="text-white font-bold">${escapeHtml(sess.splitName || 'this workout')}</span> from <span class="font-mono text-slate-300">${escapeHtml(formatDisplayDate(sess.date))}</span>?</p>
-                    <div class="flex items-center justify-end gap-2 pt-2">
-                        <button type="button" onclick="closeModal()" class="px-3.5 py-2 rounded-xl bg-slatecard border border-slateborder text-xs font-bold text-slate-300">Cancel</button>
-                        <button type="button" onclick="confirmDeleteHistorySession('${escapeJsString(sessionId)}')" class="px-3.5 py-2 rounded-xl bg-rose-500 text-white text-xs font-extrabold">Delete Workout</button>
+                <div class="space-y-3.5">
+                    <div class="flex items-center justify-between gap-2 border-b border-slateborder pb-2.5">
+                        <div>
+                            <h3 class="text-base font-extrabold text-white">Edit Past Session</h3>
+                            <p class="text-[11px] text-slate-400">Modify date, split title, lifts, sets, weights &amp; reps</p>
+                        </div>
+                        <button type="button" onclick="closeEditHistorySessionModal()" class="text-xs font-bold text-slate-400 hover:text-white px-2 py-1">✕</button>
+                    </div>
+
+                    <!-- Session Metadata -->
+                    <div class="space-y-2">
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">Split / Session Name</label>
+                            <input type="text" id="edit-hist-split-name" value="${escapeHtml(draft.splitName || '')}" placeholder="e.g. Legs & Shoulders"
+                                class="w-full h-9 px-3 rounded-xl bg-obsidian border border-slateborder text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">Session Date</label>
+                                <input type="date" id="edit-hist-date" value="${escapeHtml(draft.date || getTodayIsoDate())}"
+                                    class="w-full h-9 px-2.5 rounded-xl bg-obsidian border border-slateborder font-mono text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">Duration (mins)</label>
+                                <input type="number" min="1" max="360" id="edit-hist-duration" value="${draft.durationMin || 45}"
+                                    class="w-full h-9 px-3 rounded-xl bg-obsidian border border-slateborder font-mono text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase text-slate-400 mb-1">Session Notes</label>
+                            <textarea id="edit-hist-notes" rows="2" placeholder="Optional session notes..."
+                                class="w-full p-2.5 rounded-xl bg-obsidian border border-slateborder text-xs font-medium text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-emerald-500">${escapeHtml(draft.notes || '')}</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Exercises & Sets -->
+                    <div class="space-y-2.5">
+                        <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">Logged Exercises (${exList.length})</div>
+                        ${exercisesHtml}
+                    </div>
+
+                    <!-- Add Movement to Past Session -->
+                    <div class="p-2.5 rounded-xl bg-obsidian/70 border border-slateborder space-y-1.5">
+                        <label class="block text-[10px] font-extrabold uppercase text-slate-400">Add Exercise to Session</label>
+                        <div class="flex items-center gap-1.5">
+                            <select id="edit-hist-add-ex-select" class="flex-1 h-9 px-2.5 rounded-lg bg-slatepanel border border-slateborder text-xs font-bold text-white min-w-0">
+                                ${libraryOptions}
+                            </select>
+                            <button type="button" onclick="addExerciseToHistoryDraft()" class="h-9 px-3 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/50 text-xs font-extrabold text-emerald-400 shrink-0">+ Add</button>
+                        </div>
+                    </div>
+
+                    <!-- Save / Cancel Footer -->
+                    <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slateborder">
+                        <button type="button" onclick="closeEditHistorySessionModal()" class="py-2.5 px-3 rounded-xl bg-slatecard border border-slateborder text-xs font-bold text-slate-300">Cancel</button>
+                        <button type="button" onclick="saveEditedHistorySession()" class="py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian text-xs font-extrabold shadow">Save Changes</button>
                     </div>
                 </div>
             `);
+        }
+
+        function closeEditHistorySessionModal() {
+            historySessionDraft = null;
+            closeModal();
+        }
+
+        function saveEditedHistorySession() {
+            if (!historySessionDraft) return;
+            syncHistoryDraftTopFields();
+
+            const validGroupIds = new Set();
+            const groupCounts = {};
+            (historySessionDraft.exercises || []).forEach(ex => {
+                if (ex.supersetGroup) {
+                    groupCounts[ex.supersetGroup] = (groupCounts[ex.supersetGroup] || 0) + 1;
+                }
+            });
+            Object.entries(groupCounts).forEach(([gid, cnt]) => {
+                if (cnt >= 2) validGroupIds.add(gid);
+            });
+
+            const cleanedExercises = (historySessionDraft.exercises || [])
+                .map(ex => {
+                    const cleanedSets = (ex.sets || []).filter(s => s.weight !== '' || Number(s.reps) > 0);
+                    const entry = {
+                        name: ex.name,
+                        sets: cleanedSets
+                    };
+                    if (ex.supersetGroup && validGroupIds.has(ex.supersetGroup)) {
+                        entry.supersetGroup = ex.supersetGroup;
+                    }
+                    return entry;
+                })
+                .filter(ex => ex.sets.length > 0);
+
+            if (cleanedExercises.length === 0) {
+                showToast('Add at least 1 set with weight or reps');
+                return;
+            }
+
+            const idx = sessions.findIndex(s => s.id === historySessionDraft.id);
+            if (idx !== -1) {
+                sessions[idx] = {
+                    ...sessions[idx],
+                    splitName: (historySessionDraft.splitName || '').trim() || sessions[idx].splitName || 'Workout Session',
+                    date: historySessionDraft.date || sessions[idx].date,
+                    durationMin: historySessionDraft.durationMin || sessions[idx].durationMin || 45,
+                    notes: (historySessionDraft.notes || '').trim(),
+                    exercises: cleanedExercises
+                };
+            }
+
+            saveSessionsToStorage();
+            historyExpandedSessionIds.add(historySessionDraft.id);
+            historySessionDraft = null;
+            closeModal();
+            renderHistoryView();
+            triggerHaptic([15, 25, 20]);
+            showToast('Past session updated ✓');
         }
 
         function confirmDeleteHistorySession(sessionId) {
