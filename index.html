@@ -1515,7 +1515,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.21</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.22</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -2947,6 +2947,8 @@
                 } else {
                     parts.push(`${barLabel} • Total Weight (${barW}kg bar incl.)`);
                 }
+            } else if (meta.hasPlateVisualizer && meta.plateVisualizerMode === 'per_side') {
+                parts.push('Plates Per Side (×2)');
             }
             if (meta.hasMachineWeight && Number(meta.machineWeight) > 0) {
                 parts.push(`Machine Base +${meta.machineWeight}kg`);
@@ -2971,6 +2973,8 @@
                 } else if (meta.barPlateMode === 'plates_only') {
                     total = barW + w;
                 }
+            } else if (meta.hasPlateVisualizer && meta.plateVisualizerMode === 'per_side') {
+                total = w * 2;
             }
             if (meta.hasMachineWeight && Number(meta.machineWeight) > 0) {
                 total += Number(meta.machineWeight);
