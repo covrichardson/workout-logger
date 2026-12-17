@@ -856,116 +856,237 @@
 
         /* Dual Syringe Pulsating Injection -> PB Sign Explosion */
         @keyframes pbSyringeLeftThrust {
-            0%   { opacity: 0; transform: translate3d(-110px, -16px, 0) rotate(22deg) scale(0.82); }
-            14%  { opacity: 1; transform: translate3d(-10px, 0, 0) rotate(22deg) scale(1); }
-            26%  { transform: translate3d(0px, 0, 0) rotate(22deg) scale(1.06); }
-            38%  { transform: translate3d(-9px, 0, 0) rotate(22deg) scale(1); }
-            50%  { transform: translate3d(2px, 0, 0) rotate(22deg) scale(1.1); }
-            62%  { transform: translate3d(-8px, 0, 0) rotate(22deg) scale(1.02); }
-            74%  { transform: translate3d(4px, 0, 0) rotate(22deg) scale(1.15); }
-            84%  { opacity: 1; transform: translate3d(-65px, -45px, 0) rotate(-32deg) scale(0.95); }
-            100% { opacity: 0; transform: translate3d(-135px, -85px, 0) rotate(-55deg) scale(0.65); }
+            0%   { opacity: 0; transform: translate3d(-44px, -10px, 0) rotate(18deg) scale(0.84); }
+            12%  { opacity: 1; transform: translate3d(-2px, 0, 0) rotate(18deg) scale(1); }
+            24%  { transform: translate3d(6px, 2px, 0) rotate(18deg) scale(1.06); }
+            36%  { transform: translate3d(-4px, -1px, 0) rotate(18deg) scale(1); }
+            48%  { transform: translate3d(7px, 2px, 0) rotate(18deg) scale(1.1); }
+            60%  { transform: translate3d(-4px, -1px, 0) rotate(18deg) scale(1.02); }
+            72%  { transform: translate3d(9px, 3px, 0) rotate(18deg) scale(1.15); }
+            84%  { opacity: 1; transform: translate3d(-34px, -22px, 0) rotate(-26deg) scale(0.94); }
+            100% { opacity: 0; transform: translate3d(-72px, -48px, 0) rotate(-46deg) scale(0.65); }
         }
         @keyframes pbSyringeRightThrust {
-            0%   { opacity: 0; transform: translate3d(110px, -16px, 0) scaleX(-1) rotate(22deg) scale(0.82); }
-            14%  { opacity: 1; transform: translate3d(10px, 0, 0) scaleX(-1) rotate(22deg) scale(1); }
-            26%  { transform: translate3d(0px, 0, 0) scaleX(-1) rotate(22deg) scale(1.06); }
-            38%  { transform: translate3d(9px, 0, 0) scaleX(-1) rotate(22deg) scale(1); }
-            50%  { transform: translate3d(-2px, 0, 0) scaleX(-1) rotate(22deg) scale(1.1); }
-            62%  { transform: translate3d(8px, 0, 0) scaleX(-1) rotate(22deg) scale(1.02); }
-            74%  { transform: translate3d(-4px, 0, 0) scaleX(-1) rotate(22deg) scale(1.15); }
-            84%  { opacity: 1; transform: translate3d(65px, -45px, 0) scaleX(-1) rotate(-32deg) scale(0.95); }
-            100% { opacity: 0; transform: translate3d(135px, -85px, 0) scaleX(-1) rotate(-55deg) scale(0.65); }
+            0%   { opacity: 0; transform: translate3d(44px, -10px, 0) scaleX(-1) rotate(18deg) scale(0.84); }
+            12%  { opacity: 1; transform: translate3d(2px, 0, 0) scaleX(-1) rotate(18deg) scale(1); }
+            24%  { transform: translate3d(-6px, 2px, 0) scaleX(-1) rotate(18deg) scale(1.06); }
+            36%  { transform: translate3d(4px, -1px, 0) scaleX(-1) rotate(18deg) scale(1); }
+            48%  { transform: translate3d(-7px, 2px, 0) scaleX(-1) rotate(18deg) scale(1.1); }
+            60%  { transform: translate3d(4px, -1px, 0) scaleX(-1) rotate(18deg) scale(1.02); }
+            72%  { transform: translate3d(-9px, 3px, 0) scaleX(-1) rotate(18deg) scale(1.15); }
+            84%  { opacity: 1; transform: translate3d(34px, -22px, 0) scaleX(-1) rotate(-26deg) scale(0.94); }
+            100% { opacity: 0; transform: translate3d(72px, -48px, 0) scaleX(-1) rotate(-46deg) scale(0.65); }
         }
         @keyframes pbSyringePlungerPump {
-            0%, 14%   { transform: translateX(0px); }
-            26%       { transform: translateX(10px); }
-            38%       { transform: translateX(9px); }
-            50%       { transform: translateX(20px); }
-            62%       { transform: translateX(19px); }
-            74%, 100% { transform: translateX(30px); }
+            0%, 12%   { transform: translateX(0px); }
+            24%       { transform: translateX(10px); }
+            36%       { transform: translateX(9px); }
+            48%       { transform: translateX(20px); }
+            60%       { transform: translateX(19px); }
+            72%, 100% { transform: translateX(30px); }
         }
         @keyframes pbSyringeFluidDrain {
-            0%, 14%   { transform: scaleX(1); }
-            26%, 38%  { transform: scaleX(0.68); }
-            50%, 62%  { transform: scaleX(0.36); }
-            74%, 100% { transform: scaleX(0.05); }
+            0%, 12%   { transform: scaleX(1); }
+            24%, 36%  { transform: scaleX(0.66); }
+            48%, 60%  { transform: scaleX(0.32); }
+            72%, 100% { transform: scaleX(0.04); }
         }
         @keyframes pbSignOverdoseSwellExplode {
             0% {
                 opacity: 0;
-                transform: scale(0.35) rotate(-5deg);
+                transform: scale(0.4) rotate(-4deg);
                 filter: brightness(1);
             }
-            12% {
+            10% {
                 opacity: 1;
-                transform: scale(1) rotate(-1.5deg);
+                transform: scale(1) rotate(-1deg);
                 filter: brightness(1);
             }
-            26% {
-                transform: scale(1.13) rotate(2deg);
-                box-shadow: 0 0 36px rgba(163, 230, 53, 0.85), 0 0 60px rgba(245, 158, 11, 0.65);
+            24% {
+                transform: scale(1.09) rotate(1.6deg);
+                box-shadow: 0 0 42px rgba(163, 230, 53, 0.85), 0 0 70px rgba(251, 191, 36, 0.65);
             }
-            38% {
-                transform: scale(1.06) rotate(-1.5deg);
+            36% {
+                transform: scale(1.04) rotate(-1.2deg);
             }
-            50% {
-                transform: scale(1.26) rotate(2.8deg);
-                box-shadow: 0 0 54px rgba(163, 230, 53, 1), 0 0 85px rgba(239, 68, 68, 0.85);
+            48% {
+                transform: scale(1.18) rotate(2.1deg);
+                box-shadow: 0 0 60px rgba(250, 204, 21, 1), 0 0 95px rgba(239, 68, 68, 0.85);
                 filter: brightness(1.22);
             }
-            62% {
-                transform: scale(1.18) rotate(-2.5deg);
+            60% {
+                transform: scale(1.12) rotate(-1.8deg);
             }
-            74% {
+            72% {
                 opacity: 1;
-                transform: scale(1.44) rotate(1.5deg);
-                box-shadow: 0 0 85px #bef264, 0 0 120px #ef4444;
-                filter: brightness(1.65);
+                transform: scale(1.30) rotate(1.2deg);
+                box-shadow: 0 0 95px #a3e635, 0 0 135px #f97316, 0 0 160px #ef4444;
+                filter: brightness(1.55);
             }
-            81% {
+            82% {
                 opacity: 1;
-                transform: scale(1.68) rotate(-2deg);
-                filter: brightness(2.4);
+                transform: scale(1.48) rotate(-1.5deg);
+                filter: brightness(2.2);
             }
-            92%, 100% {
+            93%, 100% {
                 opacity: 0;
-                transform: scale(2.4) rotate(6deg);
-                filter: blur(8px) brightness(3);
+                transform: scale(2.25) rotate(5deg);
+                filter: blur(8px) brightness(2.8);
             }
         }
         @keyframes pbNeedleVeinPulse {
-            0%, 14%, 38%, 62%, 82%, 100% { opacity: 0.25; transform: scale(0.8); }
-            26%, 50%, 74% { opacity: 1; transform: scale(1.5); }
+            0%, 12%, 36%, 60%, 82%, 100% { opacity: 0.35; transform: scale(0.85); }
+            24%, 48%, 72% { opacity: 1; transform: scale(1.65); }
+        }
+        @keyframes pbAuraPulse {
+            0%, 12%   { opacity: 0.35; transform: translate(-50%, -50%) scale(0.9); }
+            24%       { opacity: 0.75; transform: translate(-50%, -50%) scale(1.15); }
+            48%       { opacity: 0.9;  transform: translate(-50%, -50%) scale(1.3); }
+            72%, 82%  { opacity: 1;    transform: translate(-50%, -50%) scale(1.55); }
+            100%      { opacity: 0;    transform: translate(-50%, -50%) scale(2.2); }
         }
         .pb-syringe-left {
-            animation: pbSyringeLeftThrust 2550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: pbSyringeLeftThrust 4550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
             transform-origin: right center;
         }
         .pb-syringe-right {
-            animation: pbSyringeRightThrust 2550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-            transform-origin: right center;
+            animation: pbSyringeRightThrust 4550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            transform-origin: center center;
         }
         .pb-syringe-plunger-anim {
-            animation: pbSyringePlungerPump 2550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: pbSyringePlungerPump 4550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
         .pb-syringe-fluid-anim {
             transform-origin: right center;
-            animation: pbSyringeFluidDrain 2550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation: pbSyringeFluidDrain 4550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
         .pb-sign-overdose-card {
-            animation: pbSignOverdoseSwellExplode 2550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-            background: linear-gradient(135deg, #09090b 0%, #142612 48%, #291509 100%);
-            border: 3px solid #a3e635;
+            animation: pbSignOverdoseSwellExplode 4550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            background-color: #09090b;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(var(--accent-rgb), 0.32), transparent 62%),
+                radial-gradient(circle at 50% 100%, rgba(var(--accent-hover-rgb), 0.24), transparent 55%),
+                linear-gradient(to right, rgba(var(--accent-rgb), 0.12) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(var(--accent-rgb), 0.12) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 18px 18px, 18px 18px;
+            border: 3px solid rgb(var(--accent-hover-rgb));
             box-shadow:
-                0 26px 60px -10px rgba(0, 0, 0, 0.9),
-                0 0 38px rgba(163, 230, 53, 0.75),
-                inset 0 0 24px rgba(163, 230, 53, 0.28);
+                0 28px 65px -10px rgba(0, 0, 0, 0.94),
+                0 0 46px rgba(var(--accent-rgb), 0.72),
+                0 0 80px rgba(var(--accent-hover-rgb), 0.38),
+                inset 0 0 28px rgba(var(--accent-rgb), 0.26);
+        }
+        .pb-aura-backdrop {
+            animation: pbAuraPulse 4550ms ease-in-out forwards;
         }
         .pb-vein-glow {
             transform-box: fill-box;
             transform-origin: center;
-            animation: pbNeedleVeinPulse 2550ms ease-in-out forwards;
+            animation: pbNeedleVeinPulse 4550ms ease-in-out forwards;
+        }
+        /* Molten Gold Set Row Glow */
+            24%  { transform: translate3d(-6px, 2px, 0) rotate(-22deg) scaleX(-1) scale(1.05); }
+            36%  { transform: translate3d(2px, -1px, 0) rotate(-22deg) scaleX(-1) scale(1); }
+            48%  { transform: translate3d(-7px, 2px, 0) rotate(-22deg) scaleX(-1) scale(1.08); }
+            60%  { transform: translate3d(2px, -1px, 0) rotate(-22deg) scaleX(-1) scale(1.02); }
+            72%  { transform: translate3d(-8px, 3px, 0) rotate(-22deg) scaleX(-1) scale(1.12); }
+            84%  { opacity: 1; transform: translate3d(26px, -18px, 0) rotate(18deg) scaleX(-1) scale(0.95); }
+            100% { opacity: 0; transform: translate3d(55px, -36px, 0) rotate(38deg) scaleX(-1) scale(0.7); }
+        }
+        @keyframes pbSyringePlungerPump {
+            0%, 12%   { transform: translateX(0px); }
+            24%       { transform: translateX(10px); }
+            36%       { transform: translateX(9px); }
+            48%       { transform: translateX(20px); }
+            60%       { transform: translateX(19px); }
+            72%, 100% { transform: translateX(30px); }
+        }
+        @keyframes pbSyringeFluidDrain {
+            0%, 12%   { transform: scaleX(1); }
+            24%, 36%  { transform: scaleX(0.68); }
+            48%, 60%  { transform: scaleX(0.36); }
+            72%, 100% { transform: scaleX(0.05); }
+        }
+        @keyframes pbSignOverdoseSwellExplode {
+            0% {
+                opacity: 0;
+                transform: scale(0.42);
+                filter: brightness(1);
+            }
+            10% {
+                opacity: 1;
+                transform: scale(1);
+                filter: brightness(1);
+            }
+            24% {
+                transform: scale(1.09);
+                box-shadow: 0 0 38px rgba(var(--accent-rgb), 0.72), 0 0 65px rgba(var(--accent-rgb), 0.4);
+            }
+            36% {
+                transform: scale(1.03);
+            }
+            48% {
+                transform: scale(1.18);
+                box-shadow: 0 0 54px rgba(var(--accent-rgb), 0.92), 0 0 90px rgba(245, 158, 11, 0.55);
+                filter: brightness(1.18);
+            }
+            60% {
+                transform: scale(1.1);
+            }
+            72% {
+                opacity: 1;
+                transform: scale(1.28);
+                box-shadow: 0 0 85px var(--accent-hex), 0 0 130px rgba(251, 191, 36, 0.85);
+                filter: brightness(1.45);
+            }
+            82% {
+                opacity: 1;
+                transform: scale(1.46);
+                filter: brightness(2.0);
+            }
+            93%, 100% {
+                opacity: 0;
+                transform: scale(2.15);
+                filter: blur(8px) brightness(2.5);
+            }
+        }
+        @keyframes pbNeedleVeinPulse {
+            0%, 12%, 36%, 60%, 82%, 100% { opacity: 0.3; transform: scale(0.85); }
+            24%, 48%, 72% { opacity: 1; transform: scale(1.55); }
+        }
+        .pb-syringe-left {
+            animation: pbSyringeLeftThrust 4550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            transform-origin: right center;
+        }
+        .pb-syringe-right {
+            animation: pbSyringeRightThrust 4550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            transform-origin: center center;
+        }
+        .pb-syringe-plunger-anim {
+            animation: pbSyringePlungerPump 4550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .pb-syringe-fluid-anim {
+            transform-origin: right center;
+            animation: pbSyringeFluidDrain 4550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .pb-sign-overdose-card {
+            animation: pbSignOverdoseSwellExplode 4550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            background-color: #09090b;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(var(--accent-rgb), 0.28), transparent 62%),
+                linear-gradient(to right, rgba(var(--accent-rgb), 0.11) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(var(--accent-rgb), 0.11) 1px, transparent 1px);
+            background-size: 100% 100%, 18px 18px, 18px 18px;
+            border: 2.5px solid var(--accent-hex);
+            box-shadow:
+                0 28px 65px -10px rgba(0, 0, 0, 0.92),
+                0 0 42px rgba(var(--accent-rgb), 0.58),
+                inset 0 0 24px rgba(var(--accent-rgb), 0.2);
+        }
+        .pb-vein-glow {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: pbNeedleVeinPulse 4550ms ease-in-out forwards;
         }
 
         @keyframes moltenGoldSetGlow {
@@ -984,125 +1105,6 @@
             animation: moltenGoldSetGlow 1.1s ease-in-out 3;
         }
 
-        /* ============================================================= */
-        /* DUAL SYRINGE PULSATING INJECTION -> PB SIGN EXPLOSION (V2.28) */
-        /* ============================================================= */
-        @keyframes pbSyringeLeftThrust {
-            0%   { opacity: 0; transform: translate3d(-110px, -18px, 0) rotate(24deg) scale(0.8); }
-            14%  { opacity: 1; transform: translate3d(-12px, 0, 0) rotate(24deg) scale(1); }
-            26%  { transform: translate3d(-2px, 0, 0) rotate(24deg) scale(1.06); }
-            38%  { transform: translate3d(-10px, 0, 0) rotate(24deg) scale(1); }
-            50%  { transform: translate3d(0px, 0, 0) rotate(24deg) scale(1.1); }
-            62%  { transform: translate3d(-9px, 0, 0) rotate(24deg) scale(1.02); }
-            74%  { transform: translate3d(3px, 0, 0) rotate(24deg) scale(1.15); }
-            84%  { opacity: 1; transform: translate3d(-65px, -45px, 0) rotate(-32deg) scale(0.95); }
-            100% { opacity: 0; transform: translate3d(-135px, -85px, 0) rotate(-55deg) scale(0.65); }
-        }
-        @keyframes pbSyringeRightThrust {
-            0%   { opacity: 0; transform: translate3d(110px, -18px, 0) scaleX(-1) rotate(24deg) scale(0.8); }
-            14%  { opacity: 1; transform: translate3d(12px, 0, 0) scaleX(-1) rotate(24deg) scale(1); }
-            26%  { transform: translate3d(2px, 0, 0) scaleX(-1) rotate(24deg) scale(1.06); }
-            38%  { transform: translate3d(10px, 0, 0) scaleX(-1) rotate(24deg) scale(1); }
-            50%  { transform: translate3d(0px, 0, 0) scaleX(-1) rotate(24deg) scale(1.1); }
-            62%  { transform: translate3d(9px, 0, 0) scaleX(-1) rotate(24deg) scale(1.02); }
-            74%  { transform: translate3d(-3px, 0, 0) scaleX(-1) rotate(24deg) scale(1.15); }
-            84%  { opacity: 1; transform: translate3d(65px, -45px, 0) scaleX(-1) rotate(-32deg) scale(0.95); }
-            100% { opacity: 0; transform: translate3d(135px, -85px, 0) scaleX(-1) rotate(-55deg) scale(0.65); }
-        }
-        @keyframes pbSyringePlungerPump {
-            0%, 14% { transform: translateX(0px); }
-            26%     { transform: translateX(10px); }
-            38%     { transform: translateX(9px); }
-            50%     { transform: translateX(20px); }
-            62%     { transform: translateX(19px); }
-            74%, 100% { transform: translateX(30px); }
-        }
-        @keyframes pbSyringeFluidDrain {
-            0%, 14% { transform: scaleX(1); }
-            26%     { transform: scaleX(0.68); }
-            38%     { transform: scaleX(0.68); }
-            50%     { transform: scaleX(0.36); }
-            62%     { transform: scaleX(0.36); }
-            74%, 100% { transform: scaleX(0.05); }
-        }
-        @keyframes pbSignOverdoseSwellExplode {
-            0% {
-                opacity: 0;
-                transform: scale(0.35) rotate(-5deg);
-                filter: brightness(1);
-            }
-            12% {
-                opacity: 1;
-                transform: scale(1) rotate(-1.5deg);
-                filter: brightness(1);
-            }
-            26% {
-                transform: scale(1.13) rotate(2deg);
-                box-shadow: 0 0 36px rgba(163, 230, 53, 0.85), 0 0 60px rgba(245, 158, 11, 0.65);
-            }
-            38% {
-                transform: scale(1.06) rotate(-1.5deg);
-            }
-            50% {
-                transform: scale(1.26) rotate(2.8deg);
-                box-shadow: 0 0 54px rgba(163, 230, 53, 1), 0 0 85px rgba(239, 68, 68, 0.85);
-                filter: brightness(1.22);
-            }
-            62% {
-                transform: scale(1.18) rotate(-2.5deg);
-            }
-            74% {
-                opacity: 1;
-                transform: scale(1.44) rotate(1.5deg);
-                box-shadow: 0 0 85px #bef264, 0 0 120px #ef4444;
-                filter: brightness(1.65);
-            }
-            81% {
-                opacity: 1;
-                transform: scale(1.68) rotate(-2deg);
-                filter: brightness(2.4);
-            }
-            92% {
-                opacity: 0;
-                transform: scale(2.35) rotate(6deg);
-                filter: blur(8px) brightness(3);
-            }
-            100% {
-                opacity: 0;
-                transform: scale(2.5);
-            }
-        }
-        @keyframes pbNeedleVeinPulse {
-            0%, 14%, 38%, 62%, 82%, 100% { opacity: 0.25; transform: scaleY(0.8); }
-            26%, 50%, 74% { opacity: 1; transform: scaleY(1.45); }
-        }
-        .pb-syringe-left {
-            animation: pbSyringeLeftThrust 2550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-            transform-origin: right center;
-        }
-        .pb-syringe-right {
-            animation: pbSyringeRightThrust 2550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-            transform-origin: right center;
-        }
-        .pb-syringe-plunger-anim {
-            animation: pbSyringePlungerPump 2550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        .pb-syringe-fluid-anim {
-            transform-origin: right center;
-            animation: pbSyringeFluidDrain 2550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-        .pb-sign-overdose-card {
-            animation: pbSignOverdoseSwellExplode 2550ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-            background: linear-gradient(135deg, #09090b 0%, #142612 48%, #291509 100%);
-            border: 3px solid #a3e635;
-            box-shadow:
-                0 26px 60px -10px rgba(0, 0, 0, 0.9),
-                0 0 38px rgba(163, 230, 53, 0.75),
-                inset 0 0 24px rgba(163, 230, 53, 0.28);
-        }
-        .pb-vein-glow {
-            animation: pbNeedleVeinPulse 2550ms ease-in-out forwards;
-        }
         .slambo-slider-shimmer-text.is-dragging {
             animation: none;
             background: none;
@@ -1906,7 +1908,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.28</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.33</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -10399,30 +10401,31 @@
 
         function buildSyringeSvgMarkup(gradId) {
             return `
-                <svg viewBox="0 0 132 48" class="w-24 sm:w-32 h-auto overflow-visible drop-shadow-[0_6px_14px_rgba(0,0,0,0.85)]" aria-hidden="true">
+                <svg viewBox="0 0 132 48" class="w-16 sm:w-24 h-auto overflow-visible drop-shadow-[0_8px_18px_rgba(0,0,0,0.95)]" aria-hidden="true">
                     <defs>
                         <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#d9f99d"/>
-                            <stop offset="45%" stop-color="#84cc16"/>
-                            <stop offset="100%" stop-color="#3f6212"/>
+                            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/>
+                            <stop offset="35%" stop-color="rgb(var(--accent-hover-rgb))"/>
+                            <stop offset="80%" stop-color="rgb(var(--accent-rgb))"/>
+                            <stop offset="100%" stop-color="#09090b"/>
                         </linearGradient>
                     </defs>
                     <g class="pb-syringe-plunger-anim">
-                        <rect x="2" y="13" width="5" height="22" rx="2" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>
-                        <rect x="7" y="21" width="34" height="6" rx="1.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="1"/>
-                        <rect x="38" y="16" width="5" height="16" rx="1.5" fill="#1e293b"/>
+                        <rect x="2" y="13" width="5" height="22" rx="2" fill="#e2e8f0" stroke="#09090b" stroke-width="1.2"/>
+                        <rect x="7" y="21" width="34" height="6" rx="1.5" fill="#94a3b8" stroke="#09090b" stroke-width="1"/>
+                        <rect x="38" y="16" width="5" height="16" rx="1.5" fill="#09090b"/>
                     </g>
-                    <rect x="34" y="9" width="5" height="30" rx="2" fill="#f8fafc" stroke="#0f172a" stroke-width="1.2"/>
-                    <rect x="39" y="13" width="54" height="22" rx="3" fill="rgba(248,250,252,0.22)" stroke="#e2e8f0" stroke-width="1.8"/>
+                    <rect x="34" y="9" width="5" height="30" rx="2" fill="#e2e8f0" stroke="#09090b" stroke-width="1.2"/>
+                    <rect x="39" y="13" width="54" height="22" rx="3" fill="rgba(18,18,22,0.75)" stroke="#f8fafc" stroke-width="1.7"/>
                     <rect x="41" y="15" width="50" height="18" rx="2" fill="url(#${gradId})" class="pb-syringe-fluid-anim"/>
-                    <line x1="48" y1="13" x2="48" y2="18" stroke="#ffffff" stroke-width="1.3"/>
-                    <line x1="57" y1="13" x2="57" y2="20" stroke="#ffffff" stroke-width="1.5"/>
-                    <line x1="66" y1="13" x2="66" y2="18" stroke="#ffffff" stroke-width="1.3"/>
-                    <line x1="75" y1="13" x2="75" y2="20" stroke="#ffffff" stroke-width="1.5"/>
-                    <line x1="84" y1="13" x2="84" y2="18" stroke="#ffffff" stroke-width="1.3"/>
-                    <rect x="93" y="18" width="9" height="12" rx="2" fill="#94a3b8" stroke="#0f172a" stroke-width="1.2"/>
-                    <polygon points="102,22.5 130,24 102,25.5" fill="#f8fafc" stroke="#475569" stroke-width="0.6"/>
-                    <circle cx="129" cy="24" r="4.5" fill="#bef264" class="pb-vein-glow"/>
+                    <line x1="48" y1="13" x2="48" y2="18" stroke="#cbd5e1" stroke-width="1.2"/>
+                    <line x1="57" y1="13" x2="57" y2="20" stroke="#cbd5e1" stroke-width="1.4"/>
+                    <line x1="66" y1="13" x2="66" y2="18" stroke="#cbd5e1" stroke-width="1.2"/>
+                    <line x1="75" y1="13" x2="75" y2="20" stroke="#cbd5e1" stroke-width="1.4"/>
+                    <line x1="84" y1="13" x2="84" y2="18" stroke="#cbd5e1" stroke-width="1.2"/>
+                    <rect x="93" y="18" width="9" height="12" rx="2" fill="#64748b" stroke="#09090b" stroke-width="1.2"/>
+                    <polygon points="102,22.5 130,24 102,25.5" fill="#f8fafc" stroke="#334155" stroke-width="0.6"/>
+                    <circle cx="129" cy="24" r="5.5" fill="rgb(var(--accent-hover-rgb))" class="pb-vein-glow"/>
                 </svg>
             `;
         }
@@ -10431,77 +10434,98 @@
             const cx = originX !== null ? originX : window.innerWidth * 0.5;
             const cy = originY !== null ? originY : window.innerHeight * 0.44;
 
-            // 1. Initial haptic & synthesized audio fanfare
-            triggerHaptic([30, 40, 35]);
+            // 1. Escalating haptic pump rumble
+            triggerHaptic([35, 60, 45, 70, 55, 80, 120]);
             playGymBroPbSoundEffect();
 
-            // 2. Flanking Syringes Injecting Into PB Sign Until Critical Mass Explosion
+            // 2. Screen shake & edge flash at climax
+            document.body.classList.remove('pb-screen-shake');
+            void document.body.offsetWidth;
+            document.body.classList.add('pb-screen-shake');
+            setTimeout(() => document.body.classList.remove('pb-screen-shake'), 600);
+
+            const edgeFlash = document.getElementById('pb-edge-flash-overlay');
+            if (edgeFlash) {
+                edgeFlash.classList.remove('is-flashing');
+                void edgeFlash.offsetWidth;
+                edgeFlash.classList.add('is-flashing');
+            }
+
+            // 3. Initial burst + huge detonation burst when the syringes empty (~3.3s)
+            spawnPbShockwaveRings(cx, cy);
+            launchCelebrationParticles(cx, cy, 48, false);
+            setTimeout(() => {
+                document.body.classList.remove('pb-screen-shake');
+                void document.body.offsetWidth;
+                document.body.classList.add('pb-screen-shake');
+                setTimeout(() => document.body.classList.remove('pb-screen-shake'), 600);
+                if (edgeFlash) {
+                    edgeFlash.classList.remove('is-flashing');
+                    void edgeFlash.offsetWidth;
+                    edgeFlash.classList.add('is-flashing');
+                }
+                spawnPbShockwaveRings(window.innerWidth * 0.5, window.innerHeight * 0.48);
+                launchCelebrationParticles(window.innerWidth * 0.5, window.innerHeight * 0.48, 120, true);
+            }, 3300);
+
+            // 4. Sleek, High-Impact PB Celebration Pop-Up Card with Pulsing Syringes
             const slamWrap = document.getElementById('pb-slam-banner-wrap');
             if (slamWrap) {
                 if (pbSlamHideTimer) clearTimeout(pbSlamHideTimer);
                 const headline = PB_HYPE_TITLES[Math.floor(Math.random() * PB_HYPE_TITLES.length)];
+                const shortEx = String(exerciseName || 'LIFT').toUpperCase();
                 slamWrap.innerHTML = `
-                    <div class="relative flex items-center justify-center w-full max-w-xl">
-                        <div class="pb-syringe-left shrink-0 -mr-5 sm:-mr-6 z-20 pointer-events-none">
-                            ${buildSyringeSvgMarkup('pbSerumGradL')}
+                    <div class="relative flex items-center justify-center w-full max-w-[440px] px-2">
+                        <!-- Pulsing Radial Energy Aura -->
+                        <div class="pb-aura-backdrop pointer-events-none absolute left-1/2 top-1/2 w-[320px] h-[240px] rounded-full blur-3xl z-0" style="background: radial-gradient(circle, rgba(var(--accent-hover-rgb), 0.52) 0%, rgba(var(--accent-rgb), 0.3) 48%, rgba(0,0,0,0) 76%);"></div>
+
+                        <!-- Left Flanking Syringe -->
+                        <div class="pb-syringe-left shrink-0 -mr-4 sm:-mr-6 z-20 pointer-events-none">
+                            ${buildSyringeSvgMarkup('pb-fluid-left')}
                         </div>
 
-                        <div id="pb-sign-explosion-target" class="pb-sign-overdose-card relative z-10 rounded-3xl px-5 py-4 max-w-[260px] sm:max-w-xs w-full text-center space-y-1.5">
-                            <div class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-lime-400/20 border border-lime-300/70 font-mono text-[9px] sm:text-[10px] font-extrabold tracking-widest text-lime-300 uppercase">
-                                <span>💉</span>
-                                <span>${escapeHtml(prTagLabel || 'MAXIMUM OVERDOSE PB')}</span>
-                                <span>💉</span>
+                        <!-- Center PB Card (Swells with each pump & explodes) -->
+                        <div id="pb-sign-explosion-target" class="pb-sign-overdose-card relative z-10 rounded-3xl p-5 sm:p-6 w-[250px] sm:w-[300px] shrink-0 text-center space-y-3 overflow-hidden">
+                            <div class="pointer-events-none absolute -top-12 left-1/2 -translate-x-1/2 w-52 h-28 rounded-full blur-2xl opacity-55" style="background: radial-gradient(circle, #fbbf24 0%, rgba(245,158,11,0) 70%);"></div>
+
+                            <div class="relative inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/20 border border-amber-400/70 font-mono text-[10px] font-black tracking-widest uppercase max-w-full truncate" style="color: #fde68a;">
+                                <span>👑</span>
+                                <span class="truncate">${escapeHtml(prTagLabel || 'ALL-TIME PERSONAL BEST')}</span>
+                                <span>👑</span>
                             </div>
-                            <div class="slambo-wordmark pb-slam-headline text-3xl sm:text-5xl tracking-wide leading-none py-0.5">
+
+                            <div class="relative slambo-wordmark pb-slam-headline leading-none tracking-wide" style="font-size: clamp(2.1rem, 9.5vw, 3.1rem);">
                                 ${escapeHtml(headline)}
                             </div>
-                            <div class="text-xs sm:text-sm font-extrabold text-white truncate">
-                                ${escapeHtml(exerciseName)}
+
+                            <div class="relative text-xs sm:text-sm font-extrabold tracking-wide truncate px-1" style="color: #f8fafc;">
+                                ${escapeHtml(shortEx)}
                             </div>
-                            <div class="font-mono text-[11px] sm:text-xs font-black text-lime-300">
-                                ${weight} kg × ${reps} reps ${e1rm ? `<span class="text-amber-300 font-bold">• e1RM ${e1rm} kg</span>` : ''}
+
+                            <div class="relative grid grid-cols-2 gap-2 pt-1">
+                                <div class="rounded-2xl bg-black/65 border border-amber-400/45 px-2.5 py-2">
+                                    <div class="font-mono text-[9px] font-bold uppercase tracking-wider" style="color: #cbd5e1;">New Record</div>
+                                    <div class="font-mono font-black text-sm sm:text-base mt-0.5" style="color: #ffffff;">${weight} kg × ${reps}</div>
+                                </div>
+                                <div class="rounded-2xl bg-black/65 border border-amber-400/45 px-2.5 py-2">
+                                    <div class="font-mono text-[9px] font-bold uppercase tracking-wider" style="color: #cbd5e1;">Est. 1RM</div>
+                                    <div class="font-mono font-black text-sm sm:text-base mt-0.5" style="color: #fcd34d;">${e1rm ? `${e1rm} kg` : '—'}</div>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="pb-syringe-right shrink-0 -ml-5 sm:-ml-6 z-20 pointer-events-none">
-                            ${buildSyringeSvgMarkup('pbSerumGradR')}
+                        <!-- Right Flanking Syringe -->
+                        <div class="pb-syringe-right shrink-0 -ml-4 sm:-ml-6 z-20 pointer-events-none">
+                            ${buildSyringeSvgMarkup('pb-fluid-right')}
                         </div>
                     </div>
                 `;
                 slamWrap.classList.remove('hidden');
 
-                setTimeout(() => triggerHaptic([25, 25, 35]), 660);
-                setTimeout(() => triggerHaptic([35, 25, 50]), 1275);
-
-                // Detonation climax at ~1920ms when the sign swells to max and explodes
-                setTimeout(() => {
-                    const signEl = document.getElementById('pb-sign-explosion-target');
-                    const rect = signEl ? signEl.getBoundingClientRect() : null;
-                    const boomX = rect ? rect.left + rect.width * 0.5 : cx;
-                    const boomY = rect ? rect.top + rect.height * 0.5 : cy;
-
-                    triggerHaptic([70, 30, 90, 30, 140]);
-
-                    document.body.classList.remove('pb-screen-shake');
-                    void document.body.offsetWidth;
-                    document.body.classList.add('pb-screen-shake');
-                    setTimeout(() => document.body.classList.remove('pb-screen-shake'), 600);
-
-                    const edgeFlash = document.getElementById('pb-edge-flash-overlay');
-                    if (edgeFlash) {
-                        edgeFlash.classList.remove('is-flashing');
-                        void edgeFlash.offsetWidth;
-                        edgeFlash.classList.add('is-flashing');
-                    }
-
-                    spawnPbShockwaveRings(boomX, boomY);
-                    launchCelebrationParticles(boomX, boomY, 96, true);
-                }, 1920);
-
                 pbSlamHideTimer = setTimeout(() => {
                     slamWrap.classList.add('hidden');
                     slamWrap.innerHTML = '';
-                }, 2600);
+                }, 4600);
             }
         }
 
@@ -10690,8 +10714,10 @@
                         p.alpha -= p.decay;
                         ctx.save();
                         ctx.globalAlpha = Math.max(0, p.alpha);
-                        ctx.fillStyle = '#a3e635';
-                        ctx.shadowColor = '#84cc16';
+                        const accentHex = getComputedStyle(document.documentElement).getPropertyValue('--accent-hex').trim() || '#3b82f6';
+                        const accentHoverRgb = getComputedStyle(document.documentElement).getPropertyValue('--accent-hover-rgb').trim() || '96 165 250';
+                        ctx.fillStyle = `rgb(${accentHoverRgb.split(/\s+/).join(', ')})`;
+                        ctx.shadowColor = accentHex;
                         ctx.shadowBlur = 10;
                         ctx.beginPath();
                         ctx.arc(p.x, p.y, p.size * 0.85, 0, Math.PI * 2);
