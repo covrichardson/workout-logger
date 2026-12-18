@@ -1706,7 +1706,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.37</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.38</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -2901,7 +2901,11 @@
                 const fieldTitle = field === 'weight'
                     ? (inputModeHint ? `Weight (kg) • ${inputModeHint}` : 'Weight (kg)')
                     : (field === 'reps' ? 'Reps' : 'RPE');
-                labelEl.textContent = `Set ${setIdx + 1} • ${fieldTitle}`;
+                const ghostInfo = getGhostRepsNeededInfo(ex, setIdx);
+                const ghostHint = (field === 'reps' && ghostInfo && ghostInfo.repsNeeded > 0)
+                    ? ` • ⚡ Need ${ghostInfo.repsNeeded} to beat ghost`
+                    : (field === 'reps' && ghostInfo && ghostInfo.surpassed ? ' • ★ Ghost beaten!' : '');
+                labelEl.textContent = `Set ${setIdx + 1} • ${fieldTitle}${ghostHint}`;
             }
 
             if (field === 'weight') {
@@ -3587,6 +3591,64 @@
             return { bestWeight, bestE1rm };
         }
 
+        function getGhostRepsNeededInfo(ex, setIdx = null) {
+            if (!ex || !ex.name) return null;
+            const last = findLastSessionForExercise(ex.name);
+            if (!last || !Array.isArray(last.exercise.sets) || last.exercise.sets.length === 0) return null;
+
+            let prevExVolume = 0;
+            last.exercise.sets.forEach(s => {
+                prevExVolume += getEffectiveSetLoad(ex.name, s.weight) * (Number(s.reps) || 0);
+            });
+            prevExVolume = Math.round(prevExVolume);
+            if (prevExVolume <= 0) return null;
+
+            let currentDoneVolume = 0;
+            (ex.sets || []).forEach((s, idx) => {
+                if (s.done && idx !== setIdx) {
+                    currentDoneVolume += getEffectiveSetLoad(ex.name, s.weight) * (Number(s.reps) || 0);
+                }
+            });
+            currentDoneVolume = Math.round(currentDoneVolume);
+
+            const remainingKg = Math.max(0, prevExVolume - currentDoneVolume);
+            const targetIdx = setIdx !== null
+                ? setIdx
+                : Math.max(0, (ex.sets || []).findIndex(s => !s.done));
+            const targetSet = (ex.sets || [])[targetIdx];
+            const effW = targetSet ? getEffectiveSetLoad(ex.name, targetSet.weight) : 0;
+
+            const prevSet = last.exercise.sets[targetIdx] || null;
+            const prevSetVol = prevSet ? Math.round(getEffectiveSetLoad(ex.name, prevSet.weight) * (Number(prevSet.reps) || 0)) : 0;
+            const repsToBeatSet = (prevSetVol > 0 && effW > 0) ? Math.floor(prevSetVol / effW) + 1 : 0;
+            const repsNeeded = (remainingKg > 0 && effW > 0) ? Math.ceil(remainingKg / effW) : 0;
+
+            return {
+                prevExVolume,
+                currentDoneVolume,
+                remainingKg,
+                effW,
+                repsNeeded,
+                repsToBeatSet,
+                prevSet,
+                surpassed: remainingKg <= 0
+            };
+        }
+
+        function applyGhostRepsToSet(exIdx, setIdx, repsCount) {
+            if (!activeWorkout || !activeWorkout.exercises[exIdx]) return;
+            const set = activeWorkout.exercises[exIdx].sets[setIdx];
+            if (!set || !repsCount || repsCount <= 0) return;
+            set.reps = repsCount;
+            if (gymKeypadState && gymKeypadState.exIdx === exIdx && gymKeypadState.setIdx === setIdx && gymKeypadState.field === 'reps') {
+                gymKeypadState.buffer = String(repsCount);
+                gymKeypadState.freshEntry = true;
+            }
+            triggerHaptic(14);
+            saveActiveWorkoutToStorage();
+            renderActiveWorkout();
+        }
+
         function cycleSetType(exIdx, setIdx) {
             if (!activeWorkout || !activeWorkout.exercises[exIdx]) return;
             const set = activeWorkout.exercises[exIdx].sets[setIdx];
@@ -4194,7 +4256,11 @@
 
             const overload = getOverloadTargetForExercise(targetEx.name);
             if (overloadEl) {
-                overloadEl.textContent = overload ? overload.primaryLabel : '';
+                const ghostInfo = getGhostRepsNeededInfo(targetEx, nextSetIdx);
+                const ghostLine = ghostInfo && ghostInfo.repsNeeded > 0
+                    ? ` • ⚡ NEED ${ghostInfo.repsNeeded} REPS TO BEAT GHOST`
+                    : (ghostInfo && ghostInfo.surpassed ? ' • ★ GHOST BEATEN!' : '');
+                overloadEl.textContent = (overload ? overload.primaryLabel : '') + ghostLine;
             }
         }
 
@@ -4693,13 +4759,18 @@
                 const ghostPaceBarHtml = prevExVolume > 0 ? (() => {
                     const exPct = Math.round((currentExVolume / prevExVolume) * 100);
                     const exSurpassed = currentExVolume >= prevExVolume;
+                    const ghostSummary = getGhostRepsNeededInfo(ex);
+                    const deltaKg = Math.abs(currentExVolume - prevExVolume);
+                    const ghostRightText = exSurpassed
+                        ? `★ Beat Last Lift: ${currentExVolume.toLocaleString()} / ${prevExVolume.toLocaleString()} kg (+${deltaKg.toLocaleString()} kg)`
+                        : `Lift Ghost: ${currentExVolume.toLocaleString()} / ${prevExVolume.toLocaleString()} kg${ghostSummary && ghostSummary.repsNeeded > 0 && ghostSummary.effW > 0 ? ` • ${ghostSummary.repsNeeded} reps left @ ${ghostSummary.effW}kg` : ''}`;
                     return `
                         <div class="pt-1.5 space-y-1">
                             <div class="flex items-center justify-between gap-2 text-[9px] font-mono">
-                                <span class="${exSurpassed ? 'font-extrabold text-amber-400' : 'font-bold text-slate-400'}">
-                                    ${exSurpassed ? `★ Beat Last Lift: ${currentExVolume.toLocaleString()} / ${prevExVolume.toLocaleString()} kg` : `Lift Ghost: ${currentExVolume.toLocaleString()} / ${prevExVolume.toLocaleString()} kg`}
+                                <span class="${exSurpassed ? 'font-extrabold text-amber-400' : 'font-bold text-slate-400'} truncate">
+                                    ${ghostRightText}
                                 </span>
-                                <span class="${exSurpassed ? 'font-extrabold text-amber-400' : 'font-extrabold text-emerald-400'}">${exPct}%</span>
+                                <span class="${exSurpassed ? 'font-extrabold text-amber-400' : 'font-extrabold text-emerald-400'} shrink-0">${exPct}%</span>
                             </div>
                             <div class="w-full h-1 rounded-full bg-obsidian border border-slateborder overflow-hidden">
                                 <div class="h-full ${exSurpassed ? 'bg-amber-400' : 'bg-emerald-500'} rounded-full transition-all duration-300" style="width: ${Math.min(100, exPct)}%;"></div>
@@ -4738,6 +4809,10 @@
 
                     const isMoltenPrRow = Boolean(s.isPr || lastPrSetKey === setKey);
                     const valueTextClass = s.done ? 'text-slate-400' : 'text-white';
+                    const setGhostInfo = !s.done ? getGhostRepsNeededInfo(ex, setIdx) : null;
+                    const showBeatGhostBtn = Boolean(
+                        setGhostInfo && !setGhostInfo.surpassed && setGhostInfo.repsNeeded > 0 && setGhostInfo.effW > 0 && setGhostInfo.repsNeeded <= 50
+                    );
 
                     return `
                         <div data-set-row="${exIdx}-${setIdx}" class="set-row-box p-2 rounded-xl border transition ${rowStateClass} ${isMoltenPrRow ? 'pb-molten-gold-row !opacity-100' : ''} ${lastCheckedSetKey === setKey ? 'animate-set-flash' : ''} ${lastAddedSetKey === setKey ? 'animate-set-enter' : ''}">
@@ -4771,10 +4846,10 @@
                                     class="w-7 h-10 rounded-lg text-slate-500 hover:text-rose-400 text-xs font-bold flex items-center justify-center" title="Remove set">
                                     ✕
                                 </button>
-                            </div>
-                            <div class="flex items-center justify-between pl-8 pr-8 pt-1 text-[10px] font-mono text-slate-400 gap-1.5">
+                            <div class="flex items-center justify-between pl-8 pr-8 pt-1 text-[10px] font-mono text-slate-400 gap-1.5 flex-wrap">
                                 <span class="truncate">Load: <strong class="text-slate-200">${effWeight}kg</strong> • Vol: <strong class="text-emerald-400">${setVolume.toLocaleString()}kg</strong></span>
                                 <div class="flex items-center gap-1 shrink-0">
+                                    ${showBeatGhostBtn ? `<button type="button" onclick="applyGhostRepsToSet(${exIdx}, ${setIdx}, ${setGhostInfo.repsNeeded})" title="Tap to fill reps needed to beat the ghost lift" class="px-1.5 py-0.2 rounded bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/60 text-amber-300 font-extrabold text-[9px] transition">⚡ ${setGhostInfo.repsNeeded} to beat</button>` : ''}
                                     ${isMoltenPrRow ? `<span class="px-1.5 py-0.2 rounded bg-amber-500/25 border border-amber-400/70 text-amber-300 font-extrabold text-[9px]">👑 ALL-TIME PB</span>` : ''}
                                     ${isFailureSet ? `<span class="px-1.5 py-0.2 rounded bg-rose-500/20 border border-rose-500/40 text-rose-400 font-extrabold text-[9px]">[F] FAILURE</span>` : ''}
                                 </div>
