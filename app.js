@@ -2229,6 +2229,7 @@
                 }, 220);
             }
             updateFloorFlatOverlayContent();
+            updateStickyActiveExerciseDock();
         }
 
         // =====================================================================
@@ -3047,7 +3048,7 @@
                                 </button>
                             </div>
                             <div class="flex items-center justify-between pl-8 pr-8 pt-1 text-[10px] font-mono text-slate-400 gap-1.5">
-                                <span class="truncate">Load: <strong class="text-slate-200">${effWeight}kg</strong> • Vol: <strong class="text-emerald-400">${setVolume.toLocaleString()}kg</strong></span>
+                                <span class="truncate">Load: <strong class="text-slate-200">${effWeight}kg</strong> • Vol: <strong class="text-emerald-400">${setVolume.toLocaleString()}kg</strong> ${!s.done ? buildSetGhostDeltaBadge(ex.name, setIdx, s.weight, s.reps) : ''}</span>
                                 <div class="flex items-center gap-1 shrink-0">
                                     ${isMoltenPrRow ? `<span class="px-1.5 py-0.2 rounded bg-amber-500/25 border border-amber-400/70 text-amber-300 font-extrabold text-[9px]">👑 ALL-TIME PB</span>` : ''}
                                     ${isFailureSet ? `<span class="px-1.5 py-0.2 rounded bg-rose-500/20 border border-rose-500/40 text-rose-400 font-extrabold text-[9px]">[F] FAILURE</span>` : ''}
@@ -5555,6 +5556,57 @@
                 ctx.stroke();
             });
 
+            canvas.classList.add('chart-scrub-active');
+            const inspectChartAtClientX = (clientX) => {
+                const cRect = canvas.getBoundingClientRect();
+                const cx = clientX - cRect.left;
+                let closest = null;
+                let minDist = 48;
+                analyticsRenderedCoords.forEach(item => {
+                    const d = Math.abs(item.x - cx);
+                    if (d < minDist) {
+                        minDist = d;
+                        closest = item;
+                    }
+                });
+                if (!closest) return;
+                analyticsSelectedPointIdx = closest.idx;
+                const bar = document.getElementById('analytics-inspect-bar');
+                if (bar) {
+                    const prBadge = closest.point.isAnyPr
+                        ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-500/50 text-[9px] font-mono font-extrabold text-amber-300 shrink-0">★ PR</span>`
+                        : '';
+                    const gapText = closest.point.daysSincePrev !== null ? ` (+${closest.point.daysSincePrev}d)` : '';
+                    const secSummary = metric === 'volume'
+                        ? `e1RM ${closest.point.e1rm}kg`
+                        : `Vol ${closest.point.volume.toLocaleString()}kg`;
+                    const jumpBtn = closest.point.sessionId
+                        ? `<button type="button" onclick="jumpToSessionInHistory('${escapeJsString(closest.point.sessionId)}', '${escapeJsString(closest.point.date)}')" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-[10px] font-extrabold text-emerald-400 shrink-0 transition">View in History →</button>`
+                        : '';
+                    bar.innerHTML = `
+                        <div class="flex items-center gap-1.5 min-w-0">
+                            ${prBadge}
+                            <span class="text-white font-bold truncate">${escapeHtml(formatDisplayDate(closest.point.date))}${gapText} • ${escapeHtml(closest.point.setsText)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="font-mono font-extrabold text-emerald-400">${closest.point.value.toLocaleString()} kg <span class="text-slate-400 font-normal">(${secSummary})</span></span>
+                            ${jumpBtn}
+                        </div>
+                    `;
+                }
+                drawProgressionCanvasChart(points, 1, hasPlateau);
+            };
+            let isScrubbingChart = false;
+            canvas.onpointerdown = (evt) => {
+                isScrubbingChart = true;
+                inspectChartAtClientX(evt.clientX);
+            };
+            canvas.onpointermove = (evt) => {
+                if (!isScrubbingChart) return;
+                inspectChartAtClientX(evt.clientX);
+            };
+            canvas.onpointerup = () => { isScrubbingChart = false; };
+            canvas.onpointercancel = () => { isScrubbingChart = false; };
             canvas.onclick = (evt) => {
                 const cRect = canvas.getBoundingClientRect();
                 const cx = evt.clientX - cRect.left;
@@ -7994,6 +8046,8 @@
             setChecked('setting-pb-sound', userSettings.pbSoundEnabled !== false);
             setChecked('setting-wake-lock', userSettings.wakeLock);
             setChecked('setting-compact-mode', userSettings.compactMode);
+            setChecked('setting-gym-spotlight', Boolean(userSettings.gymSpotlightMode));
+            document.documentElement.classList.toggle('gym-spotlight-mode', Boolean(userSettings.gymSpotlightMode));
 
             const hudOn = userSettings.floorHudEnabled !== false;
             const sensLevel = Math.max(1, Math.min(5, Number(userSettings.floorHudSensitivity) || 2));
@@ -8893,3 +8947,126 @@
                 .replace(/"/g, '&quot;')
                 .replace(/\n/g, '\\n');
         }
+
+
+function toggleGymSpotlightMode(enabled) {
+    userSettings.gymSpotlightMode = Boolean(enabled);
+    document.documentElement.classList.toggle('gym-spotlight-mode', Boolean(enabled));
+    saveSettingsToStorage();
+    triggerHaptic(12);
+    showToast(enabled ? 'Gym Spotlight glare mode enabled' : 'Gym Spotlight glare mode off');
+}
+
+function scrollToCurrentActiveExercise() {
+    if (!activeWorkout) return;
+    const idx = (activeWorkout.exercises || []).findIndex(ex => Array.isArray(ex.sets) && ex.sets.some(s => !s.done));
+    const targetIdx = idx === -1 ? 0 : idx;
+    const el = document.querySelector(`[data-exercise-wrapper-idx="${targetIdx}"]`);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function updateStickyActiveExerciseDock() {
+    const dock = document.getElementById('sticky-active-exercise-dock');
+    const nameEl = document.getElementById('sticky-dock-ex-name');
+    const subEl = document.getElementById('sticky-dock-sub');
+    if (!dock || !activeWorkout || activeTab !== 'log') {
+        dock?.classList.add('hidden');
+        return;
+    }
+    const exs = activeWorkout.exercises || [];
+    const idx = exs.findIndex(ex => Array.isArray(ex.sets) && ex.sets.some(s => !s.done));
+    if (idx === -1 || !exs[idx]) {
+        dock.classList.add('hidden');
+        return;
+    }
+    const ex = exs[idx];
+    const nextSetIdx = ex.sets.findIndex(s => !s.done);
+    const doneCount = ex.sets.filter(s => s.done).length;
+    if (nameEl) nameEl.textContent = ex.name;
+    if (subEl) subEl.textContent = `Set ${nextSetIdx + 1}/${ex.sets.length} • ${doneCount} done`;
+    dock.classList.remove('hidden');
+}
+
+function buildSetGhostDeltaBadge(exName, setIdx, currentWeight, currentReps) {
+    const last = findLastSessionForExercise(exName);
+    const prevSet = last?.exercise?.sets?.[setIdx];
+    if (!prevSet) return '';
+    const prevW = parseFloat(prevSet.weight);
+    const currW = parseFloat(currentWeight);
+    if (isNaN(prevW) || isNaN(currW)) return '';
+    const diffW = Math.round((currW - prevW) * 100) / 100;
+    if (diffW > 0) {
+        return `<span class="set-ghost-delta bg-emerald-500/15 text-emerald-400">+${diffW}kg vs last</span>`;
+    }
+    if (diffW < 0) {
+        return `<span class="set-ghost-delta bg-amber-500/15 text-amber-300">${diffW}kg vs last</span>`;
+    }
+    const prevR = parseInt(prevSet.reps, 10);
+    const currR = parseInt(currentReps, 10);
+    if (!isNaN(prevR) && !isNaN(currR) && currR !== prevR) {
+        const diffR = currR - prevR;
+        return `<span class="set-ghost-delta ${diffR > 0 ? 'bg-sky-500/15 text-sky-400' : 'bg-slatecard text-slate-400'}">${diffR > 0 ? '+' : ''}${diffR} rep</span>`;
+    }
+    return '';
+}
+
+async function sharePrPosterCard(exerciseName, weight, reps, e1rm, prTagLabel) {
+    const accentHex = getComputedStyle(document.documentElement).getPropertyValue('--accent-hex').trim() || '#3b82f6';
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.fillStyle = '#09090b';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const glow = ctx.createRadialGradient(540, 420, 40, 540, 420, 650);
+    glow.addColorStop(0, accentHex + '55');
+    glow.addColorStop(1, 'transparent');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = accentHex;
+    ctx.lineWidth = 8;
+    ctx.strokeRect(48, 48, 984, 1254);
+
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = '800 32px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText(String(prTagLabel || 'PERSONAL BEST').toUpperCase(), 540, 220);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'italic 900 112px "Anton", Impact, sans-serif';
+    ctx.fillText('NEW PB', 540, 355);
+
+    ctx.fillStyle = '#e2e8f0';
+    ctx.font = '800 44px Inter, sans-serif';
+    ctx.fillText(String(exerciseName || 'LIFT').slice(0, 34), 540, 500);
+
+    ctx.fillStyle = accentHex;
+    ctx.font = '900 108px "JetBrains Mono", monospace';
+    ctx.fillText(`${weight} kg × ${reps}`, 540, 720);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '700 36px "JetBrains Mono", monospace';
+    ctx.fillText(`EST. 1RM: ${e1rm || '—'} kg`, 540, 830);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'italic 900 44px "Anton", Impact, sans-serif';
+    ctx.fillText("SAMBO'S SLAMBO", 540, 1185);
+
+    canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const file = new File([blob], 'sambo-pr-poster.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try { await navigator.share({ files: [file], title: "NEW PB — Sambo's Slambo" }); return; } catch (e) {}
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'sambo-pr-poster.png';
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }, 'image/png');
+}

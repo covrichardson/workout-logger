@@ -210,6 +210,17 @@
                     </div>
                 </div>
 
+                <!-- Sticky Active-Exercise Dock -->
+                <div id="sticky-active-exercise-dock" class="hidden sticky top-14 z-20 rounded-2xl bg-slatepanel/95 border border-emerald-500/50 px-3 py-2 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div id="sticky-dock-ex-name" class="text-xs font-extrabold text-white truncate">Active Lift</div>
+                        <div id="sticky-dock-sub" class="font-mono text-[10px] text-emerald-400 truncate">Set 1 of 3</div>
+                    </div>
+                    <button type="button" onclick="scrollToCurrentActiveExercise()" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-obsidian text-[10px] font-extrabold shrink-0">
+                        Jump ↓
+                    </button>
+                </div>
+
                 <!-- Active Exercise Cards Container -->
                 <div id="active-exercises-container" class="space-y-3.5">
                 </div>
@@ -598,6 +609,14 @@
                     <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Accent Colour Palette</div>
                     <div id="palette-swatches-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slatecard/60 border border-slateborder">
+                    <div>
+                        <div class="text-xs font-extrabold text-white">Gym Spotlight Mode</div>
+                        <div class="text-[11px] text-slate-400">Ultra-crisp borders for harsh overhead gym LEDs</div>
+                    </div>
+                    <input type="checkbox" id="setting-gym-spotlight" onchange="toggleGymSpotlightMode(this.checked)" class="w-5 h-5 accent-emerald-500 rounded">
                 </div>
 
                 <!-- Home Screen Background Animation Selector -->

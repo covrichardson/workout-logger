@@ -984,3 +984,43 @@ html.light-theme .exercise-card-surface {
         0 0 42px rgba(148, 163, 184, 0.50),
         inset 0 0 24px rgba(226, 232, 240, 0.16) !important;
 }
+
+/* ================================================================= */
+/* v2.39 FLAGSHIP UI POLISH                                          */
+/* ================================================================= */
+
+/* 1. Live Set-Row Ghost Deltas */
+.set-ghost-delta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 6px;
+}
+
+/* 5. Sticky Active-Exercise Dock */
+#sticky-active-exercise-dock {
+    backdrop-filter: blur(12px);
+    box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.55);
+}
+
+/* 6. Chart Scrubbing Readout */
+.chart-scrub-active {
+    cursor: crosshair !important;
+}
+
+/* Flagship #2: Gym Spotlight (High-Contrast Glare Mode) */
+html.gym-spotlight-mode body {
+    background-color: #ffffff !important;
+    color: #020617 !important;
+}
+html.gym-spotlight-mode .bg-slatepanel,
+html.gym-spotlight-mode .bg-obsidian {
+    background-color: #ffffff !important;
+    border-color: #0f172a !important;
+    border-width: 1.5px !important;
+}
+html.gym-spotlight-mode .set-control-btn {
+    border-color: #0f172a !important;
+    color: #020617 !important;
+}
