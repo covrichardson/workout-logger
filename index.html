@@ -64,6 +64,17 @@
                 </h1>
             </div>
 
+            <!-- Merged Active-Lift Jump Slot (replaces wordmark while scrolled away) -->
+            <div id="header-active-lift-slot" class="hidden min-w-0 flex-1 items-center justify-between gap-2 pr-1">
+                <div class="min-w-0">
+                    <div id="header-merged-lift-name" class="text-xs sm:text-sm font-extrabold text-white truncate">Active Lift</div>
+                    <div id="header-merged-lift-sub" class="font-mono text-[10px] font-bold text-emerald-400 truncate">Set 1/3</div>
+                </div>
+                <button type="button" id="header-merged-jump-btn" onclick="scrollToCurrentActiveExercise()" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-obsidian text-[10px] font-extrabold shrink-0 shadow">
+                    Jump ↑
+                </button>
+            </div>
+
             <!-- Right Controls: Install App + Rest Timer Pill + Locked Session Timer -->
             <div class="flex items-center gap-1.5 shrink-0">
                 <button id="header-install-btn" type="button" onclick="triggerPWAInstall()" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/50 text-emerald-300 text-xs font-extrabold transition">
@@ -210,19 +221,7 @@
                     </div>
                 </div>
 
-                <!-- Sticky Active-Exercise Dock (merges into top header when scrolled down) -->
-                <div id="sticky-active-exercise-dock" class="hidden is-hidden-dock rounded-2xl border px-3 py-2 flex items-center justify-between gap-2 max-w-2xl mx-auto">
-                    <div class="min-w-0 flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
-                        <div class="min-w-0">
-                            <div id="sticky-dock-ex-name" class="text-xs font-extrabold truncate">Active Lift</div>
-                            <div id="sticky-dock-sub" class="font-mono text-[10px] font-bold truncate">Set 1 of 3</div>
-                        </div>
-                    </div>
-                    <button type="button" onclick="scrollToCurrentActiveExercise()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-obsidian text-[10px] font-extrabold shrink-0">
-                        Jump to Lift ↑
-                    </button>
-                </div>
+
 
                 <!-- Active Exercise Cards Container -->
                 <div id="active-exercises-container" class="space-y-3.5">
@@ -812,7 +811,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.37</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.42</div>
     </main>
 
     <!-- Bottom Navigation Bar -->

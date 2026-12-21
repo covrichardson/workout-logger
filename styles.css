@@ -1079,3 +1079,23 @@ html.gym-spotlight-mode .set-control-btn {
     border-color: #0f172a !important;
     color: #020617 !important;
 }
+
+/* ================================================================= */
+/* v2.42 TRUE HEADER MERGE FOR ACTIVE LIFT JUMP                     */
+/* ================================================================= */
+header.is-merged-active-lift {
+    border-bottom-color: rgb(var(--accent-rgb)) !important;
+    box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.45);
+}
+header.is-merged-active-lift #header-brand-wrap {
+    display: none;
+}
+header.is-merged-active-lift #header-active-lift-slot {
+    display: flex !important;
+}
+html.light-theme header.is-merged-active-lift #header-merged-lift-name {
+    color: #0f172a !important;
+}
+html.light-theme header.is-merged-active-lift #header-merged-lift-sub {
+    color: rgb(var(--accent-rgb)) !important;
+}

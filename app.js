@@ -3248,6 +3248,7 @@
         function switchTab(tabName) {
             activeTab = tabName;
             closeGymKeypad();
+            if (tabName !== 'log') unmergeHeaderActiveLift();
             ['log', 'analytics', 'history', 'splits', 'settings'].forEach(t => {
                 const sec = document.getElementById(`tab-${t}`);
                 const btn = document.getElementById(`nav-btn-${t}`);
@@ -8958,85 +8959,80 @@ function toggleGymSpotlightMode(enabled) {
 }
 
 let stickyDockScrollBound = false;
+let headerJumpSuppressUntil = 0;
+
+function unmergeHeaderActiveLift() {
+    const headerEl = document.querySelector('header');
+    const slotEl = document.getElementById('header-active-lift-slot');
+    if (headerEl) headerEl.classList.remove('is-merged-active-lift');
+    if (slotEl) slotEl.classList.add('hidden');
+}
 
 function scrollToCurrentActiveExercise() {
     if (!activeWorkout) return;
     const idx = (activeWorkout.exercises || []).findIndex(ex => Array.isArray(ex.sets) && ex.sets.some(s => !s.done));
     const targetIdx = idx === -1 ? 0 : idx;
     const el = document.querySelector(`[data-exercise-wrapper-idx="${targetIdx}"]`);
+    headerJumpSuppressUntil = Date.now() + 750;
+    unmergeHeaderActiveLift();
     if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const headerEl = document.querySelector('header');
+        const offset = (headerEl ? headerEl.getBoundingClientRect().height : 64) + 14;
+        const targetTop = window.scrollY + el.getBoundingClientRect().top - offset;
+        window.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
     }
-    // Unmerge and hide dock once jumping back to active lift
-    const dock = document.getElementById('sticky-active-exercise-dock');
-    if (dock) {
-        dock.classList.remove('is-merged-header');
-        dock.classList.add('is-hidden-dock');
-    }
-    setTimeout(syncStickyDockMergeState, 420);
+    setTimeout(syncStickyDockMergeState, 780);
 }
 
 function syncStickyDockMergeState() {
-    const dock = document.getElementById('sticky-active-exercise-dock');
-    if (!dock || !activeWorkout || activeTab !== 'log') {
-        dock?.classList.add('hidden', 'is-hidden-dock');
-        dock?.classList.remove('is-merged-header');
+    const headerEl = document.querySelector('header');
+    const slotEl = document.getElementById('header-active-lift-slot');
+    if (!headerEl || !slotEl || !activeWorkout || activeTab !== 'log') {
+        unmergeHeaderActiveLift();
+        return;
+    }
+    if (Date.now() < headerJumpSuppressUntil) {
+        unmergeHeaderActiveLift();
         return;
     }
     const exs = activeWorkout.exercises || [];
     const idx = exs.findIndex(ex => Array.isArray(ex.sets) && ex.sets.some(s => !s.done));
     if (idx === -1 || !exs[idx]) {
-        dock.classList.add('hidden', 'is-hidden-dock');
-        dock.classList.remove('is-merged-header');
+        unmergeHeaderActiveLift();
         return;
     }
     const cardEl = document.querySelector(`[data-exercise-wrapper-idx="${idx}"]`);
     if (!cardEl) {
-        dock.classList.add('is-hidden-dock');
-        dock.classList.remove('is-merged-header');
+        unmergeHeaderActiveLift();
         return;
     }
-    const headerEl = document.querySelector('header');
-    const headerBottom = headerEl ? headerEl.getBoundingClientRect().bottom : 64;
+    const headerBottom = headerEl.getBoundingClientRect().bottom;
     const rect = cardEl.getBoundingClientRect();
-    const isCardVisible = rect.bottom > headerBottom + 24 && rect.top < window.innerHeight - 80;
+    // Merge into existing header whenever the active lift is scrolled above or below the viewport
+    const scrolledAway = rect.top < headerBottom - 6 || rect.bottom > window.innerHeight - 16;
 
-    dock.classList.remove('hidden');
-    if (!isCardVisible) {
-        // Scrolled away from active exercise: merge into the top header
-        dock.classList.remove('is-hidden-dock');
-        dock.classList.add('is-merged-header');
-        const jumpBtn = dock.querySelector('button');
-        if (jumpBtn) jumpBtn.textContent = rect.bottom <= headerBottom + 24 ? 'Jump to Lift ↑' : 'Jump to Lift ↓';
+    if (scrolledAway) {
+        const ex = exs[idx];
+        const nextSetIdx = ex.sets.findIndex(s => !s.done);
+        const doneCount = ex.sets.filter(s => s.done).length;
+        const nameEl = document.getElementById('header-merged-lift-name');
+        const subEl = document.getElementById('header-merged-lift-sub');
+        const jumpBtn = document.getElementById('header-merged-jump-btn');
+        if (nameEl) nameEl.textContent = ex.name;
+        if (subEl) subEl.textContent = `Set ${nextSetIdx + 1}/${ex.sets.length} • ${doneCount} done`;
+        if (jumpBtn) jumpBtn.textContent = rect.top < headerBottom - 6 ? 'Jump ↑' : 'Jump ↓';
+        headerEl.classList.add('is-merged-active-lift');
+        slotEl.classList.remove('hidden');
     } else {
-        // Active exercise is visible in viewport: unmerge and disappear
-        dock.classList.remove('is-merged-header');
-        dock.classList.add('is-hidden-dock');
+        unmergeHeaderActiveLift();
     }
 }
 
 function updateStickyActiveExerciseDock() {
-    const dock = document.getElementById('sticky-active-exercise-dock');
-    const nameEl = document.getElementById('sticky-dock-ex-name');
-    const subEl = document.getElementById('sticky-dock-sub');
-    if (!dock || !activeWorkout || activeTab !== 'log') {
-        dock?.classList.add('hidden', 'is-hidden-dock');
-        dock?.classList.remove('is-merged-header');
+    if (!activeWorkout || activeTab !== 'log') {
+        unmergeHeaderActiveLift();
         return;
     }
-    const exs = activeWorkout.exercises || [];
-    const idx = exs.findIndex(ex => Array.isArray(ex.sets) && ex.sets.some(s => !s.done));
-    if (idx === -1 || !exs[idx]) {
-        dock.classList.add('hidden', 'is-hidden-dock');
-        dock.classList.remove('is-merged-header');
-        return;
-    }
-    const ex = exs[idx];
-    const nextSetIdx = ex.sets.findIndex(s => !s.done);
-    const doneCount = ex.sets.filter(s => s.done).length;
-    if (nameEl) nameEl.textContent = ex.name;
-    if (subEl) subEl.textContent = `Set ${nextSetIdx + 1}/${ex.sets.length} • ${doneCount} done`;
-
     if (!stickyDockScrollBound) {
         stickyDockScrollBound = true;
         window.addEventListener('scroll', syncStickyDockMergeState, { passive: true });
