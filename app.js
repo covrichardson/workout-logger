@@ -1405,6 +1405,27 @@
             }
         }
 
+        function selectCableStackPinDirect(pinIdx) {
+            if (!gymKeypadState || !activeWorkout) return;
+            const { exIdx, setIdx } = gymKeypadState;
+            const ex = activeWorkout.exercises?.[exIdx];
+            const set = ex?.sets?.[setIdx];
+            if (!ex || !set) return;
+            const stack = getCableStackForExercise(ex.name);
+            if (!stack || stack[pinIdx] === undefined) return;
+            const nextVal = stack[pinIdx];
+            set.weight = nextVal;
+            gymKeypadState.buffer = String(nextVal);
+            gymKeypadState.freshEntry = true;
+            const meta = getExerciseMeta(ex.name);
+            const step = Number(ex.step || meta.step || userSettings.defaultWeightStep || 2.5);
+            refreshGymKeypadCableStepLabels(ex.name, nextVal, step);
+            triggerHaptic(10);
+            saveActiveWorkoutToStorage();
+            updateGymKeypadPlateVisualizer();
+            renderActiveWorkout();
+        }
+
         function toggleLibCustomStackCreator() {
             document.getElementById('lib-custom-stack-creator')?.classList.toggle('hidden');
         }
@@ -1620,6 +1641,45 @@
             const set = ex?.sets?.[gymKeypadState.setIdx];
             if (!ex || !set) {
                 box.classList.add('hidden');
+                return;
+            }
+
+            const cableStack = getCableStackForExercise(ex.name);
+            if (cableStack && cableStack.length > 0) {
+                box.classList.remove('hidden');
+                const currW = parseFloat(set.weight);
+                let activeIdx = 0;
+                if (!isNaN(currW)) {
+                    let bestDiff = Infinity;
+                    cableStack.forEach((p, idx) => {
+                        const d = Math.abs(p - currW);
+                        if (d < bestDiff) { bestDiff = d; activeIdx = idx; }
+                    });
+                }
+                const nextIdx = activeIdx < cableStack.length - 1 ? activeIdx + 1 : activeIdx;
+                const startIdx = Math.max(0, Math.min(cableStack.length - 7, activeIdx - 3));
+                const windowPins = cableStack.slice(startIdx, startIdx + 7);
+
+                const pinsHtml = windowPins.map((pinW, wIdx) => {
+                    const realIdx = startIdx + wIdx;
+                    const isCurr = realIdx === activeIdx;
+                    const isNext = realIdx === nextIdx && nextIdx !== activeIdx;
+                    const cls = isCurr ? 'is-current' : (isNext ? 'is-next-target' : '');
+                    return `<button type="button" onclick="selectCableStackPinDirect(${realIdx})"
+                        class="cable-pin-pill flex-1 min-w-[38px] py-1.5 px-1 rounded-lg border border-slateborder bg-slatepanel font-mono text-[10px] font-extrabold text-slate-300 text-center ${cls}">
+                        ${pinW}
+                    </button>`;
+                }).join('');
+
+                const nextPinW = cableStack[nextIdx];
+                const jumpDelta = Math.round((nextPinW - cableStack[activeIdx]) * 100) / 100;
+                box.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
+                        <span class="font-extrabold text-slate-300 truncate">Cable Stack Pin ${activeIdx + 1}/${cableStack.length} • <span class="text-emerald-400">${cableStack[activeIdx]} kg</span></span>
+                        <span class="font-bold text-amber-400 shrink-0">${nextIdx !== activeIdx ? `Next: ${nextPinW} kg (+${jumpDelta})` : 'MAX PIN'}</span>
+                    </div>
+                    <div class="flex items-center gap-1 pt-0.5">${pinsHtml}</div>
+                `;
                 return;
             }
 
@@ -3457,6 +3517,41 @@
             triggerHaptic(20);
         }
 
+        function buildExerciseSparklineSvg(exName) {
+            const chronological = [...sessions].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+            const vals = [];
+            for (const sess of chronological) {
+                const found = (sess.exercises || []).find(e => e.name.toLowerCase() === exName.toLowerCase());
+                if (!found || !Array.isArray(found.sets)) continue;
+                let best1RM = 0;
+                found.sets.forEach(s => {
+                    const effW = getEffectiveSetLoad(exName, s.weight);
+                    const reps = Number(s.reps) || 0;
+                    const e1 = computeOneRepMax(effW, reps);
+                    if (e1 > best1RM) best1RM = e1;
+                });
+                if (best1RM > 0) vals.push(best1RM);
+            }
+            const recent = vals.slice(-6);
+            if (recent.length < 2) return '';
+            const w = 44, h = 16, pad = 2;
+            const minV = Math.min(...recent);
+            const maxV = Math.max(...recent);
+            const span = Math.max(1, maxV - minV);
+            const pts = recent.map((v, i) => {
+                const x = pad + (i / (recent.length - 1)) * (w - pad * 2);
+                const y = (h - pad) - ((v - minV) / span) * (h - pad * 2);
+                return `${x.toFixed(1)},${y.toFixed(1)}`;
+            }).join(' ');
+            const isUp = recent[recent.length - 1] >= recent[0];
+            const stroke = isUp ? 'rgb(var(--accent-hover-rgb))' : '#f59e0b';
+            const lastPt = pts.split(' ').pop().split(',');
+            return `<svg class="lineup-sparkline" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">
+                <polyline fill="none" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>
+                <circle cx="${lastPt[0]}" cy="${lastPt[1]}" r="2.2" fill="${stroke}"/>
+            </svg>`;
+        }
+
         function updateSetupLineupAndMomentumOnly() {
             const briefingCard = document.getElementById('setup-split-briefing-card');
             const momentumCard = document.getElementById('setup-momentum-card');
@@ -3468,6 +3563,7 @@
                     ? exNames.map((exName, idx) => {
                         const meta = getExerciseMeta(exName);
                         const overload = getOverloadTargetForExercise(exName);
+                        const sparklineSvg = buildExerciseSparklineSvg(exName);
 
                         let targetChip = `<span class="font-mono text-[10px] font-bold text-slate-400 shrink-0">${escapeHtml(meta.targetRange || '3×8-12')}</span>`;
                         if (overload) {
@@ -3485,7 +3581,10 @@
                                     <span class="w-5 h-5 rounded-md bg-slatecard border border-slateborder flex items-center justify-center font-mono text-[10px] font-extrabold text-slate-300 shrink-0">${idx + 1}</span>
                                     <span class="text-xs font-extrabold text-white truncate">${escapeHtml(exName)}</span>
                                 </div>
-                                ${targetChip}
+                                <div class="flex items-center gap-2 shrink-0">
+                                    ${sparklineSvg}
+                                    ${targetChip}
+                                </div>
                             </div>
                         `;
                     }).join('')
@@ -8477,7 +8576,7 @@
                 slamWrap.innerHTML = `
                     <div class="w-full max-w-[420px] flex flex-col items-center gap-4">
                         <!-- Unobstructed Full-Width PB Card -->
-                        <div class="pb-barbell-card relative w-full rounded-3xl p-5 sm:p-6 text-center space-y-3 overflow-hidden">
+                        <div class="pb-barbell-card ${String(prTagLabel || '').includes('DOUBLE') ? 'pb-theme-double' : (String(prTagLabel || '').includes('1RM') ? 'pb-theme-e1rm' : 'pb-theme-load')} relative w-full rounded-3xl p-5 sm:p-6 text-center space-y-3 overflow-hidden">
                             <div class="relative inline-flex items-center justify-center gap-1.5 px-3.5 py-1 rounded-full border font-mono text-[10px] font-black tracking-widest uppercase"
                                 style="background: rgba(var(--accent-rgb), 0.22); border-color: rgb(var(--accent-hover-rgb)); color: #ffffff;">
                                 <span>👑</span>

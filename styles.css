@@ -913,3 +913,74 @@
             background: #272732;
             border-radius: 9999px;
         }
+
+/* ================================================================= */
+/* v2.38 UI & GRAPHICS POLISH                                        */
+/* ================================================================= */
+
+/* 4. Glassmorphic / Carbon Surface Polish */
+.bg-slatepanel {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0) 42%);
+    box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html.light-theme .bg-slatepanel {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.92) 100%);
+    box-shadow: 0 6px 20px -10px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+.exercise-card-surface {
+    box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+html.light-theme .exercise-card-surface {
+    box-shadow: 0 6px 18px -10px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+/* 1. Interactive Cable Stack Pin Visualiser */
+.cable-pin-pill {
+    transition: transform 160ms ease, background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+.cable-pin-pill.is-current {
+    background-color: rgb(var(--accent-rgb)) !important;
+    border-color: rgb(var(--accent-hover-rgb)) !important;
+    color: #ffffff !important;
+    box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.65);
+    transform: scale(1.06);
+}
+@keyframes cableNextPinPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+    50% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.12); }
+}
+.cable-pin-pill.is-next-target {
+    border-color: #f59e0b !important;
+    color: #fbbf24 !important;
+    animation: cableNextPinPulse 1.6s ease-in-out infinite;
+}
+
+/* 5. Mini Sparkline */
+.lineup-sparkline {
+    display: inline-block;
+    vertical-align: middle;
+    overflow: visible;
+}
+
+/* 6. Dynamic PB Card Themes */
+.pb-barbell-card.pb-theme-double {
+    border-color: #f59e0b !important;
+    box-shadow:
+        0 28px 65px -10px rgba(0, 0, 0, 0.94),
+        0 0 48px rgba(245, 158, 11, 0.62),
+        inset 0 0 30px rgba(251, 191, 36, 0.24) !important;
+}
+.pb-barbell-card.pb-theme-e1rm {
+    border-color: #38bdf8 !important;
+    box-shadow:
+        0 28px 65px -10px rgba(0, 0, 0, 0.94),
+        0 0 46px rgba(56, 189, 248, 0.55),
+        inset 0 0 28px rgba(56, 189, 248, 0.20) !important;
+}
+.pb-barbell-card.pb-theme-load {
+    border-color: #94a3b8 !important;
+    box-shadow:
+        0 28px 65px -10px rgba(0, 0, 0, 0.94),
+        0 0 42px rgba(148, 163, 184, 0.50),
+        inset 0 0 24px rgba(226, 232, 240, 0.16) !important;
+}
