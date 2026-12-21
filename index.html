@@ -526,6 +526,38 @@
                 </div>
             </div>
 
+            <!-- Slambo Wrapped Story Deck Card -->
+            <div class="bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-white">Slambo Wrapped</h3>
+                        <p class="text-xs text-slate-400">Multi-slide gym persona, peak lift &amp; PNG story exporter</p>
+                    </div>
+                    <button type="button" onclick="openSlamboWrappedModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian text-xs font-extrabold shadow shrink-0 transition">
+                        Launch Wrapped
+                    </button>
+                </div>
+            </div>
+
+            <!-- Time-Travel Session Diff Card -->
+            <div class="bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm font-extrabold text-white">Time-Travel Session Diff</h3>
+                        <p class="text-xs text-slate-400">Compare today's PRs, tonnage &amp; library against any past date</p>
+                    </div>
+                    <span class="px-2 py-1 rounded-lg bg-slatecard border border-slateborder font-mono text-[10px] font-bold text-emerald-400 shrink-0">DIFF</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="date" id="time-travel-diff-date" onchange="renderTimeTravelDiff()" class="flex-1 h-9 px-2.5 rounded-xl bg-obsidian border border-slateborder font-mono text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-emerald-500">
+                    <button type="button" onclick="renderTimeTravelDiff()" class="h-9 px-3 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-extrabold text-emerald-400 shrink-0">
+                        Compare
+                    </button>
+                </div>
+                <div id="time-travel-diff-results" class="space-y-2 text-xs">
+                </div>
+            </div>
+
             <!-- Dedicated Weekly Slambo Recap Card -->
             <div class="bg-slatepanel border border-slateborder rounded-2xl p-4 flex items-center justify-between gap-3">
                 <div class="min-w-0">
@@ -811,7 +843,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.42</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.43</div>
     </main>
 
     <!-- Bottom Navigation Bar -->

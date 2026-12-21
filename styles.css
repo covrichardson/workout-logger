@@ -1099,3 +1099,28 @@ html.light-theme header.is-merged-active-lift #header-merged-lift-name {
 html.light-theme header.is-merged-active-lift #header-merged-lift-sub {
     color: rgb(var(--accent-rgb)) !important;
 }
+
+/* ================================================================= */
+/* v2.43 SLAMBO WRAPPED & TIME-TRAVEL SESSION DIFF                  */
+/* ================================================================= */
+.wrapped-slide-card {
+    background: radial-gradient(circle at 85% 15%, rgba(var(--accent-rgb), 0.24), transparent 55%),
+                linear-gradient(160deg, #121216 0%, #09090b 100%);
+    border: 1.5px solid rgba(var(--accent-rgb), 0.55);
+    box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.75);
+}
+html.light-theme .wrapped-slide-card {
+    background: radial-gradient(circle at 85% 15%, rgba(var(--accent-rgb), 0.14), transparent 55%),
+                linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%);
+    border-color: rgb(var(--accent-rgb));
+}
+.diff-badge-up {
+    background: rgba(16, 185, 129, 0.16);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.45);
+}
+.diff-badge-down {
+    background: rgba(244, 63, 94, 0.16);
+    color: #fb7185;
+    border: 1px solid rgba(244, 63, 94, 0.45);
+}
