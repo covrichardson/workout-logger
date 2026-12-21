@@ -210,14 +210,17 @@
                     </div>
                 </div>
 
-                <!-- Sticky Active-Exercise Dock -->
-                <div id="sticky-active-exercise-dock" class="hidden sticky top-14 z-20 rounded-2xl bg-slatepanel/95 border border-emerald-500/50 px-3 py-2 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <div id="sticky-dock-ex-name" class="text-xs font-extrabold text-white truncate">Active Lift</div>
-                        <div id="sticky-dock-sub" class="font-mono text-[10px] text-emerald-400 truncate">Set 1 of 3</div>
+                <!-- Sticky Active-Exercise Dock (merges into top header when scrolled down) -->
+                <div id="sticky-active-exercise-dock" class="hidden is-hidden-dock rounded-2xl border px-3 py-2 flex items-center justify-between gap-2 max-w-2xl mx-auto">
+                    <div class="min-w-0 flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+                        <div class="min-w-0">
+                            <div id="sticky-dock-ex-name" class="text-xs font-extrabold truncate">Active Lift</div>
+                            <div id="sticky-dock-sub" class="font-mono text-[10px] font-bold truncate">Set 1 of 3</div>
+                        </div>
                     </div>
-                    <button type="button" onclick="scrollToCurrentActiveExercise()" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-obsidian text-[10px] font-extrabold shrink-0">
-                        Jump ↓
+                    <button type="button" onclick="scrollToCurrentActiveExercise()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 text-obsidian text-[10px] font-extrabold shrink-0">
+                        Jump to Lift ↑
                     </button>
                 </div>
 

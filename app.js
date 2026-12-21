@@ -8957,12 +8957,62 @@ function toggleGymSpotlightMode(enabled) {
     showToast(enabled ? 'Gym Spotlight glare mode enabled' : 'Gym Spotlight glare mode off');
 }
 
+let stickyDockScrollBound = false;
+
 function scrollToCurrentActiveExercise() {
     if (!activeWorkout) return;
     const idx = (activeWorkout.exercises || []).findIndex(ex => Array.isArray(ex.sets) && ex.sets.some(s => !s.done));
     const targetIdx = idx === -1 ? 0 : idx;
     const el = document.querySelector(`[data-exercise-wrapper-idx="${targetIdx}"]`);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    // Unmerge and hide dock once jumping back to active lift
+    const dock = document.getElementById('sticky-active-exercise-dock');
+    if (dock) {
+        dock.classList.remove('is-merged-header');
+        dock.classList.add('is-hidden-dock');
+    }
+    setTimeout(syncStickyDockMergeState, 420);
+}
+
+function syncStickyDockMergeState() {
+    const dock = document.getElementById('sticky-active-exercise-dock');
+    if (!dock || !activeWorkout || activeTab !== 'log') {
+        dock?.classList.add('hidden', 'is-hidden-dock');
+        dock?.classList.remove('is-merged-header');
+        return;
+    }
+    const exs = activeWorkout.exercises || [];
+    const idx = exs.findIndex(ex => Array.isArray(ex.sets) && ex.sets.some(s => !s.done));
+    if (idx === -1 || !exs[idx]) {
+        dock.classList.add('hidden', 'is-hidden-dock');
+        dock.classList.remove('is-merged-header');
+        return;
+    }
+    const cardEl = document.querySelector(`[data-exercise-wrapper-idx="${idx}"]`);
+    if (!cardEl) {
+        dock.classList.add('is-hidden-dock');
+        dock.classList.remove('is-merged-header');
+        return;
+    }
+    const headerEl = document.querySelector('header');
+    const headerBottom = headerEl ? headerEl.getBoundingClientRect().bottom : 64;
+    const rect = cardEl.getBoundingClientRect();
+    const isCardVisible = rect.bottom > headerBottom + 24 && rect.top < window.innerHeight - 80;
+
+    dock.classList.remove('hidden');
+    if (!isCardVisible) {
+        // Scrolled away from active exercise: merge into the top header
+        dock.classList.remove('is-hidden-dock');
+        dock.classList.add('is-merged-header');
+        const jumpBtn = dock.querySelector('button');
+        if (jumpBtn) jumpBtn.textContent = rect.bottom <= headerBottom + 24 ? 'Jump to Lift ↑' : 'Jump to Lift ↓';
+    } else {
+        // Active exercise is visible in viewport: unmerge and disappear
+        dock.classList.remove('is-merged-header');
+        dock.classList.add('is-hidden-dock');
+    }
 }
 
 function updateStickyActiveExerciseDock() {
@@ -8970,13 +9020,15 @@ function updateStickyActiveExerciseDock() {
     const nameEl = document.getElementById('sticky-dock-ex-name');
     const subEl = document.getElementById('sticky-dock-sub');
     if (!dock || !activeWorkout || activeTab !== 'log') {
-        dock?.classList.add('hidden');
+        dock?.classList.add('hidden', 'is-hidden-dock');
+        dock?.classList.remove('is-merged-header');
         return;
     }
     const exs = activeWorkout.exercises || [];
     const idx = exs.findIndex(ex => Array.isArray(ex.sets) && ex.sets.some(s => !s.done));
     if (idx === -1 || !exs[idx]) {
-        dock.classList.add('hidden');
+        dock.classList.add('hidden', 'is-hidden-dock');
+        dock.classList.remove('is-merged-header');
         return;
     }
     const ex = exs[idx];
@@ -8984,7 +9036,13 @@ function updateStickyActiveExerciseDock() {
     const doneCount = ex.sets.filter(s => s.done).length;
     if (nameEl) nameEl.textContent = ex.name;
     if (subEl) subEl.textContent = `Set ${nextSetIdx + 1}/${ex.sets.length} • ${doneCount} done`;
-    dock.classList.remove('hidden');
+
+    if (!stickyDockScrollBound) {
+        stickyDockScrollBound = true;
+        window.addEventListener('scroll', syncStickyDockMergeState, { passive: true });
+        window.addEventListener('resize', syncStickyDockMergeState, { passive: true });
+    }
+    syncStickyDockMergeState();
 }
 
 function buildSetGhostDeltaBadge(exName, setIdx, currentWeight, currentReps) {

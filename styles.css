@@ -998,10 +998,65 @@ html.light-theme .exercise-card-surface {
     border-radius: 6px;
 }
 
-/* 5. Sticky Active-Exercise Dock */
+/* 5. Sticky Active-Exercise Dock (High-Contrast + Header Merge) */
 #sticky-active-exercise-dock {
-    backdrop-filter: blur(12px);
-    box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.55);
+    position: sticky;
+    top: 0;
+    z-index: 35;
+    backdrop-filter: blur(14px);
+    background-color: #121216 !important;
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(18, 18, 22, 0.96) 100%) !important;
+    border-color: rgba(var(--accent-rgb), 0.65) !important;
+    box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.65);
+    transition: all 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+#sticky-active-exercise-dock #sticky-dock-ex-name {
+    color: #f8fafc !important;
+}
+#sticky-active-exercise-dock #sticky-dock-sub {
+    color: rgb(var(--accent-hover-rgb)) !important;
+}
+html.light-theme #sticky-active-exercise-dock {
+    background-color: #ffffff !important;
+    background-image: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) !important;
+    border-color: rgb(var(--accent-rgb)) !important;
+    box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.22);
+}
+html.light-theme #sticky-active-exercise-dock #sticky-dock-ex-name {
+    color: #0f172a !important;
+}
+html.light-theme #sticky-active-exercise-dock #sticky-dock-sub {
+    color: rgb(var(--accent-rgb)) !important;
+}
+
+/* Merged into existing sticky header while scrolled past active lift */
+#sticky-active-exercise-dock.is-merged-header {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 40 !important;
+    border-radius: 0 !important;
+    border-top: 0 !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    border-bottom: 2px solid rgb(var(--accent-rgb)) !important;
+    padding-left: max(0.75rem, env(safe-area-inset-left)) !important;
+    padding-right: max(0.75rem, env(safe-area-inset-right)) !important;
+    padding-top: max(0.6rem, env(safe-area-inset-top)) !important;
+    padding-bottom: 0.6rem !important;
+    box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.55) !important;
+}
+#sticky-active-exercise-dock.is-hidden-dock {
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transform: translateY(-10px) !important;
+    max-height: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    margin: 0 !important;
+    border-width: 0 !important;
+    overflow: hidden !important;
 }
 
 /* 6. Chart Scrubbing Readout */
