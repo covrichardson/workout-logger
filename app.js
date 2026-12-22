@@ -3240,6 +3240,7 @@
             justToggledExpandIdx = null;
             supersetNextTargetSetKey = null;
             updateFloorFlatOverlayContent();
+            updateStickyActiveExerciseDock();
         }
 
         function unlinkSupersetGroup(groupId) {
@@ -3305,6 +3306,7 @@
                 }
                 renderActiveWorkout();
             } else {
+                unmergeHeaderActiveLift();
                 setupEl?.classList.remove('hidden');
                 activeEl?.classList.add('hidden');
                 if (timerWrap) {
@@ -4003,6 +4005,7 @@
             hideFloorFlatOverlay();
             stopActiveDurationTicker();
             stopActiveRestTimer();
+            unmergeHeaderActiveLift();
             activeWorkout = null;
             saveActiveWorkoutToStorage();
             renderLogTabView();
@@ -4108,6 +4111,7 @@
 
             stopActiveDurationTicker();
             stopActiveRestTimer();
+            unmergeHeaderActiveLift();
             activeWorkout = null;
             saveActiveWorkoutToStorage();
             renderLogTabView();
@@ -8997,7 +9001,8 @@ function scrollToCurrentActiveExercise() {
 function syncStickyDockMergeState() {
     const headerEl = document.querySelector('header');
     const slotEl = document.getElementById('header-active-lift-slot');
-    if (!headerEl || !slotEl || !activeWorkout || activeTab !== 'log') {
+    const activeView = document.getElementById('active-workout-view');
+    if (!headerEl || !slotEl || !activeWorkout || activeTab !== 'log' || !activeView || activeView.classList.contains('hidden')) {
         unmergeHeaderActiveLift();
         return;
     }
