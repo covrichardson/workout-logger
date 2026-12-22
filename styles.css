@@ -1101,26 +1101,45 @@ html.light-theme header.is-merged-active-lift #header-merged-lift-sub {
 }
 
 /* ================================================================= */
-/* v2.43 SLAMBO WRAPPED & TIME-TRAVEL SESSION DIFF                  */
+/* WORKOUT TOP HEADER & KPI CARD POLISH (NO EMOJIS)                  */
 /* ================================================================= */
-.wrapped-slide-card {
-    background: radial-gradient(circle at 85% 15%, rgba(var(--accent-rgb), 0.24), transparent 55%),
-                linear-gradient(160deg, #121216 0%, #09090b 100%);
-    border: 1.5px solid rgba(var(--accent-rgb), 0.55);
-    box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.75);
+.workout-top-card {
+    border-radius: 22px;
+    box-shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.25);
 }
-html.light-theme .wrapped-slide-card {
-    background: radial-gradient(circle at 85% 15%, rgba(var(--accent-rgb), 0.14), transparent 55%),
-                linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%);
-    border-color: rgb(var(--accent-rgb));
+.workout-kpi-card {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 100%);
+    border-radius: 16px;
 }
-.diff-badge-up {
-    background: rgba(16, 185, 129, 0.16);
-    color: #10b981;
-    border: 1px solid rgba(16, 185, 129, 0.45);
+html.light-theme .workout-kpi-card {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border-color: #cbd5e1 !important;
 }
-.diff-badge-down {
-    background: rgba(244, 63, 94, 0.16);
-    color: #fb7185;
-    border: 1px solid rgba(244, 63, 94, 0.45);
+.workout-ring-svg {
+    width: 44px;
+    height: 44px;
+    transform: rotate(-90deg);
+}
+.workout-ring-track {
+    fill: none;
+    stroke: rgba(148, 163, 184, 0.25);
+    stroke-width: 4;
+}
+.workout-ring-fill {
+    fill: none;
+    stroke: rgb(var(--accent-rgb));
+    stroke-width: 4;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 320ms ease;
+}
+.workout-pill-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--slateborder, #cbd5e1);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
 }

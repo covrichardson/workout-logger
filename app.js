@@ -2868,7 +2868,15 @@
             const kpiPrs = document.getElementById('kpi-prs');
             const progressFill = document.getElementById('active-session-progress-fill');
 
+            const setsPct = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
             if (kpiSets) kpiSets.textContent = `${doneSets} / ${totalSets}`;
+            const kpiSetsPct = document.getElementById('kpi-sets-pct');
+            if (kpiSetsPct) kpiSetsPct.textContent = `${setsPct}%`;
+            const ringCircle = document.getElementById('kpi-sets-ring-circle');
+            if (ringCircle) {
+                const circumference = 119.38;
+                ringCircle.style.strokeDashoffset = String(circumference * (1 - Math.min(100, setsPct) / 100));
+            }
             const roundedTargetVol = Math.round(totalVolume);
             if (kpiVol) {
                 animateTonnageRollUp(kpiVol, lastRenderedKpiVolume, roundedTargetVol);
@@ -2901,15 +2909,17 @@
             const prevSplitData = findLastSessionForSplit(activeWorkout.splitId, activeWorkout.splitName);
 
             if (ghostWrap) {
+                const targetSubEl = document.getElementById('kpi-volume-target-sub');
+                const ghostCurrEl = document.getElementById('kpi-tonnage-ghost-current');
                 if (prevSplitData && prevSplitData.volume > 0) {
                     ghostWrap.classList.remove('hidden');
                     const targetVol = prevSplitData.volume;
                     const ratioPct = Math.round((roundedTargetVol / targetVol) * 100);
                     const surpassed = roundedTargetVol >= targetVol;
+                    if (targetSubEl) targetSubEl.textContent = `Target: ${targetVol.toLocaleString()} kg`;
+                    if (ghostCurrEl) ghostCurrEl.textContent = `${roundedTargetVol.toLocaleString()} kg`;
                     if (ghostLabel) {
-                        ghostLabel.textContent = surpassed
-                            ? `★ Surpassed Last ${activeWorkout.splitName}: ${roundedTargetVol.toLocaleString()} / ${targetVol.toLocaleString()} kg`
-                            : `Target to Beat (Last Split): ${roundedTargetVol.toLocaleString()} / ${targetVol.toLocaleString()} kg`;
+                        ghostLabel.textContent = `Target: ${targetVol.toLocaleString()} kg`;
                         ghostLabel.className = surpassed ? 'font-extrabold text-amber-400 truncate' : 'font-bold text-slate-400 truncate';
                     }
                     if (ghostPctEl) {
@@ -6794,7 +6804,6 @@
                 `;
             }).join('');
 
-            renderTimeTravelDiff();
             if (justToggledHistorySessionId) {
                 const toggledId = justToggledHistorySessionId;
                 justToggledHistorySessionId = null;
@@ -9124,260 +9133,4 @@ async function sharePrPosterCard(exerciseName, weight, reps, e1rm, prTagLabel) {
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 4000);
     }, 'image/png');
-}
-
-
-// =====================================================================
-// v2.43 SLAMBO WRAPPED & TIME-TRAVEL SESSION DIFF
-// =====================================================================
-let slamboWrappedSlideIdx = 0;
-
-function computeSlamboWrappedData() {
-    const totalSessions = sessions.length;
-    const lifetime = computeLifetimeIronStats(sessions);
-    let totalSets = 0;
-    let failureSets = 0;
-    let cableSets = 0;
-    let supersetSessions = 0;
-    const liftTonnage = new Map();
-    const liftBestE1rm = new Map();
-
-    sessions.forEach(sess => {
-        const exs = sess.exercises || [];
-        if (exs.some(e => e.supersetGroup)) supersetSessions++;
-        exs.forEach(ex => {
-            const meta = getExerciseMeta(ex.name);
-            if (meta.isCableMachine) cableSets += (ex.sets || []).length;
-            (ex.sets || []).forEach(s => {
-                totalSets++;
-                if (s.type === 'failure') failureSets++;
-                const effW = getEffectiveSetLoad(ex.name, s.weight);
-                const reps = Number(s.reps) || 0;
-                const vol = effW * reps;
-                liftTonnage.set(ex.name, (liftTonnage.get(ex.name) || 0) + vol);
-                const e1 = computeOneRepMax(effW, reps);
-                if (e1 > (liftBestE1rm.get(ex.name) || 0)) {
-                    liftBestE1rm.set(ex.name, e1);
-                }
-            });
-        });
-    });
-
-    const topLiftEntry = Array.from(liftTonnage.entries()).sort((a, b) => b[1] - a[1])[0] || ['None Yet', 0];
-    const topE1rmEntry = Array.from(liftBestE1rm.entries()).sort((a, b) => b[1] - a[1])[0] || ['None Yet', 0];
-
-    let persona = 'Tonnage Grinder';
-    let personaDesc = 'Relentless working-set volume across every split.';
-    if (totalSets > 0 && failureSets / totalSets >= 0.18) {
-        persona = 'Failure Merchant';
-        personaDesc = 'You tag [F] and squeeze every last fibre out of the stack.';
-    } else if (totalSets > 0 && cableSets / totalSets >= 0.35) {
-        persona = 'Pin-Stack Surgeon';
-        personaDesc = 'Surgical micro-jumps across cable stacks and unilateral lines.';
-    } else if (totalSessions > 0 && supersetSessions / totalSessions >= 0.5) {
-        persona = 'Superset Speedrunner';
-        personaDesc = 'Zero-rest pairings turning sessions into high-output bundles.';
-    }
-
-    return {
-        totalSessions,
-        totalSets,
-        failureSets,
-        totalKg: lifetime.totalKg,
-        rankName: lifetime.currentRank.name,
-        rankBadge: lifetime.currentRank.badge,
-        topLiftName: topLiftEntry[0],
-        topLiftKg: Math.round(topLiftEntry[1]),
-        topE1rmName: topE1rmEntry[0],
-        topE1rmKg: topE1rmEntry[1],
-        persona,
-        personaDesc
-    };
-}
-
-function openSlamboWrappedModal(slideIdx = 0) {
-    slamboWrappedSlideIdx = Math.max(0, Math.min(3, slideIdx));
-    const d = computeSlamboWrappedData();
-    const slides = [
-        {
-            kicker: 'SLIDE 1 / 4 • LIFETIME IRON',
-            headline: `${d.totalKg.toLocaleString()} KG`,
-            sub: `${d.rankBadge} • ${d.rankName}`,
-            detail: `${d.totalSessions} sessions • ${d.totalSets} working sets logged`
-        },
-        {
-            kicker: 'SLIDE 2 / 4 • GYM ARCHETYPE',
-            headline: d.persona.toUpperCase(),
-            sub: `${d.failureSets} [F] failure sets`,
-            detail: d.personaDesc
-        },
-        {
-            kicker: 'SLIDE 3 / 4 • HEAVYWEIGHT WORKHORSE',
-            headline: d.topLiftName,
-            sub: `${d.topLiftKg.toLocaleString()} kg cumulative volume`,
-            detail: 'Highest total tonnage contribution in your logbook'
-        },
-        {
-            kicker: 'SLIDE 4 / 4 • PEAK EST. 1RM',
-            headline: `${d.topE1rmKg} KG`,
-            sub: d.topE1rmName,
-            detail: 'Top calculated one-rep max across all recorded lifts'
-        }
-    ];
-    const curr = slides[slamboWrappedSlideIdx];
-
-    openModal(`
-        <div class="space-y-3.5">
-            <div class="flex items-center justify-between gap-2">
-                <span class="font-mono text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">${escapeHtml(curr.kicker)}</span>
-                <button type="button" onclick="closeModal()" class="text-xs font-bold text-slate-400 hover:text-white px-2 py-1">✕</button>
-            </div>
-            <div class="wrapped-slide-card rounded-2xl p-6 text-center space-y-2.5">
-                <div class="font-mono text-xs font-extrabold uppercase text-amber-400">${escapeHtml(curr.sub)}</div>
-                <div class="slambo-wordmark text-3xl sm:text-4xl text-white break-words">${escapeHtml(curr.headline)}</div>
-                <p class="text-xs text-slate-300 leading-relaxed">${escapeHtml(curr.detail)}</p>
-            </div>
-            <div class="flex items-center justify-between gap-2">
-                <button type="button" onclick="openSlamboWrappedModal(${(slamboWrappedSlideIdx + 3) % 4})" class="px-3 py-2 rounded-xl bg-slatecard border border-slateborder text-xs font-extrabold text-slate-200">← Prev</button>
-                <div class="flex items-center gap-1.5">
-                    ${[0, 1, 2, 3].map(i => `<span class="h-1.5 rounded-full ${i === slamboWrappedSlideIdx ? 'w-5 bg-emerald-500' : 'w-1.5 bg-slate-600'}"></span>`).join('')}
-                </div>
-                <button type="button" onclick="openSlamboWrappedModal((${slamboWrappedSlideIdx} + 1) % 4)" class="px-3 py-2 rounded-xl bg-slatecard border border-slateborder text-xs font-extrabold text-slate-200">Next →</button>
-            </div>
-            <button type="button" onclick="exportSlamboWrappedSlidePng(${slamboWrappedSlideIdx})" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian text-xs font-extrabold shadow">
-                Export Slide PNG
-            </button>
-        </div>
-    `);
-}
-
-async function exportSlamboWrappedSlidePng(slideIdx) {
-    const d = computeSlamboWrappedData();
-    const accentHex = getComputedStyle(document.documentElement).getPropertyValue('--accent-hex').trim() || '#3b82f6';
-    const slides = [
-        { kicker: 'SLAMBO WRAPPED • TOTAL IRON', big: `${d.totalKg.toLocaleString()} KG`, sub: `${d.rankBadge} ${d.rankName}`, foot: `${d.totalSessions} SESSIONS • ${d.totalSets} SETS` },
-        { kicker: 'SLAMBO WRAPPED • PERSONA', big: d.persona.toUpperCase(), sub: `${d.failureSets} [F] SETS`, foot: d.personaDesc },
-        { kicker: 'SLAMBO WRAPPED • TOP LIFT', big: d.topLiftName.slice(0, 24).toUpperCase(), sub: `${d.topLiftKg.toLocaleString()} KG VOLUME`, foot: "SAMBO'S SLAMBO" },
-        { kicker: 'SLAMBO WRAPPED • PEAK 1RM', big: `${d.topE1rmKg} KG`, sub: d.topE1rmName.slice(0, 28).toUpperCase(), foot: "SAMBO'S SLAMBO" }
-    ];
-    const s = slides[slideIdx] || slides[0];
-
-    const canvas = document.createElement('canvas');
-    canvas.width = 1080;
-    canvas.height = 1350;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    ctx.fillStyle = '#09090b';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    const glow = ctx.createRadialGradient(840, 260, 30, 840, 260, 720);
-    glow.addColorStop(0, accentHex + '66');
-    glow.addColorStop(1, 'transparent');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    ctx.strokeStyle = accentHex;
-    ctx.lineWidth = 8;
-    ctx.strokeRect(48, 48, 984, 1254);
-
-    ctx.fillStyle = accentHex;
-    ctx.font = '800 32px "JetBrains Mono", monospace';
-    ctx.textAlign = 'center';
-    ctx.fillText(s.kicker, 540, 250);
-
-    ctx.fillStyle = '#fbbf24';
-    ctx.font = '800 44px "JetBrains Mono", monospace';
-    ctx.fillText(s.sub, 540, 440);
-
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'italic 900 104px "Anton", Impact, sans-serif';
-    ctx.fillText(s.big, 540, 680);
-
-    ctx.fillStyle = '#cbd5e1';
-    ctx.font = '700 34px Inter, sans-serif';
-    ctx.fillText(s.foot.slice(0, 46), 540, 1170);
-
-    canvas.toBlob(async (blob) => {
-        if (!blob) return;
-        const fileName = `sambo-wrapped-slide-${slideIdx + 1}.png`;
-        const file = new File([blob], fileName, { type: 'image/png' });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            try { await navigator.share({ files: [file], title: "Sambo's Slambo Wrapped" }); return; } catch (e) {}
-        }
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = fileName;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 4000);
-    }, 'image/png');
-}
-
-function renderTimeTravelDiff() {
-    const dateInput = document.getElementById('time-travel-diff-date');
-    const resultsEl = document.getElementById('time-travel-diff-results');
-    if (!resultsEl) return;
-
-    const sortedDates = Array.from(new Set(sessions.map(s => s.date).filter(Boolean))).sort();
-    if (dateInput && !dateInput.value) {
-        dateInput.value = sortedDates[0] || getTodayIsoDate();
-    }
-    const cutoff = dateInput?.value || getTodayIsoDate();
-
-    const pastSessions = sessions.filter(s => (s.date || '') <= cutoff);
-    const pastStats = computeLifetimeIronStats(pastSessions);
-    const nowStats = computeLifetimeIronStats(sessions);
-
-    const deltaKg = nowStats.totalKg - pastStats.totalKg;
-    const deltaSessions = sessions.length - pastSessions.length;
-
-    const pastBest = new Map();
-    const nowBest = new Map();
-    const collectBest = (list, targetMap) => {
-        list.forEach(sess => {
-            (sess.exercises || []).forEach(ex => {
-                (ex.sets || []).forEach(s => {
-                    const e1 = computeOneRepMax(getEffectiveSetLoad(ex.name, s.weight), Number(s.reps) || 0);
-                    if (e1 > (targetMap.get(ex.name) || 0)) targetMap.set(ex.name, e1);
-                });
-            });
-        });
-    };
-    collectBest(pastSessions, pastBest);
-    collectBest(sessions, nowBest);
-
-    const movers = [];
-    nowBest.forEach((nowVal, lift) => {
-        const prevVal = pastBest.get(lift) || 0;
-        if (prevVal > 0 && nowVal !== prevVal) {
-            movers.push({ lift, diff: Math.round((nowVal - prevVal) * 10) / 10, nowVal });
-        }
-    });
-    movers.sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff));
-
-    const moversHtml = movers.slice(0, 4).map(m => `
-        <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-obsidian/80 border border-slateborder">
-            <span class="font-bold text-white truncate">${escapeHtml(m.lift)}</span>
-            <span class="px-2 py-0.5 rounded-md font-mono text-[10px] font-extrabold ${m.diff >= 0 ? 'diff-badge-up' : 'diff-badge-down'}">
-                ${m.diff >= 0 ? '+' : ''}${m.diff} kg e1RM
-            </span>
-        </div>
-    `).join('');
-
-    resultsEl.innerHTML = `
-        <div class="grid grid-cols-2 gap-2">
-            <div class="p-2.5 rounded-xl bg-obsidian/80 border border-slateborder">
-                <div class="text-[10px] font-bold uppercase text-slate-400">Tonnage Delta</div>
-                <div class="font-mono font-extrabold text-sm ${deltaKg >= 0 ? 'text-emerald-400' : 'text-rose-400'} mt-0.5">
-                    ${deltaKg >= 0 ? '+' : ''}${deltaKg.toLocaleString()} kg
-                </div>
-            </div>
-            <div class="p-2.5 rounded-xl bg-obsidian/80 border border-slateborder">
-                <div class="text-[10px] font-bold uppercase text-slate-400">Sessions Added</div>
-                <div class="font-mono font-extrabold text-sm text-white mt-0.5">+${deltaSessions}</div>
-            </div>
-        </div>
-        ${moversHtml || `<div class="text-[11px] text-slate-400 text-center py-1">Pick an earlier logged date to see lift-by-lift e1RM movement.</div>`}
-    `;
 }

@@ -164,54 +164,84 @@
             <!-- VIEW B: Active Workout Session -->
             <div id="active-workout-view" class="hidden space-y-4">
                 <!-- Session Top Status & Live KPIs -->
-                <div class="bg-slatepanel border border-slateborder rounded-2xl p-3.5 space-y-3">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="min-w-0">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span id="active-split-title" class="text-base sm:text-lg font-extrabold text-white truncate">Chest & Tris</span>
-                            </div>
-                            <div class="flex items-center gap-2 mt-1">
-                                <input type="date" id="active-date-input" onchange="updateActiveWorkoutDate(this.value)" class="bg-obsidian border border-slateborder rounded-lg px-2 py-1 text-xs font-mono font-bold text-slate-300 focus:outline-none focus:ring-1 focus:ring-emerald-500">
-                                <span class="text-[11px] text-slate-400">Metric (kg)</span>
-                            </div>
+                <div class="workout-top-card bg-slatepanel border border-slateborder p-4 space-y-3.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>
+                            <span id="active-split-title" class="text-lg sm:text-xl font-black text-white truncate">Chest &amp; Tris</span>
                         </div>
-                        <button type="button" onclick="confirmCancelWorkout()" class="px-2.5 py-1.5 rounded-xl bg-slatecard hover:bg-rose-500/20 border border-slateborder text-xs font-bold text-slate-400 hover:text-rose-300 transition shrink-0">
+                        <button type="button" onclick="confirmCancelWorkout()" class="px-3 py-1.5 rounded-xl bg-obsidian hover:bg-rose-500/15 border border-slateborder text-xs font-bold text-slate-300 hover:text-rose-400 transition shrink-0">
                             Cancel
                         </button>
                     </div>
 
-                    <!-- Live Session Metrics Bar -->
-                    <div class="grid grid-cols-3 gap-2 pt-1">
-                        <div class="bg-obsidian/80 border border-slateborder rounded-xl p-2 text-center">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sets Done</div>
-                            <div id="kpi-sets-done" class="font-mono font-extrabold text-sm text-white mt-0.5">0 / 0</div>
+                    <!-- Date & Metric Pills -->
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <div class="workout-pill-chip bg-obsidian text-slate-200">
+                            <svg class="w-3.5 h-3.5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18"/></svg>
+                            <input type="date" id="active-date-input" onchange="updateActiveWorkoutDate(this.value)" class="bg-transparent text-xs font-mono font-bold text-slate-200 focus:outline-none">
                         </div>
-                        <div class="bg-obsidian/80 border border-slateborder rounded-xl p-2 text-center">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Volume (kg)</div>
-                            <div id="kpi-volume" class="font-mono font-extrabold text-sm text-emerald-400 mt-0.5">0 kg</div>
+                        <div class="workout-pill-chip bg-obsidian text-slate-300">
+                            <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>
+                            <span>Metric (kg)</span>
                         </div>
-                        <div class="bg-obsidian/80 border border-slateborder rounded-xl p-2 text-center">
-                            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Session PRs</div>
-                            <div id="kpi-prs" class="font-mono font-extrabold text-sm text-amber-400 mt-0.5">0</div>
+                    </div>
+
+                    <!-- Live Session Metrics Bar (Ring Sets, Volume, Session PRs) -->
+                    <div class="grid grid-cols-3 gap-2.5 pt-0.5">
+                        <div class="workout-kpi-card border border-slateborder p-2.5 flex items-center gap-2.5 min-w-0">
+                            <div class="relative w-11 h-11 shrink-0 flex items-center justify-center">
+                                <svg class="workout-ring-svg" viewBox="0 0 48 48">
+                                    <circle class="workout-ring-track" cx="24" cy="24" r="19"></circle>
+                                    <circle id="kpi-sets-ring-circle" class="workout-ring-fill" cx="24" cy="24" r="19" stroke-dasharray="119.38" stroke-dashoffset="119.38"></circle>
+                                </svg>
+                                <svg class="w-3.5 h-3.5 text-emerald-400 absolute" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 truncate">Sets Done</div>
+                                <div id="kpi-sets-done" class="font-mono font-black text-sm text-white leading-tight mt-0.5">0 / 0</div>
+                                <div id="kpi-sets-pct" class="font-mono text-[10px] font-bold text-slate-400 leading-tight">0%</div>
+                            </div>
+                        </div>
+
+                        <div class="workout-kpi-card border border-slateborder p-2.5 flex items-center gap-2 min-w-0">
+                            <svg class="w-7 h-7 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="4" rx="1.5"/><rect x="4" y="11" width="16" height="4" rx="1.5"/><rect x="5" y="16" width="14" height="4" rx="1.5"/></svg>
+                            <div class="min-w-0">
+                                <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 truncate">Volume (kg)</div>
+                                <div id="kpi-volume" class="font-mono font-black text-sm text-white leading-tight mt-0.5">0 kg</div>
+                                <div id="kpi-volume-target-sub" class="font-mono text-[10px] text-slate-400 truncate">Target: —</div>
+                            </div>
+                        </div>
+
+                        <div class="workout-kpi-card border border-slateborder p-2.5 flex items-center gap-2 min-w-0">
+                            <svg class="w-6 h-6 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 13.5L7.5 21 12 18.5 16.5 21 15 13.5"/></svg>
+                            <div class="min-w-0">
+                                <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 truncate">Session PRs</div>
+                                <div id="kpi-prs" class="font-mono font-black text-base text-amber-400 leading-tight mt-0.5">0</div>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Target Tonnage to Beat Ghost Bar -->
-                    <div id="kpi-tonnage-ghost-wrap" class="hidden bg-obsidian/70 border border-slateborder rounded-xl p-2.5 space-y-1.5 transition-colors">
-                        <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
-                            <span id="kpi-tonnage-ghost-label" class="font-bold text-slate-400">Target to Beat (Last Split): 0 kg</span>
+                    <div id="kpi-tonnage-ghost-wrap" class="hidden bg-obsidian border border-slateborder rounded-2xl p-3 space-y-2 transition-colors">
+                        <div class="flex items-center justify-between gap-2 text-[11px] font-mono">
+                            <span id="kpi-tonnage-ghost-current" class="font-extrabold text-white">0 kg</span>
                             <span id="kpi-tonnage-ghost-pct" class="font-extrabold text-emerald-400">0%</span>
+                            <span id="kpi-tonnage-ghost-label" class="font-bold text-slate-400 truncate">Target: 0 kg</span>
                         </div>
-                        <div class="w-full h-1.5 rounded-full bg-slatepanel border border-slateborder overflow-hidden">
+                        <div class="w-full h-2.5 rounded-full bg-slatepanel border border-slateborder overflow-hidden">
                             <div id="kpi-tonnage-ghost-fill" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
                         </div>
                     </div>
 
                     <!-- Collapsible Session Notes -->
                     <div class="pt-0.5">
-                        <button type="button" onclick="toggleActiveSessionNotes()" class="flex items-center justify-between w-full px-2.5 py-1.5 rounded-xl bg-slatecard/60 hover:bg-slate-800 border border-slateborder/80 text-xs font-bold text-slate-300 transition">
-                            <span>Session Notes</span>
-                            <span id="active-session-notes-status" class="text-[10px] font-mono text-slate-400">+ Add note</span>
+                        <button type="button" onclick="toggleActiveSessionNotes()" class="flex items-center justify-between w-full px-3 py-2.5 rounded-xl bg-obsidian border border-slateborder text-xs font-bold text-slate-200 transition">
+                            <span class="inline-flex items-center gap-2">
+                                <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-5M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                                <span>Session Notes</span>
+                            </span>
+                            <span id="active-session-notes-status" class="text-[11px] font-mono font-bold text-emerald-400">+ Add note</span>
                         </button>
                         <div id="active-session-notes-panel" class="smooth-accordion-drawer">
                             <div class="smooth-accordion-inner pt-2">
@@ -526,38 +556,6 @@
                 </div>
             </div>
 
-            <!-- Slambo Wrapped Story Deck Card -->
-            <div class="bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                    <div>
-                        <h3 class="text-sm font-extrabold text-white">Slambo Wrapped</h3>
-                        <p class="text-xs text-slate-400">Multi-slide gym persona, peak lift &amp; PNG story exporter</p>
-                    </div>
-                    <button type="button" onclick="openSlamboWrappedModal()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian text-xs font-extrabold shadow shrink-0 transition">
-                        Launch Wrapped
-                    </button>
-                </div>
-            </div>
-
-            <!-- Time-Travel Session Diff Card -->
-            <div class="bg-slatepanel border border-slateborder rounded-2xl p-4 space-y-3">
-                <div class="flex items-center justify-between gap-2">
-                    <div>
-                        <h3 class="text-sm font-extrabold text-white">Time-Travel Session Diff</h3>
-                        <p class="text-xs text-slate-400">Compare today's PRs, tonnage &amp; library against any past date</p>
-                    </div>
-                    <span class="px-2 py-1 rounded-lg bg-slatecard border border-slateborder font-mono text-[10px] font-bold text-emerald-400 shrink-0">DIFF</span>
-                </div>
-                <div class="flex items-center gap-2">
-                    <input type="date" id="time-travel-diff-date" onchange="renderTimeTravelDiff()" class="flex-1 h-9 px-2.5 rounded-xl bg-obsidian border border-slateborder font-mono text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-emerald-500">
-                    <button type="button" onclick="renderTimeTravelDiff()" class="h-9 px-3 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-extrabold text-emerald-400 shrink-0">
-                        Compare
-                    </button>
-                </div>
-                <div id="time-travel-diff-results" class="space-y-2 text-xs">
-                </div>
-            </div>
-
             <!-- Dedicated Weekly Slambo Recap Card -->
             <div class="bg-slatepanel border border-slateborder rounded-2xl p-4 flex items-center justify-between gap-3">
                 <div class="min-w-0">
@@ -843,7 +841,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.43</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.42</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
