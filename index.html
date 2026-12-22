@@ -846,7 +846,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.49</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.50</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
@@ -979,6 +979,7 @@
                     <div id="gym-keypad-field-label" class="text-xs sm:text-sm font-mono font-extrabold text-emerald-400 leading-tight mt-0.5">Set 1 • Weight (kg)</div>
                 </div>
                 <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" id="gym-keypad-toggle-btn" onclick="toggleGymKeypadKeys()" class="hidden h-8 px-2.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/50 text-[11px] font-extrabold text-emerald-400">Open Keypad</button>
                     <button type="button" id="gym-keypad-dec-btn" onclick="stepGymKeypadValue(-1)" class="h-8 px-2.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder font-mono font-extrabold text-xs text-slate-200">−2.5</button>
                     <button type="button" id="gym-keypad-inc-btn" onclick="stepGymKeypadValue(1)" class="h-8 px-2.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder font-mono font-extrabold text-xs text-emerald-400">+2.5</button>
                     <button type="button" onclick="closeGymKeypad()" class="h-8 px-2.5 rounded-lg bg-slatecard hover:bg-slate-800 border border-slateborder text-xs font-extrabold text-slate-400">Hide</button>
@@ -986,7 +987,7 @@
             </div>
 
             <!-- 4-Column Keypad Grid -->
-            <div class="grid grid-cols-4 gap-1.5">
+            <div id="gym-keypad-keys-grid" class="grid grid-cols-4 gap-1.5">
                 <button type="button" onclick="pressGymKeypadDigit('7')" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder font-mono font-extrabold text-lg text-white">7</button>
                 <button type="button" onclick="pressGymKeypadDigit('8')" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder font-mono font-extrabold text-lg text-white">8</button>
                 <button type="button" onclick="pressGymKeypadDigit('9')" class="h-12 rounded-xl bg-slatecard hover:bg-slate-800 border border-slateborder font-mono font-extrabold text-lg text-white">9</button>
