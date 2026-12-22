@@ -2869,7 +2869,7 @@
             const progressFill = document.getElementById('active-session-progress-fill');
 
             const setsPct = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
-            if (kpiSets) kpiSets.textContent = `${doneSets} / ${totalSets}`;
+            if (kpiSets) kpiSets.textContent = `${doneSets}/${totalSets}`;
             const kpiSetsPct = document.getElementById('kpi-sets-pct');
             if (kpiSetsPct) kpiSetsPct.textContent = `${setsPct}%`;
             const ringCircle = document.getElementById('kpi-sets-ring-circle');
@@ -2916,7 +2916,7 @@
                     const targetVol = prevSplitData.volume;
                     const ratioPct = Math.round((roundedTargetVol / targetVol) * 100);
                     const surpassed = roundedTargetVol >= targetVol;
-                    if (targetSubEl) targetSubEl.textContent = `Target: ${targetVol.toLocaleString()} kg`;
+                    if (targetSubEl) targetSubEl.textContent = `Goal ${targetVol.toLocaleString()}kg`;
                     if (ghostCurrEl) ghostCurrEl.textContent = `${roundedTargetVol.toLocaleString()} kg`;
                     if (ghostLabel) {
                         ghostLabel.textContent = `Target: ${targetVol.toLocaleString()} kg`;

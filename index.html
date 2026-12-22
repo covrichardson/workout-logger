@@ -188,36 +188,37 @@
                     </div>
 
                     <!-- Live Session Metrics Bar (Ring Sets, Volume, Session PRs) -->
-                    <div class="grid grid-cols-3 gap-2.5 pt-0.5">
-                        <div class="workout-kpi-card border border-slateborder p-2.5 flex items-center gap-2.5 min-w-0">
-                            <div class="relative w-11 h-11 shrink-0 flex items-center justify-center">
-                                <svg class="workout-ring-svg" viewBox="0 0 48 48">
+                    <div class="grid grid-cols-3 gap-1.5 sm:gap-2.5 pt-0.5">
+                        <div class="workout-kpi-card border border-slateborder px-2 py-2.5 flex items-center gap-1.5">
+                            <div class="relative w-9 h-9 shrink-0 flex items-center justify-center">
+                                <svg class="workout-ring-svg !w-9 !h-9" viewBox="0 0 48 48">
                                     <circle class="workout-ring-track" cx="24" cy="24" r="19"></circle>
                                     <circle id="kpi-sets-ring-circle" class="workout-ring-fill" cx="24" cy="24" r="19" stroke-dasharray="119.38" stroke-dashoffset="119.38"></circle>
                                 </svg>
-                                <svg class="w-3.5 h-3.5 text-emerald-400 absolute" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>
+                                <svg class="w-3 h-3 text-emerald-400 absolute" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>
                             </div>
-                            <div class="min-w-0">
-                                <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 truncate">Sets Done</div>
-                                <div id="kpi-sets-done" class="font-mono font-black text-sm text-white leading-tight mt-0.5">0 / 0</div>
-                                <div id="kpi-sets-pct" class="font-mono text-[10px] font-bold text-slate-400 leading-tight">0%</div>
-                            </div>
-                        </div>
-
-                        <div class="workout-kpi-card border border-slateborder p-2.5 flex items-center gap-2 min-w-0">
-                            <svg class="w-7 h-7 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="4" rx="1.5"/><rect x="4" y="11" width="16" height="4" rx="1.5"/><rect x="5" y="16" width="14" height="4" rx="1.5"/></svg>
-                            <div class="min-w-0">
-                                <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 truncate">Volume (kg)</div>
-                                <div id="kpi-volume" class="font-mono font-black text-sm text-white leading-tight mt-0.5">0 kg</div>
-                                <div id="kpi-volume-target-sub" class="font-mono text-[10px] text-slate-400 truncate">Target: —</div>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-[8.5px] font-extrabold uppercase tracking-tight text-slate-400">SETS</div>
+                                <div id="kpi-sets-done" class="workout-kpi-value text-white mt-0.5">0/0</div>
+                                <div id="kpi-sets-pct" class="workout-kpi-sub font-bold text-slate-400">0%</div>
                             </div>
                         </div>
 
-                        <div class="workout-kpi-card border border-slateborder p-2.5 flex items-center gap-2 min-w-0">
-                            <svg class="w-6 h-6 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 13.5L7.5 21 12 18.5 16.5 21 15 13.5"/></svg>
-                            <div class="min-w-0">
-                                <div class="text-[9px] font-extrabold uppercase tracking-wider text-slate-400 truncate">Session PRs</div>
-                                <div id="kpi-prs" class="font-mono font-black text-base text-amber-400 leading-tight mt-0.5">0</div>
+                        <div class="workout-kpi-card border border-slateborder px-2 py-2.5 flex items-center gap-1.5">
+                            <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="4" rx="1.5"/><rect x="4" y="11" width="16" height="4" rx="1.5"/><rect x="5" y="16" width="14" height="4" rx="1.5"/></svg>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-[8.5px] font-extrabold uppercase tracking-tight text-slate-400">VOLUME</div>
+                                <div id="kpi-volume" class="workout-kpi-value text-white mt-0.5">0 kg</div>
+                                <div id="kpi-volume-target-sub" class="workout-kpi-sub text-slate-400">Goal: —</div>
+                            </div>
+                        </div>
+
+                        <div class="workout-kpi-card border border-slateborder px-2 py-2.5 flex items-center gap-1.5">
+                            <svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5"/><path stroke-linecap="round" stroke-linejoin="round" d="M9 13.5L7.5 21 12 18.5 16.5 21 15 13.5"/></svg>
+                            <div class="min-w-0 flex-1">
+                                <div class="text-[8.5px] font-extrabold uppercase tracking-tight text-slate-400">PRS</div>
+                                <div id="kpi-prs" class="workout-kpi-value text-amber-400 mt-0.5">0</div>
+                                <div class="workout-kpi-sub text-slate-400">Session</div>
                             </div>
                         </div>
                     </div>

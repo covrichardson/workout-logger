@@ -1110,6 +1110,26 @@ html.light-theme header.is-merged-active-lift #header-merged-lift-sub {
 .workout-kpi-card {
     background: linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 100%);
     border-radius: 16px;
+    min-width: 0;
+    overflow: hidden;
+}
+.workout-kpi-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 900;
+    font-size: clamp(0.8rem, 3.3vw, 0.98rem);
+    line-height: 1.2;
+    white-space: nowrap;
+}
+.workout-kpi-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(0.58rem, 2.35vw, 0.68rem);
+    line-height: 1.25;
+    white-space: nowrap;
+}
+.workout-pill-chip input[type="date"]::-webkit-calendar-picker-indicator {
+    margin-left: 2px;
+    width: 13px;
+    height: 13px;
 }
 html.light-theme .workout-kpi-card {
     background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
