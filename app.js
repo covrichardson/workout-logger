@@ -1739,29 +1739,61 @@
                     });
                 }
                 const nextIdx = activeIdx < cableStack.length - 1 ? activeIdx + 1 : activeIdx;
-                const startIdx = Math.max(0, Math.min(cableStack.length - 7, activeIdx - 3));
-                const windowPins = cableStack.slice(startIdx, startIdx + 7);
-
-                const pinsHtml = windowPins.map((pinW, wIdx) => {
-                    const realIdx = startIdx + wIdx;
-                    const isCurr = realIdx === activeIdx;
-                    const isNext = realIdx === nextIdx && nextIdx !== activeIdx;
-                    const cls = isCurr ? 'is-current' : (isNext ? 'is-next-target' : '');
-                    return `<button type="button" onclick="selectCableStackPinDirect(${realIdx})"
-                        class="cable-pin-pill flex-1 min-w-[38px] py-1.5 px-1 rounded-lg border border-slateborder bg-slatepanel font-mono text-[10px] font-extrabold text-slate-300 text-center ${cls}">
-                        ${pinW}
-                    </button>`;
-                }).join('');
-
                 const nextPinW = cableStack[nextIdx];
                 const jumpDelta = Math.round((nextPinW - cableStack[activeIdx]) * 100) / 100;
+
+                const platesHtml = cableStack.map((pinW, realIdx) => {
+                    const isCurr = realIdx === activeIdx;
+                    const isNext = realIdx === nextIdx && nextIdx !== activeIdx;
+                    const isTop = realIdx === 0;
+                    const isBottom = realIdx === cableStack.length - 1;
+                    const plateStateClass = isCurr ? 'is-pinned' : (isNext ? 'is-next' : '');
+                    const weightText = `${pinW} kg`;
+                    const pinNumber = realIdx + 1;
+                    return `
+                        <button type="button"
+                            data-cable-plate-idx="${realIdx}"
+                            onclick="selectCableStackPinDirect(${realIdx})"
+                            class="cable-stack-plate-row ${plateStateClass} ${isTop ? 'is-top-plate' : ''} ${isBottom ? 'is-bottom-plate' : ''}">
+                            <span class="cable-plate-slot-l"></span>
+                            <span class="cable-plate-body">
+                                <span class="cable-plate-index">${pinNumber}</span>
+                                <span class="cable-plate-label">${weightText}</span>
+                                <span class="cable-plate-hole">
+                                    ${isCurr ? '<span class="cable-selector-pin"></span>' : ''}
+                                </span>
+                            </span>
+                            <span class="cable-plate-slot-r"></span>
+                        </button>
+                    `;
+                }).join('');
+
                 box.innerHTML = `
                     <div class="flex items-center justify-between gap-2 text-[10px] font-mono">
                         <span class="font-extrabold text-slate-300 truncate">Cable Stack Pin ${activeIdx + 1}/${cableStack.length} • <span class="text-emerald-400">${cableStack[activeIdx]} kg</span></span>
                         <span class="font-bold text-amber-400 shrink-0">${nextIdx !== activeIdx ? `Next: ${nextPinW} kg (+${jumpDelta})` : 'MAX PIN'}</span>
                     </div>
-                    <div class="flex items-center gap-1 pt-0.5">${pinsHtml}</div>
+                    <div class="cable-stack-viewport-wrap">
+                        <div class="cable-stack-guide-rod is-left" aria-hidden="true"></div>
+                        <div class="cable-stack-guide-rod is-right" aria-hidden="true"></div>
+                        <div id="cable-stack-scroll-viewport" class="cable-stack-scroll-viewport no-scrollbar" aria-label="Scrollable cable weight stack">
+                            <div class="cable-stack-plates-inner">
+                                ${platesHtml}
+                            </div>
+                        </div>
+                        <div class="cable-stack-fade-top" aria-hidden="true"></div>
+                        <div class="cable-stack-fade-bottom" aria-hidden="true"></div>
+                    </div>
                 `;
+
+                requestAnimationFrame(() => {
+                    const vp = document.getElementById('cable-stack-scroll-viewport');
+                    const activePlate = vp?.querySelector(`[data-cable-plate-idx="${activeIdx}"]`);
+                    if (vp && activePlate) {
+                        const targetTop = activePlate.offsetTop - (vp.clientHeight / 2) + (activePlate.offsetHeight / 2);
+                        vp.scrollTo({ top: Math.max(0, targetTop), behavior: 'auto' });
+                    }
+                });
                 return;
             }
 

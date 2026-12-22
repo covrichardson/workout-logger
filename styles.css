@@ -1242,3 +1242,168 @@ html.light-theme .workout-kpi-card {
 .rank-crest-lock-in {
     animation: rankCrestLockIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+
+/* ================================================================= */
+/* v2.47 SCROLLABLE REALISTIC CABLE STACK VISUALISER                 */
+/* ================================================================= */
+.cable-stack-viewport-wrap {
+    position: relative;
+    height: 76px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #0b0d12 0%, #141821 50%, #0b0d12 100%);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    overflow: hidden;
+    box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.72), inset 0 -6px 14px rgba(0, 0, 0, 0.72);
+}
+html.light-theme .cable-stack-viewport-wrap {
+    background: linear-gradient(180deg, #cbd5e1 0%, #e2e8f0 50%, #cbd5e1 100%);
+    border-color: #94a3b8;
+    box-shadow: inset 0 4px 10px rgba(15, 23, 42, 0.18), inset 0 -4px 10px rgba(15, 23, 42, 0.18);
+}
+.cable-stack-guide-rod {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 6px;
+    background: linear-gradient(90deg, #475569 0%, #f1f5f9 42%, #94a3b8 72%, #334155 100%);
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.9;
+}
+.cable-stack-guide-rod.is-left { left: 16px; }
+.cable-stack-guide-rod.is-right { right: 16px; }
+.cable-stack-scroll-viewport {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    overflow-y: auto;
+    scroll-snap-type: y proximity;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 26px;
+}
+.cable-stack-plates-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5px;
+    padding: 14px 0;
+}
+.cable-stack-plate-row {
+    width: 100%;
+    height: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    scroll-snap-align: center;
+    cursor: pointer;
+    transition: transform 140ms ease;
+}
+.cable-stack-plate-row:active {
+    transform: scale(0.985);
+}
+.cable-plate-slot-l,
+.cable-plate-slot-r {
+    width: 7px;
+    height: 11px;
+    background: linear-gradient(180deg, #334155 0%, #1e293b 50%, #0f172a 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.7);
+    shrink: 0;
+}
+.cable-plate-slot-l { border-radius: 3px 0 0 3px; }
+.cable-plate-slot-r { border-radius: 0 3px 3px 0; }
+.cable-plate-body {
+    flex: 1;
+    height: 14px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #3b4252 0%, #1f2430 48%, #111319 100%);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px 0 6px;
+    position: relative;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 0, 0, 0.65);
+    transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
+}
+.cable-stack-plate-row.is-top-plate .cable-plate-body {
+    background: linear-gradient(180deg, #4b5563 0%, #272d3a 55%, #171a23 100%);
+}
+.cable-stack-plate-row.is-next .cable-plate-body {
+    border-color: rgba(245, 158, 11, 0.75);
+}
+.cable-stack-plate-row.is-pinned .cable-plate-body {
+    background: linear-gradient(180deg, rgba(var(--accent-hover-rgb), 0.96) 0%, rgb(var(--accent-rgb)) 55%, rgba(var(--accent-rgb), 0.86) 100%);
+    border-color: #ffffff;
+    box-shadow: 0 0 12px rgba(var(--accent-rgb), 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.cable-plate-index {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 7.5px;
+    font-weight: 700;
+    color: rgba(148, 163, 184, 0.75);
+    min-width: 14px;
+    text-align: left;
+}
+.cable-plate-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 8.5px;
+    font-weight: 900;
+    color: #e2e8f0;
+    letter-spacing: 0.03em;
+    line-height: 1;
+}
+.cable-stack-plate-row.is-next .cable-plate-label {
+    color: #fcd34d;
+}
+.cable-stack-plate-row.is-pinned .cable-plate-index,
+.cable-stack-plate-row.is-pinned .cable-plate-label {
+    color: #ffffff;
+}
+.cable-plate-hole {
+    width: 9px;
+    height: 9px;
+    border-radius: 9999px;
+    background: #020617;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.cable-selector-pin {
+    position: absolute;
+    left: 2px;
+    width: 24px;
+    height: 6px;
+    border-radius: 9999px;
+    background: linear-gradient(180deg, #fde047 0%, #f59e0b 65%, #b45309 100%);
+    border: 1px solid #fef08a;
+    box-shadow: 0 0 10px rgba(245, 158, 11, 0.9), 0 1px 3px rgba(0, 0, 0, 0.85);
+    animation: magneticSnapOvershoot 220ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.cable-stack-fade-top,
+.cable-stack-fade-bottom {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 14px;
+    z-index: 3;
+    pointer-events: none;
+}
+.cable-stack-fade-top {
+    top: 0;
+    background: linear-gradient(180deg, rgba(9, 9, 11, 0.9) 0%, rgba(9, 9, 11, 0) 100%);
+}
+.cable-stack-fade-bottom {
+    bottom: 0;
+    background: linear-gradient(0deg, rgba(9, 9, 11, 0.9) 0%, rgba(9, 9, 11, 0) 100%);
+}
+html.light-theme .cable-stack-fade-top {
+    background: linear-gradient(180deg, rgba(226, 232, 240, 0.9) 0%, rgba(226, 232, 240, 0) 100%);
+}
+html.light-theme .cable-stack-fade-bottom {
+    background: linear-gradient(0deg, rgba(226, 232, 240, 0.9) 0%, rgba(226, 232, 240, 0) 100%);
+}
