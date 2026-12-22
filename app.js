@@ -1075,6 +1075,17 @@
                 void drawer.offsetWidth;
                 drawer.classList.add('animate-keypad-enter');
             }
+            const isCable = field === 'weight' && Boolean(getCableStackForExercise(ex.name)?.length);
+            const keysGrid = document.getElementById('gym-keypad-keys-grid');
+            const toggleBtn = document.getElementById('gym-keypad-toggle-btn');
+            if (keysGrid) {
+                keysGrid.classList.toggle('hidden', isCable);
+                keysGrid.dataset.manualExpanded = 'false';
+            }
+            if (toggleBtn) {
+                toggleBtn.classList.toggle('hidden', !isCable);
+                toggleBtn.textContent = 'Open Keypad';
+            }
             triggerHaptic(10);
             updateGymKeypadPlateVisualizer();
             renderActiveWorkout();
@@ -1095,6 +1106,21 @@
                     window.scrollTo({ top: Math.max(0, targetTop), behavior: 'smooth' });
                 }
             });
+        }
+
+        
+        function toggleGymKeypadKeys() {
+            const keysGrid = document.getElementById('gym-keypad-keys-grid');
+            const toggleBtn = document.getElementById('gym-keypad-toggle-btn');
+            if (!keysGrid) return;
+            const willShow = keysGrid.classList.contains('hidden');
+            keysGrid.classList.toggle('hidden', !willShow);
+            keysGrid.dataset.manualExpanded = willShow ? 'true' : 'false';
+            if (toggleBtn) {
+                toggleBtn.textContent = willShow ? 'Hide Keypad' : 'Open Keypad';
+            }
+            triggerHaptic(10);
+            updateGymKeypadPlateVisualizer();
         }
 
         function closeGymKeypad() {
