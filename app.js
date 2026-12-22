@@ -1426,8 +1426,59 @@
             renderActiveWorkout();
         }
 
-        function toggleLibCustomStackCreator() {
-            document.getElementById('lib-custom-stack-creator')?.classList.toggle('hidden');
+        let editingCustomStackId = null;
+
+        function refreshCableStackSelectOptions(selectedId = '') {
+            const sel = document.getElementById('lib-ex-cable-stack-select');
+            if (!sel) return;
+            const presets = userSettings.cableStackPresets || {};
+            const currentVal = selectedId || sel.value || '';
+            sel.innerHTML = [
+                '<option value="">None / Manual Step</option>',
+                ...Object.entries(presets).map(([id, preset]) =>
+                    `<option value="${escapeHtml(id)}" ${currentVal === id ? 'selected' : ''}>${escapeHtml(preset.name)}</option>`
+                )
+            ].join('');
+        }
+
+        function toggleLibCustomStackCreator(editMode = false) {
+            const creator = document.getElementById('lib-custom-stack-creator');
+            if (!creator) return;
+            const nameInput = document.getElementById('lib-custom-stack-name');
+            const weightsInput = document.getElementById('lib-custom-stack-weights');
+            const saveBtn = document.getElementById('lib-custom-stack-save-btn');
+            const headingEl = document.getElementById('lib-custom-stack-heading');
+
+            if (editMode) {
+                const selId = document.getElementById('lib-ex-cable-stack-select')?.value || '';
+                const preset = userSettings.cableStackPresets?.[selId];
+                if (!selId || !preset) {
+                    return showToast('Select a weight stack first to edit');
+                }
+                if (selId === 'cable-20pin-kg') {
+                    return showToast('Built-in 20-pin stack cannot be edited; duplicate as new');
+                }
+                editingCustomStackId = selId;
+                if (nameInput) nameInput.value = preset.name || '';
+                if (weightsInput) weightsInput.value = (preset.weights || []).join(', ');
+                if (headingEl) headingEl.textContent = 'Edit Custom Stack';
+                if (saveBtn) saveBtn.textContent = 'Update Stack Preset';
+                creator.classList.remove('hidden');
+                return;
+            }
+
+            const willShow = creator.classList.contains('hidden');
+            if (willShow) {
+                editingCustomStackId = null;
+                if (nameInput) nameInput.value = '';
+                if (weightsInput) weightsInput.value = '';
+                if (headingEl) headingEl.textContent = 'New Custom Stack';
+                if (saveBtn) saveBtn.textContent = 'Save Stack Preset';
+                creator.classList.remove('hidden');
+            } else {
+                editingCustomStackId = null;
+                creator.classList.add('hidden');
+            }
         }
 
         function saveCustomCableStackInline() {
@@ -1435,17 +1486,42 @@
             const raw = (document.getElementById('lib-custom-stack-weights')?.value || '').trim();
             const weights = Array.from(new Set(raw.split(/[\s,;]+/).map(Number).filter(n => !isNaN(n) && n >= 0))).sort((a, b) => a - b);
             if (!name || weights.length < 2) return showToast('Enter a stack name and at least 2 pin weights');
+
             userSettings.cableStackPresets = userSettings.cableStackPresets || {};
-            const id = `cable-custom-${Date.now()}`;
+            const isEditing = Boolean(editingCustomStackId && userSettings.cableStackPresets[editingCustomStackId] && editingCustomStackId !== 'cable-20pin-kg');
+            const id = isEditing ? editingCustomStackId : `cable-custom-${Date.now()}`;
             userSettings.cableStackPresets[id] = { name, weights };
             saveSettingsToStorage();
-            const sel = document.getElementById('lib-ex-cable-stack-select');
-            if (sel) {
-                sel.insertAdjacentHTML('beforeend', `<option value="${id}">${escapeHtml(name)}</option>`);
-                sel.value = id;
-            }
+
+            refreshCableStackSelectOptions(id);
+            editingCustomStackId = null;
             document.getElementById('lib-custom-stack-creator')?.classList.add('hidden');
-            showToast(`Saved stack "${name}"`);
+            showToast(isEditing ? `Updated stack "${name}"` : `Saved stack "${name}"`);
+        }
+
+        function deleteSelectedCustomCableStack() {
+            const sel = document.getElementById('lib-ex-cable-stack-select');
+            const selId = sel?.value || '';
+            if (!selId) return showToast('Select a custom stack to delete');
+            if (selId === 'cable-20pin-kg') return showToast('Built-in 20-pin stack cannot be deleted');
+
+            const presets = userSettings.cableStackPresets || {};
+            const presetName = presets[selId]?.name || 'this stack';
+            delete presets[selId];
+            userSettings.cableStackPresets = presets;
+
+            exerciseLibrary.forEach(ex => {
+                if (ex.cableStackId === selId) ex.cableStackId = '';
+            });
+            saveLibraryToStorage();
+            saveSettingsToStorage();
+
+            if (editingCustomStackId === selId) {
+                editingCustomStackId = null;
+                document.getElementById('lib-custom-stack-creator')?.classList.add('hidden');
+            }
+            refreshCableStackSelectOptions('');
+            showToast(`Deleted stack "${presetName}"`);
         }
 
         function inferExerciseMuscleGroup(exName, fallbackSplitName = '') {
@@ -7726,7 +7802,11 @@
                                 <div class="space-y-1.5">
                                     <div class="flex items-center justify-between">
                                         <label for="lib-ex-cable-stack-select" class="text-[10px] font-bold text-slate-400">Assigned Weight Stack</label>
-                                        <button type="button" onclick="toggleLibCustomStackCreator()" class="text-[10px] font-extrabold text-emerald-400 hover:underline">+ New Custom Stack</button>
+                                        <div class="flex items-center gap-2 shrink-0">
+                                            <button type="button" onclick="toggleLibCustomStackCreator(false)" class="text-[10px] font-extrabold text-emerald-400 hover:underline">+ New</button>
+                                            <button type="button" onclick="toggleLibCustomStackCreator(true)" class="text-[10px] font-extrabold text-sky-400 hover:underline">Edit</button>
+                                            <button type="button" onclick="deleteSelectedCustomCableStack()" class="text-[10px] font-extrabold text-rose-400 hover:underline">Delete</button>
+                                        </div>
                                     </div>
                                     <select id="lib-ex-cable-stack-select" class="w-full h-9 px-2 rounded-lg bg-slatepanel border border-slateborder text-xs font-bold text-white">
                                         <option value="">None / Manual Step</option>
@@ -7735,9 +7815,13 @@
                                         ).join('')}
                                     </select>
                                     <div id="lib-custom-stack-creator" class="hidden p-2 rounded-lg bg-slatepanel border border-emerald-500/40 space-y-1.5">
+                                        <div id="lib-custom-stack-heading" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-300">New Custom Stack</div>
                                         <input type="text" id="lib-custom-stack-name" placeholder="Stack name (e.g. Lat Pulldown Stack)" class="w-full h-8 px-2.5 rounded-lg bg-obsidian border border-slateborder text-[11px] font-bold text-white">
                                         <input type="text" id="lib-custom-stack-weights" placeholder="kg pins: 5, 10, 15, 22.5, 30..." class="w-full h-8 px-2.5 rounded-lg bg-obsidian border border-slateborder font-mono text-[11px] text-white">
-                                        <button type="button" onclick="saveCustomCableStackInline()" class="w-full py-1.5 rounded-lg bg-emerald-500 text-obsidian text-[11px] font-extrabold">Save Stack Preset</button>
+                                        <div class="flex items-center gap-1.5">
+                                            <button type="button" id="lib-custom-stack-save-btn" onclick="saveCustomCableStackInline()" class="flex-1 py-1.5 rounded-lg bg-emerald-500 text-obsidian text-[11px] font-extrabold">Save Stack Preset</button>
+                                            <button type="button" onclick="toggleLibCustomStackCreator(false)" class="px-2.5 py-1.5 rounded-lg bg-slatecard border border-slateborder text-[11px] font-bold text-slate-300">Cancel</button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
