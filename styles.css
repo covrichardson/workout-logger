@@ -1331,9 +1331,9 @@ html.light-theme .cable-stack-viewport-wrap {
     border-color: rgba(245, 158, 11, 0.8);
 }
 .cable-stack-plate-row.is-pinned .cable-plate-body {
-    background: linear-gradient(180deg, rgba(var(--accent-hover-rgb), 0.96) 0%, rgb(var(--accent-rgb)) 55%, rgba(var(--accent-rgb), 0.86) 100%);
-    border-color: #ffffff;
-    box-shadow: 0 0 14px rgba(var(--accent-rgb), 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 55%, #1e40af 100%) !important;
+    border-color: #93c5fd !important;
+    box-shadow: 0 0 14px rgba(37, 99, 235, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
 }
 .cable-plate-index {
     position: absolute;
@@ -1348,10 +1348,11 @@ html.light-theme .cable-stack-viewport-wrap {
     line-height: 1;
 }
 .cable-plate-label {
-    position: absolute;
-    right: 25%;
-    top: 50%;
-    transform: translate(50%, -50%);
+    position: absolute !important;
+    right: 25% !important;
+    left: auto !important;
+    top: 50% !important;
+    transform: translate(50%, -50%) !important;
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
     font-weight: 900;
@@ -1368,26 +1369,29 @@ html.light-theme .cable-stack-viewport-wrap {
     color: #ffffff;
 }
 .cable-plate-hole {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: 14px;
-    height: 14px;
+    position: absolute !important;
+    left: 50% !important;
+    top: 50% !important;
+    right: auto !important;
+    transform: translate(-50%, -50%) !important;
+    width: 14px !important;
+    height: 14px !important;
     border-radius: 9999px;
     background: #020617;
-    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    z-index: 2;
 }
 .cable-selector-pin {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    width: 24px;
-    height: 10px;
+    position: absolute !important;
+    left: 50% !important;
+    top: 50% !important;
+    right: auto !important;
+    transform: translate(-50%, -50%) !important;
+    width: 24px !important;
+    height: 10px !important;
     border-radius: 9999px;
     background: linear-gradient(180deg, #fde047 0%, #f59e0b 65%, #b45309 100%);
     border: 1.5px solid #fef08a;
