@@ -1163,3 +1163,82 @@ html.light-theme .workout-kpi-card {
     font-size: 11px;
     font-weight: 700;
 }
+
+/* ================================================================= */
+/* v2.46 MOTION PACK (REST RING, GHOST OVERTAKE, SNAP, SCRUB, DIFF)  */
+/* ================================================================= */
+@keyframes restCountdownUrgent {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); transform: scale(1); }
+    50% { box-shadow: 0 0 0 7px rgba(245, 158, 11, 0); transform: scale(1.03); }
+}
+#header-rest-timer-wrap.is-urgent {
+    animation: restCountdownUrgent 650ms ease-in-out infinite;
+}
+
+@keyframes ghostOvertakeSheen {
+    0% { transform: translateX(-120%) skewX(-20deg); opacity: 0.85; }
+    100% { transform: translateX(260%) skewX(-20deg); opacity: 0; }
+}
+#kpi-tonnage-ghost-wrap.is-surpassed {
+    position: relative;
+    overflow: hidden;
+}
+#kpi-tonnage-ghost-wrap.is-surpassed::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 38%;
+    background: linear-gradient(90deg, transparent, rgba(251, 191, 36, 0.35), transparent);
+    pointer-events: none;
+    animation: ghostOvertakeSheen 950ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes magneticSnapOvershoot {
+    0% { transform: scale(0.92); }
+    55% { transform: scale(1.1); }
+    100% { transform: scale(1.06); }
+}
+.cable-pin-pill.is-current {
+    animation: magneticSnapOvershoot 240ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes swapCardSettleIn {
+    0% { opacity: 0; transform: translateX(26px) scale(0.98); }
+    100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+.animate-swap-settle {
+    animation: swapCardSettleIn 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes diffStaggerIn {
+    0% { opacity: 0; transform: translateY(8px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+.diff-stagger-row {
+    animation: diffStaggerIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes recoveryTileBreathe {
+    0%, 100% { border-color: rgba(16, 185, 129, 0.35); }
+    50% { border-color: rgba(16, 185, 129, 0.85); }
+}
+.recovery-tile-ready {
+    animation: recoveryTileBreathe 3.2s ease-in-out infinite;
+}
+
+@keyframes wrappedSlideKenBurns {
+    0% { opacity: 0; transform: scale(0.94) translateY(10px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+.wrapped-slide-anim {
+    animation: wrappedSlideKenBurns 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes rankCrestLockIn {
+    0% { opacity: 0; transform: translateY(-18px) scale(0.84); filter: brightness(1.8); }
+    65% { opacity: 1; transform: translateY(3px) scale(1.04); filter: brightness(1.2); }
+    100% { opacity: 1; transform: translateY(0) scale(1); filter: brightness(1); }
+}
+.rank-crest-lock-in {
+    animation: rankCrestLockIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}

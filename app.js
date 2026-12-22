@@ -1343,6 +1343,12 @@
             closeFullScreenExercisePicker();
             saveActiveWorkoutToStorage();
             renderActiveWorkout();
+            const cardEl = document.querySelector(`[data-exercise-wrapper-idx="${exIdx}"] [data-exercise-card="true"]`);
+            if (cardEl) {
+                cardEl.classList.remove('animate-swap-settle');
+                void cardEl.offsetWidth;
+                cardEl.classList.add('animate-swap-settle');
+            }
             showToast(`Swapped to ${newName}`);
         }
 
@@ -2263,6 +2269,19 @@
             }
             renderClock();
 
+            const updateRestRing = () => {
+                const ring = document.getElementById('header-rest-ring-circle');
+                const pill = document.getElementById('header-rest-timer-wrap');
+                if (ring && duration > 0) {
+                    const circ = 56.55;
+                    const ratio = Math.max(0, Math.min(1, restTimerRemainingSec / duration));
+                    ring.style.strokeDashoffset = String(circ * (1 - ratio));
+                }
+                if (pill) {
+                    pill.classList.toggle('is-urgent', restTimerRemainingSec > 0 && restTimerRemainingSec <= 3);
+                }
+            };
+            updateRestRing();
             restTimerInterval = setInterval(() => {
                 restTimerRemainingSec--;
                 if (restTimerRemainingSec <= 0) {
@@ -2270,6 +2289,7 @@
                     triggerHaptic([60, 50, 60, 50, 90]);
                 } else {
                     renderClock();
+                    updateRestRing();
                 }
             }, 1000);
         }
@@ -3009,7 +3029,7 @@
                             : 'h-full bg-emerald-500 rounded-full transition-all duration-300';
                     }
                     ghostWrap.className = surpassed
-                        ? 'bg-amber-500/10 border border-amber-500/50 rounded-xl p-2.5 space-y-1.5 transition-colors'
+                        ? 'is-surpassed bg-amber-500/10 border border-amber-500/50 rounded-xl p-2.5 space-y-1.5 transition-colors'
                         : 'bg-obsidian/70 border border-slateborder rounded-xl p-2.5 space-y-1.5 transition-colors';
                 } else {
                     ghostWrap.classList.add('hidden');
@@ -4870,7 +4890,7 @@
                 rankCard.innerHTML = `
                     <div class="flex items-center justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
-                            ${renderIronRankSvgBadge(stats.currentRank, true, 54)}
+                            <div class="rank-crest-lock-in shrink-0">${renderIronRankSvgBadge(stats.currentRank, true, 54)}</div>
                             <div class="min-w-0">
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 font-mono text-[10px] font-extrabold text-emerald-400">${escapeHtml(stats.currentRank.badge)}</span>
@@ -6731,7 +6751,7 @@
                                         ? 'bg-sky-500/15 border-sky-500/40 text-sky-300'
                                         : 'bg-obsidian/70 border-slateborder text-slate-400'));
                             return `
-                                <button type="button" onclick="setHistoryMuscleFilter('${item.muscle}')" class="p-1.5 rounded-xl border text-center transition ${pillCls}">
+                                <button type="button" onclick="setHistoryMuscleFilter('${item.muscle}')" class="p-1.5 rounded-xl border text-center transition ${pillCls} ${item.tone === 'ready' ? 'recovery-tile-ready' : ''}">
                                     <div class="text-[10px] font-extrabold text-white truncate">${escapeHtml(item.muscle)}</div>
                                     <div class="font-mono text-[10px] font-bold mt-0.5">${escapeHtml(item.label)}</div>
                                 </button>

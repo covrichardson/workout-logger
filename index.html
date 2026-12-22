@@ -82,7 +82,11 @@
                 </button>
 
                 <!-- Automatic Rest Timer Pill -->
-                <div id="header-rest-timer-wrap" class="hidden is-hidden-state header-pill-transition flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-500/15 border border-amber-500/50">
+                <div id="header-rest-timer-wrap" class="hidden is-hidden-state header-pill-transition flex items-center gap-1.5 px-2 py-1 rounded-xl bg-amber-500/15 border border-amber-500/50">
+                    <svg class="w-4 h-4 -rotate-90 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" fill="none" stroke="rgba(245,158,11,0.25)" stroke-width="2.5"></circle>
+                        <circle id="header-rest-ring-circle" cx="12" cy="12" r="9" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="56.55" stroke-dashoffset="0"></circle>
+                    </svg>
                     <span class="text-[10px] font-extrabold text-amber-400">REST</span>
                     <span id="header-rest-countdown" class="font-mono font-extrabold text-xs text-amber-300">01:30</span>
                     <button type="button" onclick="adjustActiveRestTimer(30)" class="px-1.5 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/30 font-mono text-[10px] font-extrabold text-amber-200">+30s</button>
@@ -842,7 +846,7 @@
         </section>
 
         <!-- App Version Footer -->
-        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.42</div>
+        <div class="text-[10px] font-mono text-slate-500 text-center pt-1 pb-2 select-none">V2.46</div>
     </main>
 
     <!-- Bottom Navigation Bar -->
