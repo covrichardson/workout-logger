@@ -1078,6 +1078,7 @@
             const isCable = field === 'weight' && Boolean(getCableStackForExercise(ex.name)?.length);
             const keysGrid = document.getElementById('gym-keypad-keys-grid');
             const toggleBtn = document.getElementById('gym-keypad-toggle-btn');
+            const cableRepsBtn = document.getElementById('gym-keypad-cable-reps-btn');
             if (keysGrid) {
                 keysGrid.classList.toggle('hidden', isCable);
                 keysGrid.dataset.manualExpanded = 'false';
@@ -1086,6 +1087,11 @@
                 toggleBtn.classList.toggle('hidden', !isCable);
                 toggleBtn.textContent = 'Open Keypad';
             }
+            if (cableRepsBtn) {
+                cableRepsBtn.classList.toggle('hidden', !isCable);
+            }
+            if (decBtn) decBtn.classList.toggle('hidden', isCable);
+            if (incBtn) incBtn.classList.toggle('hidden', isCable);
             triggerHaptic(10);
             updateGymKeypadPlateVisualizer();
             renderActiveWorkout();
@@ -1752,7 +1758,7 @@
                 return;
             }
 
-            const cableStack = getCableStackForExercise(ex.name);
+            const cableStack = gymKeypadState.field === 'weight' ? getCableStackForExercise(ex.name) : null;
             if (cableStack && cableStack.length > 0) {
                 box.classList.remove('hidden');
                 const currW = parseFloat(set.weight);
